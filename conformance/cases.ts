@@ -1,0 +1,226 @@
+/**
+ * The conformance suite: every public WGSL function next to its TypeScript
+ * reference. `body` is WGSL run once per sample with
+ *   p: vec4f   the sample (inputs reinterpreted as floats)
+ *   pu: vec4u  the same bits as integers
+ *   seed: u32
+ * and must assign `o` (vec4f, float cases) or `ou` (vec4u, integer cases).
+ */
+import * as mp from '../src/index.ts';
+import type { Noise2, Noise3, WgslModuleName } from '../src/index.ts';
+
+export interface Case {
+  name: string;
+  modules: WgslModuleName[];
+  kind: 'uint' | 'float';
+  /** 'int': random u32 bit patterns. 'point': floats in [-16, 16] with lattice and half-lattice points mixed in. */
+  input: 'int' | 'point';
+  body: string;
+  /** Reference. For 'uint' cases p holds u32; for 'float' cases, f32 values. */
+  ref: (p: number[], seed: number) => number[];
+  /** Float cases: pass when |gpu - ref| <= tol * (1 + |ref|). Default 1e-4. 0 demands bit equality. */
+  tol?: number;
+  /** Components that are only compared when `guard` holds (ties that legitimately resolve either way). */
+  guard?: (ref: number[]) => boolean[];
+}
+
+const i32 = (u: number): number => u | 0;
+const OCT = { octaves: 4.5, lacunarity: 2, gain: 0.5 };
+const GAB = { frequency: 3, bandwidth: 1.25, impulses: 6 };
+const DIR: [number, number] = [0.6, 0.8];
+
+const bases2: [string, Noise2][] = [
+  ['value2d', mp.value2d],
+  ['gradient2d', mp.gradient2d],
+  ['simplex2d', mp.simplex2d],
+];
+const bases3: [string, Noise3][] = [
+  ['value3d', mp.value3d],
+  ['gradient3d', mp.gradient3d],
+  ['simplex3d', mp.simplex3d],
+];
+const basisModule = (name: string): WgslModuleName => `noise/${name.slice(0, -2)}` as WgslModuleName;
+
+export const cases: Case[] = [
+  {
+    name: 'pcg3d',
+    modules: ['hash/pcg'],
+    kind: 'uint',
+    input: 'int',
+    body: 'ou = vec4u(mp_pcg3d(pu.xyz), 0u);',
+    ref: (p) => [...mp.pcg3d(p[0]!, p[1]!, p[2]!), 0],
+  },
+  {
+    name: 'pcg4d',
+    modules: ['hash/pcg'],
+    kind: 'uint',
+    input: 'int',
+    body: 'ou = mp_pcg4d(pu);',
+    ref: (p) => mp.pcg4d(p[0]!, p[1]!, p[2]!, p[3]!),
+  },
+  {
+    name: 'hash2 (signed lattice)',
+    modules: ['hash/pcg'],
+    kind: 'uint',
+    input: 'int',
+    body: 'ou = vec4u(mp_hash2(bitcast<vec2i>(pu.xy), seed), 0u);',
+    ref: (p, seed) => [...mp.hash2(i32(p[0]!), i32(p[1]!), seed), 0],
+  },
+  {
+    name: 'hash3 (signed lattice)',
+    modules: ['hash/pcg'],
+    kind: 'uint',
+    input: 'int',
+    body: 'ou = mp_hash3(bitcast<vec3i>(pu.xyz), seed);',
+    ref: (p, seed) => mp.hash3(i32(p[0]!), i32(p[1]!), i32(p[2]!), seed),
+  },
+  {
+    name: 'unorm, snorm (bit-exact floats)',
+    modules: ['hash/pcg'],
+    kind: 'uint',
+    input: 'int',
+    body: 'ou = vec4u(bitcast<u32>(mp_unorm(pu.x)), bitcast<u32>(mp_snorm(pu.x)), 0u, 0u);',
+    ref: (p) => {
+      const f = new Float32Array([mp.unorm(p[0]!), mp.snorm(p[0]!)]);
+      return [...new Uint32Array(f.buffer), 0, 0];
+    },
+  },
+  {
+    name: 'cossin_turn',
+    modules: ['hash/unit'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = vec4f(mp_cossin_turn(p.x), mp_cossin_turn(p.y * 0.01));',
+    ref: (p) => [...mp.cossinTurn(p[0]!), ...mp.cossinTurn(Math.fround(p[1]! * Math.fround(0.01)))],
+    tol: 2e-5,
+  },
+  {
+    name: 'unit2, unit3',
+    modules: ['hash/unit'],
+    kind: 'float',
+    input: 'int',
+    body: 'o = vec4f(mp_unit3(pu.x, pu.y), mp_unit2(pu.z).x);',
+    ref: (p) => [...mp.unit3(p[0]!, p[1]!), mp.unit2(p[2]!)[0]],
+    tol: 2e-6,
+  },
+  ...bases2.map(
+    ([name, fn]): Case => ({
+      name,
+      modules: [basisModule(name)],
+      kind: 'float',
+      input: 'point',
+      body: `o = vec4f(mp_${name}(p.xy, seed), 0.0);`,
+      ref: (p, seed) => [...fn(p[0]!, p[1]!, seed), 0],
+    }),
+  ),
+  ...bases3.map(
+    ([name, fn]): Case => ({
+      name,
+      modules: [basisModule(name)],
+      kind: 'float',
+      input: 'point',
+      body: `o = mp_${name}(p.xyz, seed);`,
+      ref: (p, seed) => fn(p[0]!, p[1]!, p[2]!, seed),
+    }),
+  ),
+  {
+    name: 'cellular2d',
+    modules: ['noise/cellular'],
+    kind: 'float',
+    input: 'point',
+    body: 'let c = mp_cellular2d(p.xy, seed); o = vec4f(c.f1, c.f2, f32(c.id >> 8u), 0.0);',
+    ref: (p, seed) => {
+      const c = mp.cellular2d(p[0]!, p[1]!, seed);
+      return [c.f1, c.f2, c.id >>> 8, 0];
+    },
+    guard: (r) => [true, true, r[1]! - r[0]! > 1e-3, true],
+  },
+  {
+    name: 'cellular3d',
+    modules: ['noise/cellular'],
+    kind: 'float',
+    input: 'point',
+    body: 'let c = mp_cellular3d(p.xyz, seed); o = vec4f(c.f1, c.f2, f32(c.id >> 8u), 0.0);',
+    ref: (p, seed) => {
+      const c = mp.cellular3d(p[0]!, p[1]!, p[2]!, seed);
+      return [c.f1, c.f2, c.id >>> 8, 0];
+    },
+    guard: (r) => [true, true, r[1]! - r[0]! > 1e-3, true],
+  },
+  ...bases2.flatMap(([name, fn]): Case[] => [
+    {
+      name: `fbm_${name}`,
+      modules: [`fractal/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      body: `o = vec4f(mp_fbm_${name}(p.xy, seed, 4.5, 2.0, 0.5), 0.0);`,
+      ref: (p, seed) => [...mp.fbm2d(fn, p[0]!, p[1]!, seed, OCT), 0],
+      tol: 1e-3,
+    },
+    {
+      name: `ridged_${name}, damped_${name}, curl_${name}`,
+      modules: [`fractal/${name}` as WgslModuleName, `curl/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      body: `o = vec4f(mp_ridged_${name}(p.xy, seed, 4.5, 2.0, 0.5), mp_damped_${name}(p.xy, seed, 4.5, 2.0, 0.5), mp_curl_${name}(p.xy, seed));`,
+      ref: (p, seed) => [mp.ridged2d(fn, p[0]!, p[1]!, seed, OCT), mp.damped2d(fn, p[0]!, p[1]!, seed, OCT), ...mp.curl2d(fn, p[0]!, p[1]!, seed)],
+      tol: 1e-3,
+    },
+  ]),
+  ...bases3.flatMap(([name, fn]): Case[] => [
+    {
+      name: `fbm_${name}`,
+      modules: [`fractal/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      body: `o = mp_fbm_${name}(p.xyz, seed, 4.5, 2.0, 0.5);`,
+      ref: (p, seed) => mp.fbm3d(fn, p[0]!, p[1]!, p[2]!, seed, OCT),
+      tol: 1e-3,
+    },
+    {
+      name: `ridged_${name}, damped_${name}`,
+      modules: [`fractal/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      body: `o = vec4f(mp_ridged_${name}(p.xyz, seed, 4.5, 2.0, 0.5), mp_damped_${name}(p.xyz, seed, 4.5, 2.0, 0.5), 0.0, 0.0);`,
+      ref: (p, seed) => [mp.ridged3d(fn, p[0]!, p[1]!, p[2]!, seed, OCT), mp.damped3d(fn, p[0]!, p[1]!, p[2]!, seed, OCT), 0, 0],
+      tol: 1e-3,
+    },
+    {
+      name: `curl_${name}`,
+      modules: [`curl/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      body: `o = vec4f(mp_curl_${name}(p.xyz, seed), 0.0);`,
+      ref: (p, seed) => [...mp.curl3d(fn, p[0]!, p[1]!, p[2]!, seed), 0],
+    },
+  ]),
+  {
+    name: 'lod_octaves',
+    modules: ['fractal/lod'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = vec4f(mp_lod_octaves(abs(p.x) * 0.01 + 0.001, 2.0, 8.0), mp_lod_octaves(0.0, 2.0, 8.0), 0.0, 0.0);',
+    ref: (p) => [mp.lodOctaves(Math.abs(p[0]!) * 0.01 + 0.001, 2, 8), 8, 0, 0],
+  },
+  {
+    name: 'gabor2d, gabor2d_iso',
+    modules: ['sparse/gabor'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = vec4f(mp_gabor2d(p.xy, seed, 3.0, vec2f(0.6, 0.8), 1.25, 6u), mp_gabor2d_iso(p.xy, seed, 3.0, 1.25, 6u), 0.0, 0.0);',
+    ref: (p, seed) => [mp.gabor2d(p[0]!, p[1]!, seed, { ...GAB, direction: DIR }), mp.gabor2d(p[0]!, p[1]!, seed, GAB), 0, 0],
+    tol: 2e-3,
+  },
+  {
+    name: 'phasor2d',
+    modules: ['sparse/gabor'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = vec4f(mp_phasor2d(p.xy, seed, 3.0, vec2f(0.6, 0.8), 1.25, 6u), 0.0);',
+    ref: (p, seed) => [...mp.phasor2d(p[0]!, p[1]!, seed, { ...GAB, direction: DIR }), 0],
+    tol: 2e-3,
+    // The unit phasor is ill-conditioned where the magnitude is near zero.
+    guard: (r) => [r[2]! > 0.05, r[2]! > 0.05, true, true],
+  },
+];
