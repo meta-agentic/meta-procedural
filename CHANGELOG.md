@@ -1,0 +1,17 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/). Until 1.0.0 a minor version may change the output of a function: every such change is listed here, because a changed noise changes every world built on it.
+
+## [Unreleased]
+
+### Added
+
+- Integer hashing: `pcg3d`, `pcg4d` (Jarzynski and Olano 2020), lattice wrappers `hash2`, `hash3`, float conversions `unorm`, `snorm`.
+- Unit vectors without trigonometric built-ins: `cossinTurn`, `unit2`, `unit3`.
+- Lattice noise with analytic gradient, in 2D and 3D: `value`, `gradient`, `simplex`.
+- Cellular noise in 2D and 3D: `f1`, `f2` (saturated at 1) and a cell `id`.
+- Fractal sums over any basis, with a real-valued octave count: `fbm` (with gradient), `ridged`, `damped`; `lodOctaves` for level of detail.
+- Curl noise in 2D and 3D from the analytic gradients.
+- Sparse-convolution noise in 2D: `gabor2d` (anisotropic and isotropic) and `phasor2d`.
+- WGSL modules for all of the above under `wgsl/`, a module table and the linker `wgsl(...)`.
+- A conformance run that executes every WGSL function in headless Chromium and compares it with the TypeScript reference.

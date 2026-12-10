@@ -1,0 +1,10 @@
+# Architecture decision records
+
+One file per decision, numbered in order. A record's status is *Proposed* until the maintainer ratifies it; an accepted record is not edited, it is superseded by a new one.
+
+| # | Decision | Status |
+|---|---|---|
+| [0001](0001-engine-neutral-core.md) | An engine-neutral core: WGSL modules and a TypeScript reference | Proposed |
+| [0002](0002-determinism.md) | Determinism: integer hashing, no trigonometric built-ins, three tiers of agreement | Proposed |
+| [0003](0003-function-contract.md) | The function contract: seed, value and derivative, range, continuity, level of detail | Proposed |
+| [0004](0004-wgsl-modules.md) | WGSL modules, templates and the linker | Proposed |
