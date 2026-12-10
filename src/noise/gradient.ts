@@ -1,0 +1,93 @@
+/**
+ * Gradient ("Perlin") noise: random unit gradients at lattice points, quintic
+ * interpolation, analytic gradient. Zero at every lattice point.
+ */
+import { hash2, hash3 } from '../hash/pcg.ts';
+import { unit2, unit3 } from '../hash/unit.ts';
+import type { Noise2, Noise3 } from '../types.ts';
+import { fade, fadeD } from './value.ts';
+
+// With unit gradients the extreme value is sqrt(N)/2, at a cell centre.
+const SCALE2 = Math.SQRT2; // 2 / sqrt(2)
+const SCALE3 = 2 / Math.sqrt(3);
+
+/** Returns [value, d/dx, d/dy]; value in [-1, 1]. */
+export const gradient2d: Noise2 = (x, y, seed) => {
+  const fx0 = Math.floor(x);
+  const fy0 = Math.floor(y);
+  const ix = fx0 | 0;
+  const iy = fy0 | 0;
+  const fx = x - fx0;
+  const fy = y - fy0;
+  const u = fade(fx);
+  const v = fade(fy);
+  const ga = unit2(hash2(ix, iy, seed)[0]);
+  const gb = unit2(hash2(ix + 1, iy, seed)[0]);
+  const gc = unit2(hash2(ix, iy + 1, seed)[0]);
+  const gd = unit2(hash2(ix + 1, iy + 1, seed)[0]);
+  const a = ga[0] * fx + ga[1] * fy;
+  const b = gb[0] * (fx - 1) + gb[1] * fy;
+  const c = gc[0] * fx + gc[1] * (fy - 1);
+  const d = gd[0] * (fx - 1) + gd[1] * (fy - 1);
+  const k1 = b - a;
+  const k2 = c - a;
+  const k4 = a - b - c + d;
+  const value = a + k1 * u + k2 * v + k4 * u * v;
+  const out: [number, number, number] = [SCALE2 * value, 0, 0];
+  for (let i = 0; i < 2; i++) {
+    // Interpolated lattice gradients, plus the derivative of the fade weights.
+    const g = ga[i]! + (gb[i]! - ga[i]!) * u + (gc[i]! - ga[i]!) * v + (ga[i]! - gb[i]! - gc[i]! + gd[i]!) * u * v;
+    const w = i === 0 ? fadeD(fx) * (k1 + k4 * v) : fadeD(fy) * (k2 + k4 * u);
+    out[i + 1] = SCALE2 * (g + w);
+  }
+  return out;
+};
+
+/** Returns [value, d/dx, d/dy, d/dz]; value in [-1, 1]. */
+export const gradient3d: Noise3 = (x, y, z, seed) => {
+  const fx0 = Math.floor(x);
+  const fy0 = Math.floor(y);
+  const fz0 = Math.floor(z);
+  const ix = fx0 | 0;
+  const iy = fy0 | 0;
+  const iz = fz0 | 0;
+  const fx = x - fx0;
+  const fy = y - fy0;
+  const fz = z - fz0;
+  const u = fade(fx);
+  const v = fade(fy);
+  const w = fade(fz);
+  const corner = (dx: number, dy: number, dz: number): [number, number, number, number] => {
+    const h = hash3(ix + dx, iy + dy, iz + dz, seed);
+    const g = unit3(h[0], h[1]);
+    return [g[0], g[1], g[2], g[0] * (fx - dx) + g[1] * (fy - dy) + g[2] * (fz - dz)];
+  };
+  const A = corner(0, 0, 0);
+  const B = corner(1, 0, 0);
+  const C = corner(0, 1, 0);
+  const D = corner(1, 1, 0);
+  const E = corner(0, 0, 1);
+  const F = corner(1, 0, 1);
+  const G = corner(0, 1, 1);
+  const H = corner(1, 1, 1);
+  // Trilinear blend of a per-corner quantity, in the same monomial form as value3d.
+  const k = (i: number): number[] => [
+    A[i]!,
+    B[i]! - A[i]!,
+    C[i]! - A[i]!,
+    E[i]! - A[i]!,
+    A[i]! - B[i]! - C[i]! + D[i]!,
+    A[i]! - C[i]! - E[i]! + G[i]!,
+    A[i]! - B[i]! - E[i]! + F[i]!,
+    -A[i]! + B[i]! + C[i]! - D[i]! + E[i]! - F[i]! - G[i]! + H[i]!,
+  ];
+  const blend = (c: number[]): number =>
+    c[0]! + c[1]! * u + c[2]! * v + c[3]! * w + c[4]! * u * v + c[5]! * v * w + c[6]! * w * u + c[7]! * u * v * w;
+  const kv = k(3);
+  return [
+    SCALE3 * blend(kv),
+    SCALE3 * (blend(k(0)) + fadeD(fx) * (kv[1]! + kv[4]! * v + kv[6]! * w + kv[7]! * v * w)),
+    SCALE3 * (blend(k(1)) + fadeD(fy) * (kv[2]! + kv[4]! * u + kv[5]! * w + kv[7]! * u * w)),
+    SCALE3 * (blend(k(2)) + fadeD(fz) * (kv[3]! + kv[5]! * v + kv[6]! * u + kv[7]! * u * v)),
+  ];
+};

@@ -1,0 +1,71 @@
+/**
+ * Integer hashing. Everything in this file is exact 32-bit integer arithmetic,
+ * so the TypeScript and WGSL implementations agree bit for bit on every device.
+ *
+ * pcg3d and pcg4d are the hashes of Jarzynski and Olano, "Hash Functions for GPU
+ * Rendering", JCGT 9(3), 2020, section 6, which recommends them as the default
+ * multidimensional hashes.
+ */
+
+export type U32x3 = [number, number, number];
+export type U32x4 = [number, number, number, number];
+
+/** 3 -> 3 hash. Inputs are taken modulo 2^32. */
+export function pcg3d(x: number, y: number, z: number): U32x3 {
+  x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+  y = (Math.imul(y, 1664525) + 1013904223) >>> 0;
+  z = (Math.imul(z, 1664525) + 1013904223) >>> 0;
+  x = (x + Math.imul(y, z)) >>> 0;
+  y = (y + Math.imul(z, x)) >>> 0;
+  z = (z + Math.imul(x, y)) >>> 0;
+  x = (x ^ (x >>> 16)) >>> 0;
+  y = (y ^ (y >>> 16)) >>> 0;
+  z = (z ^ (z >>> 16)) >>> 0;
+  x = (x + Math.imul(y, z)) >>> 0;
+  y = (y + Math.imul(z, x)) >>> 0;
+  z = (z + Math.imul(x, y)) >>> 0;
+  return [x, y, z];
+}
+
+/** 4 -> 4 hash. Inputs are taken modulo 2^32. */
+export function pcg4d(x: number, y: number, z: number, w: number): U32x4 {
+  x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+  y = (Math.imul(y, 1664525) + 1013904223) >>> 0;
+  z = (Math.imul(z, 1664525) + 1013904223) >>> 0;
+  w = (Math.imul(w, 1664525) + 1013904223) >>> 0;
+  x = (x + Math.imul(y, w)) >>> 0;
+  y = (y + Math.imul(z, x)) >>> 0;
+  z = (z + Math.imul(x, y)) >>> 0;
+  w = (w + Math.imul(y, z)) >>> 0;
+  x = (x ^ (x >>> 16)) >>> 0;
+  y = (y ^ (y >>> 16)) >>> 0;
+  z = (z ^ (z >>> 16)) >>> 0;
+  w = (w ^ (w >>> 16)) >>> 0;
+  x = (x + Math.imul(y, w)) >>> 0;
+  y = (y + Math.imul(z, x)) >>> 0;
+  z = (z + Math.imul(x, y)) >>> 0;
+  w = (w + Math.imul(y, z)) >>> 0;
+  return [x, y, z, w];
+}
+
+/** Hash of a 2D integer lattice point and a seed: three independent u32. */
+export function hash2(ix: number, iy: number, seed: number): U32x3 {
+  return pcg3d(ix >>> 0, iy >>> 0, seed >>> 0);
+}
+
+/** Hash of a 3D integer lattice point and a seed: four independent u32. */
+export function hash3(ix: number, iy: number, iz: number, seed: number): U32x4 {
+  return pcg4d(ix >>> 0, iy >>> 0, iz >>> 0, seed >>> 0);
+}
+
+const INV_2_24 = 1 / 16777216;
+
+/** u32 -> float in [0, 1). Uses the top 24 bits, so the result is exact in f32. */
+export function unorm(h: number): number {
+  return (h >>> 8) * INV_2_24;
+}
+
+/** u32 -> float in [-1, 1). Exact in f32. */
+export function snorm(h: number): number {
+  return (h >>> 8) * (2 * INV_2_24) - 1;
+}

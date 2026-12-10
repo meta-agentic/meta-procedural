@@ -1,0 +1,70 @@
+/** Value noise: random values at lattice points, quintic interpolation, analytic gradient. */
+import { hash2, hash3, snorm } from '../hash/pcg.ts';
+import type { Noise2, Noise3 } from '../types.ts';
+
+/** Quintic fade 6t^5 - 15t^4 + 10t^3 (Perlin 2002): C2 across cells. */
+export function fade(t: number): number {
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
+
+/** Derivative of fade: 30 t^2 (t - 1)^2. */
+export function fadeD(t: number): number {
+  return 30 * t * t * (t * (t - 2) + 1);
+}
+
+/** Returns [value, d/dx, d/dy]; value in [-1, 1]. */
+export const value2d: Noise2 = (x, y, seed) => {
+  const fx0 = Math.floor(x);
+  const fy0 = Math.floor(y);
+  const ix = fx0 | 0;
+  const iy = fy0 | 0;
+  const fx = x - fx0;
+  const fy = y - fy0;
+  const u = fade(fx);
+  const v = fade(fy);
+  const a = snorm(hash2(ix, iy, seed)[0]);
+  const b = snorm(hash2(ix + 1, iy, seed)[0]);
+  const c = snorm(hash2(ix, iy + 1, seed)[0]);
+  const d = snorm(hash2(ix + 1, iy + 1, seed)[0]);
+  const k1 = b - a;
+  const k2 = c - a;
+  const k4 = a - b - c + d;
+  return [a + k1 * u + k2 * v + k4 * u * v, fadeD(fx) * (k1 + k4 * v), fadeD(fy) * (k2 + k4 * u)];
+};
+
+/** Returns [value, d/dx, d/dy, d/dz]; value in [-1, 1]. */
+export const value3d: Noise3 = (x, y, z, seed) => {
+  const fx0 = Math.floor(x);
+  const fy0 = Math.floor(y);
+  const fz0 = Math.floor(z);
+  const ix = fx0 | 0;
+  const iy = fy0 | 0;
+  const iz = fz0 | 0;
+  const fx = x - fx0;
+  const fy = y - fy0;
+  const fz = z - fz0;
+  const u = fade(fx);
+  const v = fade(fy);
+  const w = fade(fz);
+  const a = snorm(hash3(ix, iy, iz, seed)[0]);
+  const b = snorm(hash3(ix + 1, iy, iz, seed)[0]);
+  const c = snorm(hash3(ix, iy + 1, iz, seed)[0]);
+  const d = snorm(hash3(ix + 1, iy + 1, iz, seed)[0]);
+  const e = snorm(hash3(ix, iy, iz + 1, seed)[0]);
+  const f = snorm(hash3(ix + 1, iy, iz + 1, seed)[0]);
+  const g = snorm(hash3(ix, iy + 1, iz + 1, seed)[0]);
+  const h = snorm(hash3(ix + 1, iy + 1, iz + 1, seed)[0]);
+  const k1 = b - a;
+  const k2 = c - a;
+  const k3 = e - a;
+  const k4 = a - b - c + d;
+  const k5 = a - c - e + g;
+  const k6 = a - b - e + f;
+  const k7 = -a + b + c - d + e - f - g + h;
+  return [
+    a + k1 * u + k2 * v + k3 * w + k4 * u * v + k5 * v * w + k6 * w * u + k7 * u * v * w,
+    fadeD(fx) * (k1 + k4 * v + k6 * w + k7 * v * w),
+    fadeD(fy) * (k2 + k4 * u + k5 * w + k7 * u * w),
+    fadeD(fz) * (k3 + k5 * v + k6 * u + k7 * u * v),
+  ];
+};

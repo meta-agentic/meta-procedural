@@ -1,0 +1,186 @@
+/**
+ * Fractal sums over a noise basis.
+ *
+ * `octaves` is a real number: the fractional part fades the last octave in, so
+ * a level-of-detail change never pops. Octave i uses seed + i, frequency
+ * lacunarity^i and amplitude gain^i. Sums are divided by the total amplitude,
+ * so the range of the basis is kept.
+ */
+import type { Noise2, Noise3 } from '../types.ts';
+
+export interface FractalOptions {
+  /** Number of octaves; may be fractional. Default 5. */
+  octaves?: number;
+  /** Frequency ratio between octaves. Default 2. */
+  lacunarity?: number;
+  /** Amplitude ratio between octaves. Default 0.5 (a 1/f amplitude spectrum). */
+  gain?: number;
+}
+
+const defaults = (o: FractalOptions | undefined): Required<FractalOptions> => ({
+  octaves: o?.octaves ?? 5,
+  lacunarity: o?.lacunarity ?? 2,
+  gain: o?.gain ?? 0.5,
+});
+
+/** Weight of octave i: 1 for whole octaves, the fractional part for the last. */
+const octaveWeight = (octaves: number, i: number): number => Math.min(Math.max(octaves - i, 0), 1);
+
+/** fBm with analytic gradient. Returns [value, d/dx, d/dy]. */
+export function fbm2d(basis: Noise2, x: number, y: number, seed: number, options?: FractalOptions): [number, number, number] {
+  const { octaves, lacunarity, gain } = defaults(options);
+  let sum = 0;
+  let dx = 0;
+  let dy = 0;
+  let norm = 0;
+  let amp = 1;
+  let freq = 1;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    const a = amp * octaveWeight(octaves, i);
+    const n = basis(x * freq, y * freq, (seed + i) >>> 0);
+    sum += a * n[0];
+    dx += a * freq * n[1];
+    dy += a * freq * n[2];
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  if (norm === 0) return [0, 0, 0];
+  return [sum / norm, dx / norm, dy / norm];
+}
+
+/** fBm with analytic gradient. Returns [value, d/dx, d/dy, d/dz]. */
+export function fbm3d(basis: Noise3, x: number, y: number, z: number, seed: number, options?: FractalOptions): [number, number, number, number] {
+  const { octaves, lacunarity, gain } = defaults(options);
+  let sum = 0;
+  let dx = 0;
+  let dy = 0;
+  let dz = 0;
+  let norm = 0;
+  let amp = 1;
+  let freq = 1;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    const a = amp * octaveWeight(octaves, i);
+    const n = basis(x * freq, y * freq, z * freq, (seed + i) >>> 0);
+    sum += a * n[0];
+    dx += a * freq * n[1];
+    dy += a * freq * n[2];
+    dz += a * freq * n[3];
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  if (norm === 0) return [0, 0, 0, 0];
+  return [sum / norm, dx / norm, dy / norm, dz / norm];
+}
+
+/**
+ * Ridged multifractal (after Musgrave): each octave is (1 - |n|)^2, weighted by
+ * the octave before it, so ridges carry detail and valleys stay smooth.
+ * Returns a value in [-1, 1].
+ */
+export function ridged2d(basis: Noise2, x: number, y: number, seed: number, options?: FractalOptions): number {
+  const { octaves, lacunarity, gain } = defaults(options);
+  let sum = 0;
+  let norm = 0;
+  let amp = 1;
+  let freq = 1;
+  let weight = 1;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    const a = amp * octaveWeight(octaves, i);
+    let r = 1 - Math.abs(basis(x * freq, y * freq, (seed + i) >>> 0)[0]);
+    r = r * r * weight;
+    weight = Math.min(Math.max(r * 2, 0), 1);
+    sum += a * r;
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  if (norm === 0) return 0;
+  return (sum / norm) * 2 - 1;
+}
+
+export function ridged3d(basis: Noise3, x: number, y: number, z: number, seed: number, options?: FractalOptions): number {
+  const { octaves, lacunarity, gain } = defaults(options);
+  let sum = 0;
+  let norm = 0;
+  let amp = 1;
+  let freq = 1;
+  let weight = 1;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    const a = amp * octaveWeight(octaves, i);
+    let r = 1 - Math.abs(basis(x * freq, y * freq, z * freq, (seed + i) >>> 0)[0]);
+    r = r * r * weight;
+    weight = Math.min(Math.max(r * 2, 0), 1);
+    sum += a * r;
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  if (norm === 0) return 0;
+  return (sum / norm) * 2 - 1;
+}
+
+/**
+ * Slope-damped fBm (after Quilez): each octave is divided by 1 + |d|^2, where d
+ * accumulates the basis gradients of the octaves so far. Detail is suppressed
+ * on slopes and kept on flats, which reads as erosion at the price of noise.
+ * Returns a value in [-1, 1].
+ */
+export function damped2d(basis: Noise2, x: number, y: number, seed: number, options?: FractalOptions): number {
+  const { octaves, lacunarity, gain } = defaults(options);
+  let sum = 0;
+  let norm = 0;
+  let amp = 1;
+  let freq = 1;
+  let ddx = 0;
+  let ddy = 0;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    const a = amp * octaveWeight(octaves, i);
+    const n = basis(x * freq, y * freq, (seed + i) >>> 0);
+    ddx += n[1];
+    ddy += n[2];
+    sum += (a * n[0]) / (1 + ddx * ddx + ddy * ddy);
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  if (norm === 0) return 0;
+  return sum / norm;
+}
+
+export function damped3d(basis: Noise3, x: number, y: number, z: number, seed: number, options?: FractalOptions): number {
+  const { octaves, lacunarity, gain } = defaults(options);
+  let sum = 0;
+  let norm = 0;
+  let amp = 1;
+  let freq = 1;
+  let ddx = 0;
+  let ddy = 0;
+  let ddz = 0;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    const a = amp * octaveWeight(octaves, i);
+    const n = basis(x * freq, y * freq, z * freq, (seed + i) >>> 0);
+    ddx += n[1];
+    ddy += n[2];
+    ddz += n[3];
+    sum += (a * n[0]) / (1 + ddx * ddx + ddy * ddy + ddz * ddz);
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  if (norm === 0) return 0;
+  return sum / norm;
+}
+
+/**
+ * The number of octaves a sample can resolve. `footprint` is the width of the
+ * sample (a pixel, a texel) in the units of the noise input. An octave of
+ * frequency f is kept while f * footprint <= 1/2 (Nyquist); the result is
+ * fractional, so the last octave fades. Clamped to [0, maxOctaves].
+ */
+export function lodOctaves(footprint: number, lacunarity: number, maxOctaves: number): number {
+  if (!(footprint > 0)) return maxOctaves;
+  const n = 1 + Math.log(0.5 / footprint) / Math.log(lacunarity);
+  return Math.min(Math.max(n, 0), maxOctaves);
+}

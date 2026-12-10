@@ -1,0 +1,38 @@
+{
+  "name": "meta-procedural",
+  "version": "0.1.0",
+  "description": "Engine-neutral procedural graphics core: noise, fractals and sparse-convolution noise as WGSL modules with a TypeScript reference implementation",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./wgsl/*": "./dist/wgsl/*"
+  },
+  "files": [
+    "dist",
+    "wgsl"
+  ],
+  "scripts": {
+    "wgsl": "node scripts/build-wgsl.mjs",
+    "wgsl:check": "node scripts/build-wgsl.mjs --check",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "conformance": "node conformance/run.ts",
+    "build": "node scripts/build-wgsl.mjs --emit dist/wgsl && tsc -p tsconfig.build.json",
+    "gallery": "node scripts/render-gallery.ts",
+    "check": "npm run wgsl:check && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@webgpu/types": "^0.1.74",
+    "playwright": "1.63.0",
+    "typescript": "^5.9.0"
+  }
+}
