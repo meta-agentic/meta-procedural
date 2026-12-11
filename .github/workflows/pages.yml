@@ -35,7 +35,7 @@ jobs:
       - name: Build the site
         run: npm run docs:build
         env:
-          SITE_BASE: /${{ github.event.repository.name }}/
+          SITE_BASE: ${{ vars.SITE_BASE || '/' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist

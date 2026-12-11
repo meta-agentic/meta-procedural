@@ -1,9 +1,10 @@
 import { defineConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 
-// The site is served from https://<owner>.github.io/<repository>/; the deploy
-// workflow passes the base path, so a fork or a rename needs no edit here.
-const base = process.env.SITE_BASE ?? '/meta-procedural/';
+// The site is served from the root of its own domain. A fork served from
+// https://<owner>.github.io/<repository>/ sets the repository variable
+// SITE_BASE to /<repository>/, which the deploy workflow passes here.
+const base = process.env.SITE_BASE || '/';
 
 const kb = [
   ['Index', '/kb/'],
