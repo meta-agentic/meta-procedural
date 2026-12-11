@@ -1,10 +1,27 @@
 /**
- * The sixteen gallery tiles, evaluated with the TypeScript reference. The static
+ * The twenty gallery tiles, evaluated with the TypeScript reference. The static
  * gallery (scripts/render-gallery.ts) draws them; the live gallery's shader
  * (docs/.vitepress/theme/gallery-shader.ts) draws the same functions with the
  * same seeds and parameters, and conformance/gallery.ts checks that it does.
  */
-import { cellular2d, curl2d, damped2d, fbm2d, fbm3d, gabor2d, gradient2d, phasor2d, ridged2d, simplex2d, simplex3d, value2d } from '../src/index.ts';
+import {
+  cellular2d,
+  cellular2dPeriodic,
+  curl2d,
+  damped2d,
+  fbm2d,
+  fbm3d,
+  gabor2d,
+  gradient2d,
+  phasor2d,
+  ridged2d,
+  simplex2d,
+  simplex2dPeriodic,
+  simplex3d,
+  simplex3dPeriodic,
+  value2d,
+  value2dPeriodic,
+} from '../src/index.ts';
 
 /** A tile maps a point of [0, 8)^2 to a grey level in [0, 1]. */
 export const GALLERY_TILES: ((x: number, y: number) => number)[] = [
@@ -44,4 +61,12 @@ export const GALLERY_TILES: ((x: number, y: number) => number)[] = [
   (x, y) => 0.5 + gabor2d(x, y, 8, { frequency: 2, bandwidth: 0.6 }) / 5,
   (x, y) => 0.5 + 0.5 * phasor2d(x, y, 9, { frequency: 2, bandwidth: 0.6, direction: [Math.SQRT1_2, Math.SQRT1_2] })[1],
   (x, y) => (phasor2d(x, y, 9, { frequency: 2, bandwidth: 0.6 })[1] > 0 ? 0.9 : 0.1),
+  // Row 5: periodic forms with period 4, so each tile holds 2 x 2 periods with no seam.
+  (x, y) => 0.5 + 0.5 * value2dPeriodic(x, y, 4, 4, 10)[0],
+  (x, y) => 0.5 + 0.5 * simplex2dPeriodic(x, y, 4, 4, 10)[0],
+  (x, y) => 0.5 + 0.5 * simplex3dPeriodic(x, y, 0.37, 4, 4, 0, 10)[0],
+  (x, y) => {
+    const c = cellular2dPeriodic(x, y, 4, 4, 11);
+    return Math.min(4 * (c.f2 - c.f1), 1);
+  },
 ];

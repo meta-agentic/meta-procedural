@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
-import { COLS, GAP, TILE_NAMES, galleryShader } from './gallery-shader.ts';
+import { COLS, GAP, ROWS, TILE_NAMES, galleryHeight, galleryShader } from './gallery-shader.ts';
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 const status = ref('Starting WebGPU…');
@@ -65,7 +65,8 @@ onMounted(async () => {
   const draw = async (now: number) => {
     if (stop) return;
     const w = Math.max(64, Math.round(el.clientWidth * res));
-    if (el.width !== w || el.height !== w) { el.width = w; el.height = w; }
+    const h = galleryHeight(w);
+    if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
     if (!animate.value) paused += now - last;
     last = now;
     f[0] = el.width; f[1] = el.height; f[2] = offset[0]!; f[3] = offset[1]!;
@@ -122,9 +123,9 @@ function reset() { offset = [0, 0]; scale.value = 1; seed.value = 0; }
       <label><input v-model="animate" type="checkbox" /> Animate</label>
       <button type="button" @click="reset">Reset</button>
     </div>
-    <canvas ref="canvas" class="mp-canvas" :class="{ hidden: failed }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" />
+    <canvas ref="canvas" class="mp-canvas" :class="{ hidden: failed }" :style="{ aspectRatio: `${COLS} / ${ROWS}` }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" />
     <p v-if="status" class="mp-status">{{ status }}</p>
-    <img v-if="failed" :src="withBase('/gallery.png')" alt="The sixteen functions, rendered by the TypeScript reference" class="mp-static" />
+    <img v-if="failed" :src="withBase('/gallery.png')" alt="The gallery's functions, rendered by the TypeScript reference" class="mp-static" />
     <p v-if="adapterInfo || timing" class="mp-adapter">Adapter: {{ adapterInfo || 'not disclosed by the browser' }}<span v-if="timing"> · {{ timing }}</span></p>
     <ol class="mp-names">
       <li v-for="name in TILE_NAMES" :key="name">{{ name }}</li>
@@ -136,7 +137,7 @@ function reset() { offset = [0, 0]; scale.value = 1; seed.value = 0; }
 .mp-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1rem 0; }
 .mp-controls input[type='number'] { width: 6rem; border: 1px solid var(--vp-c-divider); border-radius: 4px; padding: 0 0.3rem; }
 .mp-controls button { border: 1px solid var(--vp-c-divider); border-radius: 4px; padding: 0 0.6rem; }
-.mp-canvas { width: 100%; image-rendering: auto; aspect-ratio: 1; display: block; border-radius: 6px; touch-action: none; cursor: grab; }
+.mp-canvas { width: 100%; image-rendering: auto; display: block; border-radius: 6px; touch-action: none; cursor: grab; }
 .mp-canvas.hidden { display: none; }
 .mp-static { width: 100%; border-radius: 6px; }
 .mp-status, .mp-adapter { font-size: 0.9em; color: var(--vp-c-text-2); }
