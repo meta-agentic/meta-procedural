@@ -19,6 +19,7 @@ The work each part of the library implements or follows. A function's source fil
 - K. Perlin. "Noise Hardware". In *Real-Time Shading*, SIGGRAPH course notes, 2001. Simplex noise.
 - S. Gustavson. "Simplex noise demystified". Technical report, Linköping University, 2005.
 - I. McEwan, D. Sheets, M. Richardson, S. Gustavson. "Efficient Computational Noise in GLSL". *Journal of Graphics Tools* 16(2), 2012. The rank-ordering used to select the simplex.
+- S. Gustavson, I. McEwan. "Tiling Simplex Noise and Flow Noise in Two and Three Dimensions". *Journal of Computer Graphics Techniques* 11(1), 2022. The tiling lattices of the periodic simplex noise.
 - S. Worley. "A Cellular Texture Basis Function". *SIGGRAPH* 1996. Cellular noise.
 
 ## Fractals and flow

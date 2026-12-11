@@ -178,6 +178,22 @@ export const cases: Case[] = [
     }),
   ),
   {
+    name: 'simplex2d_periodic',
+    modules: ['noise/simplex-periodic'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = vec4f(mp_simplex2d_periodic(p.xy, vec2i(5, 6), seed), mp_simplex2d_periodic(p.zw, vec2i(0, 4), seed).x);',
+    ref: (p, seed) => [...mp.simplex2dPeriodic(p[0]!, p[1]!, 5, 6, seed), mp.simplex2dPeriodic(p[2]!, p[3]!, 0, 4, seed)[0]],
+  },
+  {
+    name: 'simplex3d_periodic',
+    modules: ['noise/simplex-periodic'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = mp_simplex3d_periodic(p.xyz, vec3i(3, 0, 7), seed);',
+    ref: (p, seed) => mp.simplex3dPeriodic(p[0]!, p[1]!, p[2]!, 3, 0, 7, seed),
+  },
+  {
     name: 'cellular2d_periodic, cellular3d_periodic',
     modules: ['noise/cellular'],
     kind: 'float',

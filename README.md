@@ -26,6 +26,7 @@ Status: **0.1.0, unreleased.** The output of a function may still change before 
 | Value noise, 2D and 3D, plain and periodic | `value2d` `value3d` `value2dPeriodic` `value3dPeriodic` | `mp_value2d` `mp_value3d` `mp_value2d_periodic` `mp_value3d_periodic` | `noise/value` |
 | Gradient (Perlin) noise, 2D and 3D, plain and periodic | `gradient2d` `gradient3d` `gradient2dPeriodic` `gradient3dPeriodic` | `mp_gradient2d` `mp_gradient3d` `mp_gradient2d_periodic` `mp_gradient3d_periodic` | `noise/gradient` |
 | Simplex noise, 2D and 3D | `simplex2d` `simplex3d` | `mp_simplex2d` `mp_simplex3d` | `noise/simplex` |
+| Periodic simplex noise, 2D and 3D | `simplex2dPeriodic` `simplex3dPeriodic` | `mp_simplex2d_periodic` `mp_simplex3d_periodic` | `noise/simplex-periodic` |
 | Cellular (Worley) noise, 2D and 3D, plain and periodic | `cellular2d` `cellular3d` `cellular2dPeriodic` `cellular3dPeriodic` | `mp_cellular2d` `mp_cellular3d` `mp_cellular2d_periodic` `mp_cellular3d_periodic` | `noise/cellular` |
 | fBm, ridged, slope-damped | `fbm2d` `ridged2d` `damped2d` (and `3d`) | `mp_fbm_<basis>` `mp_ridged_<basis>` `mp_damped_<basis>` | `fractal/<basis>` |
 | Level of detail | `lodOctaves` | `mp_lod_octaves` | `fractal/lod` |
