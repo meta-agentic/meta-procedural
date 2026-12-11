@@ -6,11 +6,12 @@
  */
 import { chromium } from 'playwright';
 import { CHROMIUM_ARGS } from './gpu.ts';
-import { COLS, GAP, TILE_NAMES, galleryShader } from '../docs/.vitepress/theme/gallery-shader.ts';
+import { COLS, GAP, TILE_NAMES, galleryHeight, galleryShader } from '../docs/.vitepress/theme/gallery-shader.ts';
 import { GALLERY_TILES } from '../scripts/gallery-tiles.ts';
 
 const EDGE = 64;
 const SIZE = COLS * EDGE + (COLS + 1) * GAP;
+const HEIGHT = galleryHeight(SIZE);
 
 /**
  * Per tile, the share of pixels allowed to differ by more than two grey levels.
@@ -27,7 +28,7 @@ try {
   await page.route('https://meta-procedural.test/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>gallery</title>' }));
   await page.goto('https://meta-procedural.test/');
   const gpu = await page.evaluate(
-    async ({ code, size }) => {
+    async ({ code, size, height }) => {
       const adapter = await navigator.gpu?.requestAdapter();
       if (!adapter) return { error: 'no WebGPU adapter' };
       const device = await adapter.requestDevice();
@@ -43,11 +44,11 @@ try {
       const uniform = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
       const params = new ArrayBuffer(32);
       const f = new Float32Array(params);
-      f[0] = size; f[1] = size; f[4] = 1; // offset 0, scale 1, time 0, seed 0
+      f[0] = size; f[1] = height; f[4] = 1; // offset 0, scale 1, time 0, seed 0
       device.queue.writeBuffer(uniform, 0, params);
-      const texture = device.createTexture({ size: [size, size], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
+      const texture = device.createTexture({ size: [size, height], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
       const bytesPerRow = Math.ceil((size * 4) / 256) * 256;
-      const readback = device.createBuffer({ size: bytesPerRow * size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+      const readback = device.createBuffer({ size: bytesPerRow * height, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
       const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uniform } }] });
       const encoder = device.createCommandEncoder();
       const pass = encoder.beginRenderPass({ colorAttachments: [{ view: texture.createView(), loadOp: 'clear', storeOp: 'store' }] });
@@ -55,22 +56,22 @@ try {
       pass.setBindGroup(0, bind);
       pass.draw(3);
       pass.end();
-      encoder.copyTextureToBuffer({ texture }, { buffer: readback, bytesPerRow }, [size, size]);
+      encoder.copyTextureToBuffer({ texture }, { buffer: readback, bytesPerRow }, [size, height]);
       device.queue.submit([encoder.finish()]);
       const validation = await device.popErrorScope();
       if (validation) return { error: validation.message };
       await readback.mapAsync(GPUMapMode.READ);
       const all = new Uint8Array(readback.getMappedRange());
       const grey: number[] = [];
-      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) grey.push(all[y * bytesPerRow + x * 4]!);
+      for (let y = 0; y < height; y++) for (let x = 0; x < size; x++) grey.push(all[y * bytesPerRow + x * 4]!);
       return { grey, adapter: `${adapter.info.vendor} ${adapter.info.architecture}`.trim() };
     },
-    { code: galleryShader(), size: SIZE },
+    { code: galleryShader(), size: SIZE, height: HEIGHT },
   );
   if ('error' in gpu) throw new Error(`gallery shader: ${gpu.error}`);
 
   let failed = 0;
-  console.log(`gallery shader on ${gpu.adapter}, ${SIZE} x ${SIZE}`);
+  console.log(`gallery shader on ${gpu.adapter}, ${SIZE} x ${HEIGHT}`);
   GALLERY_TILES.forEach((tile, k) => {
     const ox = GAP + (k % COLS) * (EDGE + GAP);
     const oy = GAP + Math.floor(k / COLS) * (EDGE + GAP);

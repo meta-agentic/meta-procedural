@@ -1,5 +1,5 @@
 /**
- * The live gallery: one fragment shader that draws sixteen tiles, one per
+ * The live gallery: one fragment shader that draws twenty tiles, one per
  * function, in the same order and with the same parameters as the static
  * gallery rendered by scripts/render-gallery.ts from the TypeScript reference.
  * The library code comes from the linker; only the tile layout is written here.
@@ -11,10 +11,18 @@ export const TILE_NAMES = [
   'ridged (simplex)', 'slope-damped (gradient)', '3D fBm, animated slice', 'curl noise (line integral)',
   'cellular F1', 'cellular F2', 'cellular F2 − F1', 'cellular cell id',
   'Gabor, oriented', 'Gabor, isotropic', 'phasor, oriented', 'phasor, isotropic, thresholded',
+  'value, period 4', 'simplex, period 4', '3D simplex, period 4, animated slice', 'cellular F2 − F1, period 4',
 ];
 
 export const COLS = 4;
+export const ROWS = Math.ceil(TILE_NAMES.length / COLS);
 export const GAP = 4;
+
+/** The canvas height that fits ROWS square tiles at a given width, in pixels. */
+export const galleryHeight = (width: number): number => {
+  const edge = (width - GAP * (COLS + 1)) / COLS;
+  return Math.round(ROWS * edge + GAP * (ROWS + 1));
+};
 
 const layout = /* wgsl */ `
 struct Params {
@@ -63,7 +71,12 @@ fn tile_value(t: u32, p: vec2f) -> f32 {
     case 13u: { return 0.5 + mp_gabor2d_iso(p, 8u + s, 2.0, 0.6, 8u) / 5.0; }
     case 14u: { return 0.5 + 0.5 * mp_phasor2d(p, 9u + s, 2.0, d, 0.6, 8u).y; }
     // Isotropic phasor: only the sign of sin(phi) is needed, which the raw sum carries.
-    default: { return select(0.1, 0.9, mp_gabor2d_sum(p, 9u + s, 2.0, vec2f(1.0, 0.0), 0.6, 8u, 1u, 1u).y > 0.0); }
+    case 15u: { return select(0.1, 0.9, mp_gabor2d_sum(p, 9u + s, 2.0, vec2f(1.0, 0.0), 0.6, 8u, 1u, 1u).y > 0.0); }
+    // Periodic forms with period 4: each tile holds 2 x 2 periods, with no seam.
+    case 16u: { return 0.5 + 0.5 * mp_value2d_periodic(p, vec2i(4), 10u + s).x; }
+    case 17u: { return 0.5 + 0.5 * mp_simplex2d_periodic(p, vec2i(4), 10u + s).x; }
+    case 18u: { return 0.5 + 0.5 * mp_simplex3d_periodic(vec3f(p, 0.37 + 0.15 * P.time), vec3i(4, 4, 0), 10u + s).x; }
+    default: { let c = mp_cellular2d_periodic(p, vec2i(4), 11u + s); return min(4.0 * (c.f2 - c.f1), 1.0); }
   }
 }
 
@@ -71,11 +84,12 @@ fn tile_value(t: u32, p: vec2f) -> f32 {
 fn fs(@builtin(position) frag: vec4f) -> @location(0) vec4f {
   let gap = ${GAP.toFixed(1)};
   let cols = ${COLS.toFixed(1)};
+  let rows = ${ROWS.toFixed(1)};
   let edge = (P.size.x - gap * (cols + 1.0)) / cols;
   let q = frag.xy - gap;
   let cell = floor(q / (edge + gap));
   let local = q - cell * (edge + gap);
-  if (local.x >= edge || local.y >= edge || cell.x < 0.0 || cell.y < 0.0 || cell.x >= cols || cell.y >= cols) {
+  if (local.x >= edge || local.y >= edge || cell.x < 0.0 || cell.y < 0.0 || cell.x >= cols || cell.y >= rows) {
     return vec4f(0.08, 0.08, 0.09, 1.0);
   }
   let t = u32(cell.y * cols + cell.x);
@@ -89,6 +103,6 @@ export function galleryShader(): string {
   return wgsl(
     'noise/value', 'noise/gradient', 'noise/simplex', 'noise/cellular',
     'fractal/simplex2d', 'fractal/simplex3d', 'fractal/gradient2d',
-    'curl/simplex2d', 'sparse/gabor',
+    'curl/simplex2d', 'sparse/gabor', 'noise/simplex-periodic',
   ) + layout;
 }
