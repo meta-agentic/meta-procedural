@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- A documentation site built from `docs/` with VitePress, rendering the formulas and diagrams, and a live gallery that runs sixteen of the functions as WGSL through WebGPU, falling back to the static image where WebGPU is unavailable. A conformance check compares the gallery's shader with the reference pixel by pixel.
 - Integer hashing: `pcg3d`, `pcg4d` (Jarzynski and Olano 2020), lattice wrappers `hash2`, `hash3`, float conversions `unorm`, `snorm`.
 - Unit vectors without trigonometric built-ins: `cossinTurn`, `unit2`, `unit3`.
 - Lattice noise with analytic gradient, in 2D and 3D: `value`, `gradient`, `simplex`.

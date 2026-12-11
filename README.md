@@ -2,9 +2,11 @@
 
 An engine-neutral procedural graphics core. Every function exists twice, with the same constants and the same order of operations: as a **WGSL module** for the GPU (WebGPU in the browser, wgpu or Dawn natively) and as a **TypeScript reference** for the CPU. A conformance run executes the WGSL in a real WebGPU implementation and compares it with the reference, sample by sample.
 
+**Site:** [meta-agentic.github.io/meta-procedural](https://meta-agentic.github.io/meta-procedural/), with a [live WebGPU gallery](https://meta-agentic.github.io/meta-procedural/gallery), the [architecture](docs/architecture.md), the [roadmap](docs/roadmap.md) and the [knowledge base](docs/kb/README.md). It is published once the repository is public.
+
 Status: **0.1.0, unreleased.** The output of a function may still change before 1.0; every such change is listed in the [changelog](CHANGELOG.md).
 
-![Sixteen tiles rendered by the TypeScript reference](docs/gallery.png)
+![Sixteen tiles rendered by the TypeScript reference](docs/public/gallery.png)
 
 | | | | |
 |---|---|---|---|
@@ -127,7 +129,11 @@ npm ci
 npm run check         # module table fresh, typecheck, unit tests
 npm run conformance   # needs Chromium: npx playwright install chromium
 npm run build         # dist/ and dist/wgsl/
+npm run conformance:gallery  # the live gallery's shader against the reference
+npm run docs:dev      # the site, with hot reload; docs:build writes docs/.vitepress/dist
 ```
+
+The site is built with VitePress from `docs/`: the Markdown files are the pages, `docs/.vitepress/` holds the configuration and the gallery component. The `pages` workflow builds it on every pull request and deploys it from `main` while the repository is public.
 
 Adding a function means adding four things in one change: the reference in `src/`, the shader in `wgsl/`, unit tests in `test/` and a case in `conformance/cases.ts`.
 
