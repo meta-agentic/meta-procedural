@@ -17,6 +17,8 @@ An engine-neutral procedural graphics core: WGSL modules and a TypeScript refere
 npm run check         # module table is fresh, typecheck, unit tests
 npm run conformance   # WGSL against the reference, in headless Chromium
 npm run build
+npm run conformance:gallery   # when the gallery or a function it draws changes
+npm run docs:build            # when docs/ changes: fails on a dead link
 ```
 
 ## Commits and pull requests

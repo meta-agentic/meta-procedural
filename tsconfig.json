@@ -16,5 +16,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "test", "conformance", "scripts/*.ts"]
+  "include": ["src", "test", "conformance", "scripts/*.ts", "docs/.vitepress/config.ts", "docs/.vitepress/theme/gallery-shader.ts"]
 }

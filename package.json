@@ -27,12 +27,20 @@
     "conformance": "node conformance/run.ts",
     "build": "node scripts/build-wgsl.mjs --emit dist/wgsl && tsc -p tsconfig.build.json",
     "gallery": "node scripts/render-gallery.ts",
-    "check": "npm run wgsl:check && npm run typecheck && npm test"
+    "check": "npm run wgsl:check && npm run typecheck && npm test",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "conformance:gallery": "node conformance/gallery.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@webgpu/types": "^0.1.74",
+    "markdown-it-mathjax3": "^4.3.2",
+    "mermaid": "^11.17.2",
     "playwright": "1.63.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-mermaid": "^2.0.17"
   }
 }
