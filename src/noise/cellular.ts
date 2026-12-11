@@ -9,7 +9,7 @@
  * nearer point two cells away about once in two million samples, and jumps on
  * cell edges). F1 reaches 1 in fewer than one sample in a thousand.
  */
-import { hash2, hash3, unorm } from '../hash/pcg.ts';
+import { hash2, hash3, unorm, wrap } from '../hash/pcg.ts';
 
 export interface Cellular {
   /** Distance to the nearest feature point, saturated at 1. In [0, 1]. */
@@ -21,6 +21,15 @@ export interface Cellular {
 }
 
 export function cellular2d(x: number, y: number, seed: number): Cellular {
+  return cellular2dPeriodic(x, y, 0, 0, seed);
+}
+
+/**
+ * cellular2d with integer periods px, py (0: that axis is not periodic). The
+ * feature points repeat with the lattice, so F1, F2 and id repeat too; with
+ * periods 0 it is cellular2d.
+ */
+export function cellular2dPeriodic(x: number, y: number, px: number, py: number, seed: number): Cellular {
   const fx0 = Math.floor(x);
   const fy0 = Math.floor(y);
   const ix = fx0 | 0;
@@ -32,7 +41,7 @@ export function cellular2d(x: number, y: number, seed: number): Cellular {
   let id = 0;
   for (let dj = -1; dj <= 1; dj++) {
     for (let di = -1; di <= 1; di++) {
-      const h = hash2(ix + di, iy + dj, seed);
+      const h = hash2(wrap(ix + di, px), wrap(iy + dj, py), seed);
       const rx = di + unorm(h[0]) - fx;
       const ry = dj + unorm(h[1]) - fy;
       const d = rx * rx + ry * ry;
@@ -49,6 +58,19 @@ export function cellular2d(x: number, y: number, seed: number): Cellular {
 }
 
 export function cellular3d(x: number, y: number, z: number, seed: number): Cellular {
+  return cellular3dPeriodic(x, y, z, 0, 0, 0, seed);
+}
+
+/** cellular3d with integer periods px, py, pz (0: that axis is not periodic). */
+export function cellular3dPeriodic(
+  x: number,
+  y: number,
+  z: number,
+  px: number,
+  py: number,
+  pz: number,
+  seed: number,
+): Cellular {
   const fx0 = Math.floor(x);
   const fy0 = Math.floor(y);
   const fz0 = Math.floor(z);
@@ -64,7 +86,7 @@ export function cellular3d(x: number, y: number, z: number, seed: number): Cellu
   for (let dk = -1; dk <= 1; dk++) {
     for (let dj = -1; dj <= 1; dj++) {
       for (let di = -1; di <= 1; di++) {
-        const h = hash3(ix + di, iy + dj, iz + dk, seed);
+        const h = hash3(wrap(ix + di, px), wrap(iy + dj, py), wrap(iz + dk, pz), seed);
         const rx = di + unorm(h[0]) - fx;
         const ry = dj + unorm(h[1]) - fy;
         const rz = dk + unorm(h[2]) - fz;

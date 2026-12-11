@@ -11,6 +11,12 @@ struct MpCellular {
 }
 
 fn mp_cellular2d(p: vec2f, seed: u32) -> MpCellular {
+  return mp_cellular2d_periodic(p, vec2i(0), seed);
+}
+
+// Periodic in x and y with integer periods (0: that axis is not periodic). The
+// feature points repeat with the lattice, so f1, f2 and id repeat too.
+fn mp_cellular2d_periodic(p: vec2f, period: vec2i, seed: u32) -> MpCellular {
   let pf = floor(p);
   let i = vec2i(pf);
   let f = p - pf;
@@ -20,7 +26,7 @@ fn mp_cellular2d(p: vec2f, seed: u32) -> MpCellular {
   for (var dj = -1; dj <= 1; dj++) {
     for (var di = -1; di <= 1; di++) {
       let o = vec2i(di, dj);
-      let h = mp_hash2(i + o, seed);
+      let h = mp_hash2(mp_wrap2(i + o, period), seed);
       let r = vec2f(o) + vec2f(mp_unorm(h.x), mp_unorm(h.y)) - f;
       let d = dot(r, r);
       if (d < d1) {
@@ -36,6 +42,10 @@ fn mp_cellular2d(p: vec2f, seed: u32) -> MpCellular {
 }
 
 fn mp_cellular3d(p: vec3f, seed: u32) -> MpCellular {
+  return mp_cellular3d_periodic(p, vec3i(0), seed);
+}
+
+fn mp_cellular3d_periodic(p: vec3f, period: vec3i, seed: u32) -> MpCellular {
   let pf = floor(p);
   let i = vec3i(pf);
   let f = p - pf;
@@ -46,7 +56,7 @@ fn mp_cellular3d(p: vec3f, seed: u32) -> MpCellular {
     for (var dj = -1; dj <= 1; dj++) {
       for (var di = -1; di <= 1; di++) {
         let o = vec3i(di, dj, dk);
-        let h = mp_hash3(i + o, seed);
+        let h = mp_hash3(mp_wrap3(i + o, period), seed);
         let r = vec3f(o) + vec3f(mp_unorm(h.x), mp_unorm(h.y), mp_unorm(h.z)) - f;
         let d = dot(r, r);
         if (d < d1) {

@@ -58,6 +58,17 @@ export function hash3(ix: number, iy: number, iz: number, seed: number): U32x4 {
   return pcg4d(ix >>> 0, iy >>> 0, iz >>> 0, seed >>> 0);
 }
 
+/**
+ * The lattice index of a periodic noise: i modulo period, in [0, period).
+ * A period of 0 leaves the index unwrapped, so that axis is not periodic.
+ * Periods are integers in [0, 2^30].
+ */
+export function wrap(i: number, period: number): number {
+  if (period <= 0) return i;
+  // Adding the period before the second remainder also turns -0 into 0.
+  return ((i % period) + period) % period;
+}
+
 const INV_2_24 = 1 / 16777216;
 
 /** u32 -> float in [0, 1). Uses the top 24 bits, so the result is exact in f32. */

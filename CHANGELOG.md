@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- Periodic value, gradient and cellular noise in 2D and 3D (`value2dPeriodic`, `mp_value2d_periodic` and so on), with an integer period per axis; a period of 0 leaves that axis non-periodic. Inside the base tile each equals its plain function. The lattice wrap is `wrap` (`mp_wrap2`, `mp_wrap3`). The plain functions' output is unchanged.
 - A documentation site built from `docs/` with VitePress, rendering the formulas and diagrams, and a live gallery that runs sixteen of the functions as WGSL through WebGPU, falling back to the static image where WebGPU is unavailable. A conformance check compares the gallery's shader with the reference pixel by pixel.
 - Integer hashing: `pcg3d`, `pcg4d` (Jarzynski and Olano 2020), lattice wrappers `hash2`, `hash3`, float conversions `unorm`, `snorm`.
 - Unit vectors without trigonometric built-ins: `cossinTurn`, `unit2`, `unit3`.

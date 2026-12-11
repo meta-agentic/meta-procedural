@@ -147,6 +147,48 @@ export const cases: Case[] = [
     },
     guard: (r) => [true, true, r[1]! - r[0]! > 1e-3, true],
   },
+  ...(
+    [
+      ['value2d', mp.value2dPeriodic],
+      ['gradient2d', mp.gradient2dPeriodic],
+    ] as const
+  ).map(
+    ([name, fn]): Case => ({
+      name: `${name}_periodic`,
+      modules: [basisModule(name)],
+      kind: 'float',
+      input: 'point',
+      body: `o = vec4f(mp_${name}_periodic(p.xy, vec2i(3, 5), seed), 0.0);`,
+      ref: (p, seed) => [...fn(p[0]!, p[1]!, 3, 5, seed), 0],
+    }),
+  ),
+  ...(
+    [
+      ['value3d', mp.value3dPeriodic],
+      ['gradient3d', mp.gradient3dPeriodic],
+    ] as const
+  ).map(
+    ([name, fn]): Case => ({
+      name: `${name}_periodic`,
+      modules: [basisModule(name)],
+      kind: 'float',
+      input: 'point',
+      body: `o = mp_${name}_periodic(p.xyz, vec3i(4, 0, 7), seed);`,
+      ref: (p, seed) => fn(p[0]!, p[1]!, p[2]!, 4, 0, 7, seed),
+    }),
+  ),
+  {
+    name: 'cellular2d_periodic, cellular3d_periodic',
+    modules: ['noise/cellular'],
+    kind: 'float',
+    input: 'point',
+    body: 'let a = mp_cellular2d_periodic(p.xy, vec2i(2, 5), seed); let b = mp_cellular3d_periodic(p.xyz, vec3i(3, 1, 0), seed); o = vec4f(a.f1, a.f2, b.f1, b.f2);',
+    ref: (p, seed) => {
+      const a = mp.cellular2dPeriodic(p[0]!, p[1]!, 2, 5, seed);
+      const b = mp.cellular3dPeriodic(p[0]!, p[1]!, p[2]!, 3, 1, 0, seed);
+      return [a.f1, a.f2, b.f1, b.f2];
+    },
+  },
   ...bases2.flatMap(([name, fn]): Case[] => [
     {
       name: `fbm_${name}`,
