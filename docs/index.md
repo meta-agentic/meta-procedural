@@ -10,6 +10,12 @@ hero:
       text: Live gallery
       link: /gallery
     - theme: alt
+      text: Functions
+      link: /functions
+    - theme: alt
+      text: What's new
+      link: /changelog
+    - theme: alt
       text: Architecture
       link: /architecture
     - theme: alt

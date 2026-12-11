@@ -18,8 +18,18 @@ npm run check         # module table is fresh, typecheck, unit tests
 npm run conformance   # WGSL against the reference, in headless Chromium
 npm run build
 npm run conformance:gallery   # when the gallery or a function it draws changes
-npm run docs:build            # when docs/ changes: fails on a dead link
+npm run docs:build            # fails on a dead link
 ```
+
+## Every change updates the site
+
+The site (procedural.meta-agentic.ai) is built from `docs/` on every push to `main`, so a change is visible there only if it touches `docs/`. In the same pull request as the code:
+
+- `CHANGELOG.md`: what was added or changed (the site's Changelog page includes it).
+- `docs/functions.md`: every new public function, constant and WGSL module; `test/docs.test.ts` fails without it.
+- The knowledge-base chapter of the layer: its status table, and the method if it is new.
+- The gallery, when the function can be seen: a tile in `docs/.vitepress/theme/gallery-shader.ts` and the same tile in `scripts/gallery-tiles.ts`, then `npm run gallery` for the static image and `npm run conformance:gallery`.
+- The roadmap, when a milestone item is finished.
 
 ## Commits and pull requests
 
