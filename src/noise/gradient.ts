@@ -2,29 +2,23 @@
  * Gradient ("Perlin") noise: random unit gradients at lattice points, quintic
  * interpolation, analytic gradient. Zero at every lattice point.
  */
-import { hash2, hash3 } from '../hash/pcg.ts';
+import { hash2, hash3, wrap } from '../hash/pcg.ts';
 import { unit2, unit3 } from '../hash/unit.ts';
-import type { Noise2, Noise3 } from '../types.ts';
+import type { Noise2, Noise3, PeriodicNoise2, PeriodicNoise3 } from '../types.ts';
 import { fade, fadeD } from './value.ts';
 
 // With unit gradients the extreme value is sqrt(N)/2, at a cell centre.
 const SCALE2 = Math.SQRT2; // 2 / sqrt(2)
 const SCALE3 = 2 / Math.sqrt(3);
 
-/** Returns [value, d/dx, d/dy]; value in [-1, 1]. */
-export const gradient2d: Noise2 = (x, y, seed) => {
-  const fx0 = Math.floor(x);
-  const fy0 = Math.floor(y);
-  const ix = fx0 | 0;
-  const iy = fy0 | 0;
-  const fx = x - fx0;
-  const fy = y - fy0;
+/** The cell between lattice columns x0, x1 and rows y0, y1 (its corners' hash inputs), at (fx, fy). */
+function gradient2dCell(fx: number, fy: number, x0: number, x1: number, y0: number, y1: number, seed: number): [number, number, number] {
   const u = fade(fx);
   const v = fade(fy);
-  const ga = unit2(hash2(ix, iy, seed)[0]);
-  const gb = unit2(hash2(ix + 1, iy, seed)[0]);
-  const gc = unit2(hash2(ix, iy + 1, seed)[0]);
-  const gd = unit2(hash2(ix + 1, iy + 1, seed)[0]);
+  const ga = unit2(hash2(x0, y0, seed)[0]);
+  const gb = unit2(hash2(x1, y0, seed)[0]);
+  const gc = unit2(hash2(x0, y1, seed)[0]);
+  const gd = unit2(hash2(x1, y1, seed)[0]);
   const a = ga[0] * fx + ga[1] * fy;
   const b = gb[0] * (fx - 1) + gb[1] * fy;
   const c = gc[0] * fx + gc[1] * (fy - 1);
@@ -41,24 +35,44 @@ export const gradient2d: Noise2 = (x, y, seed) => {
     out[i + 1] = SCALE2 * (g + w);
   }
   return out;
-};
+}
 
-/** Returns [value, d/dx, d/dy, d/dz]; value in [-1, 1]. */
-export const gradient3d: Noise3 = (x, y, z, seed) => {
+/** Returns [value, d/dx, d/dy]; value in [-1, 1]. */
+export const gradient2d: Noise2 = (x, y, seed) => {
   const fx0 = Math.floor(x);
   const fy0 = Math.floor(y);
-  const fz0 = Math.floor(z);
   const ix = fx0 | 0;
   const iy = fy0 | 0;
-  const iz = fz0 | 0;
-  const fx = x - fx0;
-  const fy = y - fy0;
-  const fz = z - fz0;
+  return gradient2dCell(x - fx0, y - fy0, ix, ix + 1, iy, iy + 1, seed);
+};
+
+/**
+ * gradient2d with integer periods px, py (0: that axis is not periodic).
+ * Inside [0, px - 1) x [0, py - 1) it equals gradient2d.
+ */
+export const gradient2dPeriodic: PeriodicNoise2 = (x, y, px, py, seed) => {
+  const fx0 = Math.floor(x);
+  const fy0 = Math.floor(y);
+  const ix = fx0 | 0;
+  const iy = fy0 | 0;
+  return gradient2dCell(x - fx0, y - fy0, wrap(ix, px), wrap(ix + 1, px), wrap(iy, py), wrap(iy + 1, py), seed);
+};
+
+/** The cell between lattice planes xs = [x0, x1], ys, zs (its corners' hash inputs), at (fx, fy, fz). */
+function gradient3dCell(
+  fx: number,
+  fy: number,
+  fz: number,
+  xs: [number, number],
+  ys: [number, number],
+  zs: [number, number],
+  seed: number,
+): [number, number, number, number] {
   const u = fade(fx);
   const v = fade(fy);
   const w = fade(fz);
   const corner = (dx: number, dy: number, dz: number): [number, number, number, number] => {
-    const h = hash3(ix + dx, iy + dy, iz + dz, seed);
+    const h = hash3(xs[dx]!, ys[dy]!, zs[dz]!, seed);
     const g = unit3(h[0], h[1]);
     return [g[0], g[1], g[2], g[0] * (fx - dx) + g[1] * (fy - dy) + g[2] * (fz - dz)];
   };
@@ -90,4 +104,34 @@ export const gradient3d: Noise3 = (x, y, z, seed) => {
     SCALE3 * (blend(k(1)) + fadeD(fy) * (kv[2]! + kv[4]! * u + kv[5]! * w + kv[7]! * u * w)),
     SCALE3 * (blend(k(2)) + fadeD(fz) * (kv[3]! + kv[5]! * v + kv[6]! * u + kv[7]! * u * v)),
   ];
+}
+
+/** Returns [value, d/dx, d/dy, d/dz]; value in [-1, 1]. */
+export const gradient3d: Noise3 = (x, y, z, seed) => {
+  const fx0 = Math.floor(x);
+  const fy0 = Math.floor(y);
+  const fz0 = Math.floor(z);
+  const ix = fx0 | 0;
+  const iy = fy0 | 0;
+  const iz = fz0 | 0;
+  return gradient3dCell(x - fx0, y - fy0, z - fz0, [ix, ix + 1], [iy, iy + 1], [iz, iz + 1], seed);
+};
+
+/** gradient3d with integer periods px, py, pz (0: that axis is not periodic). */
+export const gradient3dPeriodic: PeriodicNoise3 = (x, y, z, px, py, pz, seed) => {
+  const fx0 = Math.floor(x);
+  const fy0 = Math.floor(y);
+  const fz0 = Math.floor(z);
+  const ix = fx0 | 0;
+  const iy = fy0 | 0;
+  const iz = fz0 | 0;
+  return gradient3dCell(
+    x - fx0,
+    y - fy0,
+    z - fz0,
+    [wrap(ix, px), wrap(ix + 1, px)],
+    [wrap(iy, py), wrap(iy + 1, py)],
+    [wrap(iz, pz), wrap(iz + 1, pz)],
+    seed,
+  );
 };

@@ -60,7 +60,8 @@ The book leaves antialiasing to the shader author. Since 2005 the filtered value
 | Octave clamp from a footprint | `lodOctaves` | Built |
 | Curl noise from analytic gradients | `curl2d`, `curl3d` | Built |
 | Gabor noise with a fixed impulse count per cell and analytic normalisation; phasor noise | `gabor2d`, `phasor2d` | Built, 2D. The envelope is shifted to reach zero at the kernel radius, so the noise is continuous |
-| Periodic (tiling) lattice noise; rotating gradients | | Planned |
+| Periodic (tiling) lattice noise | `value*Periodic`, `gradient*Periodic`, `cellular*Periodic` | Built for value, gradient and cellular: integer periods per axis (0 leaves an axis free), the lattice index wrapped before hashing, so the function equals the plain one inside the base tile. Periodic simplex needs a lattice that tiles (Gustavson and McEwan 2022): planned |
+| Rotating gradients | | Planned |
 | 4D simplex noise | | Planned |
 | A band-limited form per basis, with measured residual | | Planned: the main open item of this layer |
 | Wavelet noise; anisotropic and solid Gabor noise; wave noise | | Not planned yet; candidates once filtering is decided |

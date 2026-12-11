@@ -11,16 +11,14 @@ fn mp_fade_d(t: f32) -> f32 {
   return 30.0 * t * t * (t * (t - 2.0) + 1.0);
 }
 
-fn mp_value2d(p: vec2f, seed: u32) -> vec3f {
-  let pf = floor(p);
-  let i = vec2i(pf);
-  let f = p - pf;
+// The cell whose corners hash as (i0.x | i1.x, i0.y | i1.y), at fractional position f.
+fn mp_value2d_cell(f: vec2f, i0: vec2i, i1: vec2i, seed: u32) -> vec3f {
   let u = mp_fade(f.x);
   let v = mp_fade(f.y);
-  let a = mp_snorm(mp_hash2(i, seed).x);
-  let b = mp_snorm(mp_hash2(i + vec2i(1, 0), seed).x);
-  let c = mp_snorm(mp_hash2(i + vec2i(0, 1), seed).x);
-  let d = mp_snorm(mp_hash2(i + vec2i(1, 1), seed).x);
+  let a = mp_snorm(mp_hash2(i0, seed).x);
+  let b = mp_snorm(mp_hash2(vec2i(i1.x, i0.y), seed).x);
+  let c = mp_snorm(mp_hash2(vec2i(i0.x, i1.y), seed).x);
+  let d = mp_snorm(mp_hash2(i1, seed).x);
   let k1 = b - a;
   let k2 = c - a;
   let k4 = a - b - c + d;
@@ -30,21 +28,31 @@ fn mp_value2d(p: vec2f, seed: u32) -> vec3f {
     mp_fade_d(f.y) * (k2 + k4 * u));
 }
 
-fn mp_value3d(p: vec3f, seed: u32) -> vec4f {
+fn mp_value2d(p: vec2f, seed: u32) -> vec3f {
   let pf = floor(p);
-  let i = vec3i(pf);
-  let f = p - pf;
+  let i = vec2i(pf);
+  return mp_value2d_cell(p - pf, i, i + vec2i(1), seed);
+}
+
+// Periodic in x and y with integer periods (0: that axis is not periodic).
+fn mp_value2d_periodic(p: vec2f, period: vec2i, seed: u32) -> vec3f {
+  let pf = floor(p);
+  let i = vec2i(pf);
+  return mp_value2d_cell(p - pf, mp_wrap2(i, period), mp_wrap2(i + vec2i(1), period), seed);
+}
+
+fn mp_value3d_cell(f: vec3f, i0: vec3i, i1: vec3i, seed: u32) -> vec4f {
   let u = mp_fade(f.x);
   let v = mp_fade(f.y);
   let w = mp_fade(f.z);
-  let a = mp_snorm(mp_hash3(i, seed).x);
-  let b = mp_snorm(mp_hash3(i + vec3i(1, 0, 0), seed).x);
-  let c = mp_snorm(mp_hash3(i + vec3i(0, 1, 0), seed).x);
-  let d = mp_snorm(mp_hash3(i + vec3i(1, 1, 0), seed).x);
-  let e = mp_snorm(mp_hash3(i + vec3i(0, 0, 1), seed).x);
-  let g = mp_snorm(mp_hash3(i + vec3i(1, 0, 1), seed).x);
-  let h = mp_snorm(mp_hash3(i + vec3i(0, 1, 1), seed).x);
-  let j = mp_snorm(mp_hash3(i + vec3i(1, 1, 1), seed).x);
+  let a = mp_snorm(mp_hash3(i0, seed).x);
+  let b = mp_snorm(mp_hash3(vec3i(i1.x, i0.y, i0.z), seed).x);
+  let c = mp_snorm(mp_hash3(vec3i(i0.x, i1.y, i0.z), seed).x);
+  let d = mp_snorm(mp_hash3(vec3i(i1.x, i1.y, i0.z), seed).x);
+  let e = mp_snorm(mp_hash3(vec3i(i0.x, i0.y, i1.z), seed).x);
+  let g = mp_snorm(mp_hash3(vec3i(i1.x, i0.y, i1.z), seed).x);
+  let h = mp_snorm(mp_hash3(vec3i(i0.x, i1.y, i1.z), seed).x);
+  let j = mp_snorm(mp_hash3(i1, seed).x);
   let k1 = b - a;
   let k2 = c - a;
   let k3 = e - a;
@@ -57,4 +65,17 @@ fn mp_value3d(p: vec3f, seed: u32) -> vec4f {
     mp_fade_d(f.x) * (k1 + k4 * v + k6 * w + k7 * v * w),
     mp_fade_d(f.y) * (k2 + k4 * u + k5 * w + k7 * u * w),
     mp_fade_d(f.z) * (k3 + k5 * v + k6 * u + k7 * u * v));
+}
+
+fn mp_value3d(p: vec3f, seed: u32) -> vec4f {
+  let pf = floor(p);
+  let i = vec3i(pf);
+  return mp_value3d_cell(p - pf, i, i + vec3i(1), seed);
+}
+
+// Periodic in x, y and z with integer periods (0: that axis is not periodic).
+fn mp_value3d_periodic(p: vec3f, period: vec3i, seed: u32) -> vec4f {
+  let pf = floor(p);
+  let i = vec3i(pf);
+  return mp_value3d_cell(p - pf, mp_wrap3(i, period), mp_wrap3(i + vec3i(1), period), seed);
 }

@@ -39,6 +39,18 @@ fn mp_hash3(p: vec3i, seed: u32) -> vec4u {
   return mp_pcg4d(vec4u(bitcast<vec3u>(p), seed));
 }
 
+// The lattice index of a periodic noise: i modulo period, in [0, period).
+// A period of 0 leaves that axis unwrapped (not periodic).
+fn mp_wrap2(i: vec2i, period: vec2i) -> vec2i {
+  let r = i % max(period, vec2i(1));
+  return select(i, select(r, r + period, r < vec2i(0)), period > vec2i(0));
+}
+
+fn mp_wrap3(i: vec3i, period: vec3i) -> vec3i {
+  let r = i % max(period, vec3i(1));
+  return select(i, select(r, r + period, r < vec3i(0)), period > vec3i(0));
+}
+
 // u32 -> [0, 1). Top 24 bits, so the result is exact.
 fn mp_unorm(h: u32) -> f32 {
   return f32(h >> 8u) * 5.9604644775390625e-8;
