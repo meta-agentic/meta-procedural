@@ -5,9 +5,9 @@
  * the simplex in both dimensions, so each kernel vanishes, with three zero
  * derivatives, before it reaches the opposite face: the noise is C2 everywhere.
  */
-import { hash2, hash3 } from '../hash/pcg.ts';
+import { hash2, hash3, wrap } from '../hash/pcg.ts';
 import { unit2, unit3 } from '../hash/unit.ts';
-import type { Noise2, Noise3 } from '../types.ts';
+import type { Noise2, Noise3, PeriodicNoise2, PeriodicNoise3 } from '../types.ts';
 
 const F2 = 0.3660254037844386; // (sqrt(3) - 1) / 2
 const G2 = 0.21132486540518713; // (3 - sqrt(3)) / 6
@@ -112,4 +112,148 @@ export const simplex3d: Noise3 = (x, y, z, seed) => {
     }
   }
   return [SIMPLEX3_SCALE * n, SIMPLEX3_SCALE * dx, SIMPLEX3_SCALE * dy, SIMPLEX3_SCALE * dz];
+};
+
+/*
+ * Periodic simplex noise (after Gustavson and McEwan 2022, "Tiling simplex
+ * noise and flow noise in two and three dimensions", JCGT 11(1)).
+ *
+ * The lattices of simplex2d and simplex3d are not periodic along the axes, so
+ * the periodic forms use lattices that are:
+ *
+ *   2D: vertices (i - j/2, j). Triangles of base 1 and height 1; squared
+ *       heights 0.8, 0.8 and 1, so the kernel is (0.8 - r^2)^4. Periodic with
+ *       any integer period in x and any even period in y.
+ *   3D: vertices M^-1 i, M = [[0,1,1],[1,0,1],[1,1,0]], the simplex3d lattice
+ *       reoriented. Squared heights 0.5, kernel (1/2 - r^2)^4. Periodic with
+ *       any integer period on each axis.
+ *
+ * A vertex is wrapped in integer arithmetic before it is hashed, so the noise
+ * repeats exactly. With periods 0 these are aperiodic noises of the same
+ * character as simplex2d and simplex3d, but not equal to them.
+ */
+
+// 1 / max over a triangle of sum_k (0.8 - |d_k|^2)^4 |d_k|: reached at the
+// midpoint of a unit edge, where two kernels each give 0.55^4 / 2.
+export const SIMPLEX2_PERIODIC_SCALE = 160000 / 14641;
+
+/** A 2D lattice vertex (i, j), wrapped to its representative in the period cell. */
+function wrapVertex2(i: number, j: number, px: number, py: number): [number, number] {
+  // Moving j by a multiple k of py moves the vertex by (k py / 2) in i.
+  const jw = wrap(j, py);
+  let iw = i - (j - jw) / 2;
+  // Then wrap the doubled x coordinate 2i - j into [0, 2 px).
+  const x2 = 2 * iw - jw;
+  iw -= (x2 - wrap(x2, 2 * px)) / 2;
+  return [iw, jw];
+}
+
+/**
+ * Simplex noise with period px along x and py along y (py even; 0 leaves an
+ * axis non-periodic). Returns [value, d/dx, d/dy]; value in [-1, 1].
+ */
+export const simplex2dPeriodic: PeriodicNoise2 = (x, y, px, py, seed) => {
+  const u = x + 0.5 * y;
+  const fi = Math.floor(u);
+  const fj = Math.floor(y);
+  const i = fi | 0;
+  const j = fj | 0;
+  // Offset from the base vertex (i - j/2, j) to the sample.
+  const x0 = x - (fi - 0.5 * fj);
+  const y0 = y - fj;
+  const i1 = step(y - fj, u - fi);
+  const j1 = 1 - i1;
+  const offs: [number, number, number, number][] = [
+    [0, 0, x0, y0],
+    [i1, j1, x0 - i1 + 0.5 * j1, y0 - j1],
+    [1, 1, x0 - 0.5, y0 - 1],
+  ];
+  let n = 0;
+  let dx = 0;
+  let dy = 0;
+  for (const [di, dj, ox, oy] of offs) {
+    const tk = 0.8 - ox * ox - oy * oy;
+    if (tk > 0) {
+      const [hi, hj] = wrapVertex2(i + di, j + dj, px, py);
+      const g = unit2(hash2(hi, hj, seed)[0]);
+      const gd = g[0] * ox + g[1] * oy;
+      const t2 = tk * tk;
+      const t4 = t2 * t2;
+      n += t4 * gd;
+      const t3gd = 8 * t2 * tk * gd;
+      dx += t4 * g[0] - t3gd * ox;
+      dy += t4 * g[1] - t3gd * oy;
+    }
+  }
+  const k = SIMPLEX2_PERIODIC_SCALE;
+  return [k * n, k * dx, k * dy];
+};
+
+/** A 3D lattice vertex i (vertex M^-1 i), wrapped to its representative in the period cell. */
+function wrapVertex3(a: number, b: number, c: number, px: number, py: number, pz: number): [number, number, number] {
+  // Twice the vertex position is an integer vector whose components share a parity;
+  // wrapping each by an even 2p keeps that parity, so the halves below are exact.
+  const vx = wrap(-a + b + c, 2 * px);
+  const vy = wrap(a - b + c, 2 * py);
+  const vz = wrap(a + b - c, 2 * pz);
+  return [(vy + vz) / 2, (vx + vz) / 2, (vx + vy) / 2];
+}
+
+/**
+ * Simplex noise with integer periods px, py, pz (0 leaves an axis
+ * non-periodic). Returns [value, d/dx, d/dy, d/dz]; value in [-1, 1].
+ */
+export const simplex3dPeriodic: PeriodicNoise3 = (x, y, z, px, py, pz, seed) => {
+  const u = y + z;
+  const v = x + z;
+  const w = x + y;
+  const fi = Math.floor(u);
+  const fj = Math.floor(v);
+  const fk = Math.floor(w);
+  const i = fi | 0;
+  const j = fj | 0;
+  const k = fk | 0;
+  const fu = u - fi;
+  const fv = v - fj;
+  const fw = w - fk;
+  // Offset from the base vertex M^-1 (i, j, k) to the sample.
+  const x0 = x - 0.5 * (-fi + fj + fk);
+  const y0 = y - 0.5 * (fi - fj + fk);
+  const z0 = z - 0.5 * (fi + fj - fk);
+  // Rank the fractional parts to pick the simplex, as in simplex3d.
+  const gx = step(fv, fu);
+  const gy = step(fw, fv);
+  const gz = step(fu, fw);
+  const lx = 1 - gx;
+  const ly = 1 - gy;
+  const lz = 1 - gz;
+  const o1: [number, number, number] = [Math.min(gx, lz), Math.min(gy, lx), Math.min(gz, ly)];
+  const o2: [number, number, number] = [Math.max(gx, lz), Math.max(gy, lx), Math.max(gz, ly)];
+  const corners: [number, number, number][] = [[0, 0, 0], o1, o2, [1, 1, 1]];
+  let n = 0;
+  let dx = 0;
+  let dy = 0;
+  let dz = 0;
+  for (const [di, dj, dk] of corners) {
+    // M^-1 (di, dj, dk), the corner's position relative to the base vertex.
+    const ox = x0 - 0.5 * (-di + dj + dk);
+    const oy = y0 - 0.5 * (di - dj + dk);
+    const oz = z0 - 0.5 * (di + dj - dk);
+    const tk = 0.5 - ox * ox - oy * oy - oz * oz;
+    if (tk > 0) {
+      const [ha, hb, hc] = wrapVertex3(i + di, j + dj, k + dk, px, py, pz);
+      const h = hash3(ha, hb, hc, seed);
+      const g = unit3(h[0], h[1]);
+      const gd = g[0] * ox + g[1] * oy + g[2] * oz;
+      const t2 = tk * tk;
+      const t4 = t2 * t2;
+      n += t4 * gd;
+      const t3gd = 8 * t2 * tk * gd;
+      dx += t4 * g[0] - t3gd * ox;
+      dy += t4 * g[1] - t3gd * oy;
+      dz += t4 * g[2] - t3gd * oz;
+    }
+  }
+  const s = SIMPLEX3_SCALE;
+  return [s * n, s * dx, s * dy, s * dz];
 };

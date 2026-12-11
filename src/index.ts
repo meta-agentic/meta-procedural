@@ -4,7 +4,15 @@ export type { U32x3, U32x4 } from './hash/pcg.ts';
 export { cossinTurn, unit2, unit3 } from './hash/unit.ts';
 export { fade, fadeD, value2d, value3d, value2dPeriodic, value3dPeriodic } from './noise/value.ts';
 export { gradient2d, gradient3d, gradient2dPeriodic, gradient3dPeriodic } from './noise/gradient.ts';
-export { simplex2d, simplex3d, SIMPLEX2_SCALE, SIMPLEX3_SCALE } from './noise/simplex.ts';
+export {
+  simplex2d,
+  simplex3d,
+  simplex2dPeriodic,
+  simplex3dPeriodic,
+  SIMPLEX2_SCALE,
+  SIMPLEX3_SCALE,
+  SIMPLEX2_PERIODIC_SCALE,
+} from './noise/simplex.ts';
 export { cellular2d, cellular3d, cellular2dPeriodic, cellular3dPeriodic } from './noise/cellular.ts';
 export type { Cellular } from './noise/cellular.ts';
 export { fbm2d, fbm3d, ridged2d, ridged3d, damped2d, damped3d, lodOctaves } from './fractal/fractal.ts';
