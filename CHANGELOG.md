@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- The site gains a function reference listing every public function, constant and WGSL module in both implementations, and a changelog page; a test fails when a public function or module is missing from the reference. The gallery gains a fifth row, the periodic forms with period 4, so each tile shows 2 × 2 periods without a seam.
 - Periodic simplex noise in 2D and 3D (`simplex2dPeriodic`, `simplex3dPeriodic`; WGSL module `noise/simplex-periodic`) on lattices that tile along the axes, after Gustavson and McEwan (2022). 2D takes any integer period in x and an even period in y; 3D any integer periods; 0 leaves an axis non-periodic. These are separate functions from `simplex2d` and `simplex3d`, on different lattices, and do not equal them.
 - Periodic value, gradient and cellular noise in 2D and 3D (`value2dPeriodic`, `mp_value2d_periodic` and so on), with an integer period per axis; a period of 0 leaves that axis non-periodic. Inside the base tile each equals its plain function. The lattice wrap is `wrap` (`mp_wrap2`, `mp_wrap3`). The plain functions' output is unchanged.
 - A documentation site built from `docs/` with VitePress, rendering the formulas and diagrams, and a live gallery that runs sixteen of the functions as WGSL through WebGPU, falling back to the static image where WebGPU is unavailable. A conformance check compares the gallery's shader with the reference pixel by pixel.

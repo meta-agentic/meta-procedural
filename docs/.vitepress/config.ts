@@ -45,6 +45,8 @@ export default withMermaid(
     themeConfig: {
       nav: [
         { text: 'Gallery', link: '/gallery' },
+        { text: 'Functions', link: '/functions' },
+        { text: 'Changelog', link: '/changelog' },
         { text: 'Architecture', link: '/architecture' },
         { text: 'Roadmap', link: '/roadmap' },
         { text: 'Knowledge base', link: '/kb/' },
@@ -58,6 +60,8 @@ export default withMermaid(
             text: 'meta-procedural',
             items: [
               { text: 'Live gallery', link: '/gallery' },
+              { text: 'Function reference', link: '/functions' },
+              { text: 'Changelog', link: '/changelog' },
               { text: 'Architecture', link: '/architecture' },
               { text: 'Roadmap', link: '/roadmap' },
               { text: 'References', link: '/references' },
