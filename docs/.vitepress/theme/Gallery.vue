@@ -125,7 +125,7 @@ function reset() { offset = [0, 0]; scale.value = 1; seed.value = 0; }
     <canvas ref="canvas" class="mp-canvas" :class="{ hidden: failed }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" />
     <p v-if="status" class="mp-status">{{ status }}</p>
     <img v-if="failed" :src="withBase('/gallery.png')" alt="The sixteen functions, rendered by the TypeScript reference" class="mp-static" />
-    <p v-if="adapterInfo" class="mp-adapter">Adapter: {{ adapterInfo }}<span v-if="timing"> · {{ timing }}</span></p>
+    <p v-if="adapterInfo || timing" class="mp-adapter">Adapter: {{ adapterInfo || 'not disclosed by the browser' }}<span v-if="timing"> · {{ timing }}</span></p>
     <ol class="mp-names">
       <li v-for="name in TILE_NAMES" :key="name">{{ name }}</li>
     </ol>
