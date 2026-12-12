@@ -1,5 +1,7 @@
 ---
 title: Function reference
+# The tables have four wide columns: give them the width the outline column would take.
+aside: false
 ---
 
 # Function reference
