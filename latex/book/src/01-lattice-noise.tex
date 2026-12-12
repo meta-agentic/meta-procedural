@@ -1,0 +1,302 @@
+\chapter{Lattice noise}
+\label{ch:lattice-noise}
+
+Almost every procedural texture, terrain and cloud starts from the same
+ingredient: a function that looks random, varies at one chosen scale, and
+returns the same value for the same input on every machine. Perlin called it
+\emph{noise}~\citep{perlin1985image}; the survey of
+\citet{lagae2010survey} is the map of its descendants. This chapter builds the
+three lattice noises of \project---value, gradient and simplex noise---from an
+integer hash upwards, and ends with the way they are verified.
+
+\section{The contract}
+\index{noise!contract}
+A noise function of \project maps a point $\vec x\in\R^n$ and an integer seed
+to a value and its gradient. Four properties make it usable as a building block:
+
+\begin{enumerate}
+\item \textbf{Deterministic.} The same $(\vec x,\text{seed})$ gives the same
+  result on every device, so a world generated in a browser is the world
+  generated on a server.
+\item \textbf{Band-limited.} Its energy lies near one frequency, about one
+  cycle per lattice cell, so octaves of it can be summed without one octave
+  leaking into the next.
+\item \textbf{Known range.} The value lies in $[-1,1]$, so the code that
+  composes noises can rely on it.
+\item \textbf{Smooth, with an exact gradient.} The value is $C^2$ and the
+  gradient is computed analytically, not by finite differences: shading,
+  domain warping and filtering all need it.
+\end{enumerate}
+
+\begin{keyidea}
+A lattice noise is randomness placed only at integer points, then interpolated
+smoothly between them. Everything random comes from a hash of the integer
+point; everything smooth comes from the interpolation.
+\end{keyidea}
+
+\section{Randomness from a hash}
+\index{hash}
+The classic implementation reads the randomness at a lattice point from a
+permutation table~\citep{perlin2002improving}. \project hashes the integer
+coordinates instead. A hash needs no memory, has no period of 256, takes the
+seed as one more input, and---because it is pure 32-bit integer
+arithmetic---gives bit-identical results in TypeScript and in WGSL on any GPU.
+
+The hashes are \texttt{pcg3d} and \texttt{pcg4d} of
+\citet{jarzynski2020hash}, who recommend them as the default
+multidimensional hashes for GPU rendering. A 2D lattice point and its seed
+enter \texttt{pcg3d} as three unsigned integers; a 3D point and its seed enter
+\texttt{pcg4d}. Each output word is an independent 32-bit random number for
+that point (\coderef{src/hash/pcg.ts}).
+
+\paragraph{From bits to numbers.} A hash word $h$ becomes a number with its top
+24 bits:
+\begin{equation}\label{eq:snorm}
+  \operatorname{unorm}(h) = \floor{h/2^8}\,2^{-24}\in[0,1),\qquad
+  \operatorname{snorm}(h) = 2\operatorname{unorm}(h)-1\in[-1,1).
+\end{equation}
+A 32-bit float has a 24-bit significand, so both are exact in single
+precision: the GPU and the reference compute the same number, not merely close
+ones.
+
+\paragraph{From bits to directions.} Gradient noise needs a random unit vector
+at each point. In 2D it is $(\cos 2\pi u,\sin 2\pi u)$ with $u=\operatorname{unorm}(h)$;
+in 3D it is uniform on the sphere by Archimedes' theorem: $z$ uniform in
+$[-1,1]$ and the azimuth uniform. WGSL bounds the error of its \texttt{sin} and
+\texttt{cos} only by $2^{-11}$, so \project does not call them: it folds the
+angle into one octant and evaluates two fixed polynomials there
+(\coderef{src/hash/unit.ts}), which needs only addition, multiplication and
+\texttt{floor}.
+
+\section{Value noise}
+\index{value noise}
+The simplest lattice noise draws a random value $a_{\vec i}=\operatorname{snorm}(h(\vec i))$
+at every lattice point $\vec i\in\Z^n$ and interpolates. In 2D, with
+$\vec x = \vec i + (f_x,f_y)$, $\vec i=\floor{\vec x}$,
+\begin{equation}\label{eq:value}
+  N(\vec x) = a + (b-a)\,u + (c-a)\,v + (a-b-c+d)\,uv,
+  \qquad u = s(f_x),\; v = s(f_y),
+\end{equation}
+where $a,b,c,d$ are the values at the corners $(0,0)$, $(1,0)$, $(0,1)$,
+$(1,1)$ of the cell and $s$ is the fade defined next. The value is a convex
+combination of corner values, so it stays in $[-1,1)$.
+
+\subsection{The fade}
+\index{fade}
+Linear weights $u=f_x$ would give a value that is continuous but has kinks at
+every cell edge. The weight is passed through a \emph{fade} $s\colon[0,1]\to[0,1]$
+whose derivatives vanish at both ends, so the cells join smoothly.
+
+\begin{definition}[Quintic fade]\label{def:fade}
+\[
+  s(t) = 6t^5-15t^4+10t^3,\qquad
+  s'(t) = 30t^2(t-1)^2,\qquad
+  s''(t) = 60\,t(t-1)(2t-1).
+\]
+\end{definition}
+
+\begin{proposition}\label{prop:c2}
+$s(0)=0$, $s(1)=1$, and $s'$ and $s''$ vanish at $0$ and at $1$. Value noise
+built with $s$ is therefore $C^2$ across cell boundaries.
+\end{proposition}
+
+\begin{proof}
+Read the factored forms of $s'$ and $s''$ at $t=0$ and $t=1$. On a cell edge,
+say $f_x\to1$, the value of \cref{eq:value} and its first two derivatives in
+$x$ depend only on the corner values of that edge, which the neighbouring cell
+shares.
+\end{proof}
+
+The cubic $3t^2-2t^3$ of the original noise has $s''(0)=6$ and $s''(1)=-6$: its
+second derivative jumps at every cell edge, and the jump shows in the normals
+of a displaced surface. The quintic replaced it in Perlin's improved
+noise~\citep{perlin2002improving}. \Cref{lst:fade} is the WGSL of $s$ and $s'$
+in \project.
+
+\begin{lstlisting}[language=WGSL, caption={The quintic fade and its
+  derivative, from \texttt{wgsl/noise/value.wgsl}.}, label=lst:fade]
+fn mp_fade(t: f32) -> f32 {
+  return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+}
+fn mp_fade_d(t: f32) -> f32 {
+  return 30.0 * t * t * (t * (t - 2.0) + 1.0);
+}
+\end{lstlisting}
+
+Value noise is cheap and its range is exact, but its energy is spread to low
+frequencies: two neighbouring corners often draw similar values, and the
+result looks blobby. Gradient noise removes that.
+
+\section{Gradient noise}
+\index{gradient noise}
+Instead of a value, each lattice point draws a unit gradient $\vec g_{\vec i}$.
+The corner's contribution at $\vec x$ is the linear ramp
+$\vec g_{\vec i}\cdot(\vec x-\vec i)$, and the ramps are blended with the same
+fade weights as \cref{eq:value}. Every ramp is zero at its own corner, so the
+noise is zero at every lattice point. Values are no longer correlated across
+a whole cell, so far less of the energy sits at low frequencies: this is what
+makes gradient noise closer to band-limited than value noise.
+
+\paragraph{Range.} At a cell centre with every gradient pointing at the
+centre, each ramp equals the distance from corner to centre, $\sqrt n/2$, and
+so does the blend. \project scales gradient noise by $2/\sqrt n$, which makes
+that configuration $\pm1$; the test suite checks the range of every noise on
+random samples.
+
+\paragraph{Exact gradient.} Differentiating the blend gives two terms: the
+blended lattice gradients, and the derivative of the fade weights times the
+differences of the ramps. In 2D, with $k_1=b-a$, $k_2=c-a$ and
+$k_4=a-b-c+d$ now the ramp values,
+\[
+  \frac{\partial N}{\partial x}
+  = \underbrace{\textstyle\sum_{\text{corners}} w_{\vec i}\,g_{\vec i,x}}_{\text{blended gradients}}
+  + s'(f_x)\,(k_1+k_4 v),
+\]
+and symmetrically in $y$ (\coderef{src/noise/gradient.ts}). It costs a few
+multiplications more than the value, against four more noise evaluations for
+central differences.
+
+\section{Simplex noise}
+\index{simplex noise}
+A square cell has $2^n$ corners, so lattice noise costs $O(2^n)$ hashes per
+sample: 16 in 4D. Perlin's simplex noise visits the $n+1$ corners of a simplex
+instead~\citep{gustavson2005simplex}. Three ideas make it work.
+
+\paragraph{Skewing.} The map $\vec x\mapsto \vec x + F_n\,(\textstyle\sum_k x_k)\,\vec 1$
+turns the simplex lattice into the integer lattice, where finding the cell is
+a \texttt{floor}; the inverse uses $G_n$:
+\[
+  F_n = \frac{\sqrt{n+1}-1}{n},\qquad
+  G_n = \frac{1}{n}\Bigl(1-\frac{1}{\sqrt{n+1}}\Bigr).
+\]
+In 2D, $F_2=(\sqrt3-1)/2$ and $G_2=(3-\sqrt3)/6$; in 3D, $F_3=1/3$ and
+$G_3=1/6$.
+
+\paragraph{Which simplex.} The skewed unit cube splits into $n!$ simplices,
+one per ordering of the fractional coordinates. Sorting them gives the path of
+corners: start at $\vec 0$, step along the largest coordinate first, then the
+next. \project ranks each coordinate by how many others it exceeds,
+with ties going to the earlier coordinate, so the ranks are always a
+permutation of $0,\dots,n-1$ (\cref{ex:rank}).
+
+\paragraph{A radial kernel.} Each corner contributes a ramp times a kernel
+that falls to zero at a fixed radius:
+\begin{equation}\label{eq:kernel}
+  c_{\vec i}(\vec p) = t^4\,(\vec g_{\vec i}\cdot\vec p),\qquad
+  t=\max\bigl(0,\;r_0^2-\norm{\vec p}^2\bigr),\qquad r_0^2=\tfrac12,
+\end{equation}
+where $\vec p$ is the offset from the corner. Its gradient is
+$\nabla c_{\vec i} = t^4\,\vec g_{\vec i} - 8\,t^3\,(\vec g_{\vec i}\cdot\vec p)\,\vec p$,
+which is what the code accumulates.
+
+\subsection{How large may the kernel be?}
+A sample sums the kernels of the $n+1$ corners of its own simplex only. If the
+kernel of some other lattice point reached into the simplex, that contribution
+would be missing, and the noise would jump where a neighbouring simplex
+starts. The condition for continuity is therefore geometric.
+
+\begin{proposition}\label{prop:radius}
+Simplex noise built from \cref{eq:kernel} is continuous, with continuous
+derivatives up to third order, if $r_0^2$ does not exceed $h_n^2$, the squared
+distance from a vertex of a simplex to its opposite facet.
+\end{proposition}
+
+\begin{proof}
+If $r_0\le h_n$, the ball of radius $r_0$ around a lattice point lies in the
+union of the simplices that have it as a vertex. A sample therefore never lies
+in a kernel's support without that kernel's point being a vertex of its
+simplex, so the sum over the simplex's vertices equals the sum over all
+lattice points. That sum is a finite sum of functions $\max(0,\cdot)^4$ times
+linear ones, which are $C^3$.
+\end{proof}
+
+For the skewed lattice, $h_n^2=\tfrac12$: in 2D every triangle is equilateral
+with squared side $\tfrac23$ (\cref{ex:triangle}), and a direct computation
+gives $\tfrac12$ again in every dimension from 2 to 8. The kernel radius
+$r_0^2=\tfrac12$ of \project is therefore the largest one that keeps the noise
+continuous. A larger radius gives a smoother-looking kernel and a noise with
+small jumps along simplex facets.
+
+\notebook{https://procedural.meta-agentic.ai/gallery}{The gallery evaluates
+value, gradient and simplex noise live on your GPU, beside the same functions
+computed on the CPU.}
+
+\section{Verification: when two implementations agree on a mistake}
+\index{conformance}
+Each function of \project exists twice: in WGSL, which runs on the GPU, and
+in TypeScript, the reference. A conformance run evaluates both on thousands of
+random points per seed in a headless browser and requires agreement within a
+stated tolerance. Agreement proves that the two implementations compute the
+same function. It does not prove that the function is right.
+
+The 3D simplex noise of \project once chose the simplex with the cyclic
+comparisons $x\ge y$, $y\ge z$, $z\ge x$, a common formulation. On a point
+whose three fractional coordinates are equal, all three comparisons hold, the
+ranks stop being a permutation, and the first and last corners are counted
+twice. Both implementations did exactly that, so the conformance run of simplex noise
+itself passed. The error surfaced in the conformance run of domain warping:
+there the reference, in double precision, landed exactly on such ties while
+the GPU, in single precision, landed beside them, and the two disagreed by up
+to $1$. Measured directly, the noise jumped by $0.93$ across the diagonal
+$x=y=z$. A strict
+ranking (\cref{ex:rank}) fixed it, and the conformance cases now include the
+diagonal.
+
+\begin{keyidea}
+Two implementations that agree have the same behaviour, not the right one.
+Test the properties the contract promises---range, continuity, the gradient
+against finite differences---on the inputs where they are most likely to fail:
+ties, boundaries and lattice points.
+\end{keyidea}
+
+\section*{Exercises}
+
+\begin{exercise}\label{ex:fade}
+Find the polynomial $s$ of lowest degree with $s(0)=0$, $s(1)=1$ and
+$s'(0)=s'(1)=s''(0)=s''(1)=0$.
+\end{exercise}
+\begin{solution}
+The conditions $s'=s''=0$ at $0$ and at $1$ make both points double roots of
+$s'$, so $s'(t)=t^2(1-t)^2q(t)$; the lowest degree takes $q$ constant,
+$s'(t)=c\,t^2(1-t)^2$.
+Integrating with $s(0)=0$ gives $s(t)=c\,(t^3/3-t^4/2+t^5/5)$, and $s(1)=c/30=1$
+gives $c=30$: $s(t)=10t^3-15t^4+6t^5$, the quintic fade.
+\end{solution}
+
+\begin{exercise}
+Show that 2D gradient noise is zero at every lattice point.
+\end{exercise}
+\begin{solution}
+At the corner $\vec i$ of a cell, $f_x=f_y=0$, so $u=v=0$ and the blend equals the
+ramp of that corner, $\vec g_{\vec i}\cdot(\vec i-\vec i)=0$. The neighbouring
+cells that share the corner give the same value by \cref{prop:c2}.
+\end{solution}
+
+\begin{exercise}\label{ex:triangle}
+Show that the triangles of 2D simplex noise are equilateral with squared side
+$\tfrac23$, and that $h_2^2=\tfrac12$.
+\end{exercise}
+\begin{solution}
+Unskewed, the corners of a cell's lower triangle are $\vec 0$,
+$(1-G_2,\,-G_2)$ and $(1-2G_2,\,1-2G_2)$, with $1-2G_2=\sqrt3/3$. The squared
+lengths of the three sides are $(1-G_2)^2+G_2^2$, $2(1-2G_2)^2$ and
+$G_2^2+(1-G_2)^2$; with $G_2=(3-\sqrt3)/6$ each equals $\tfrac23$. The squared
+height of an equilateral triangle of squared side $a^2$ is $\tfrac34a^2=\tfrac12$.
+\end{solution}
+
+\begin{exercise}\label{ex:rank}
+For fractional coordinates $(x,y,z)$, let
+$r_x=[x\ge y]+[x\ge z]$, $r_y=[y>x]+[y\ge z]$, $r_z=[z>x]+[z>y]$,
+where $[P]$ is $1$ if $P$ holds and $0$ otherwise. Show that
+$(r_x,r_y,r_z)$ is always a permutation of $(0,1,2)$, and that the cyclic
+choice $[x\ge y]$, $[y\ge z]$, $[z\ge x]$ is not.
+\end{exercise}
+\begin{solution}
+Each of the three pairs awards exactly one point: $x$ against $y$ goes to $x$
+if $x\ge y$ and to $y$ otherwise, and likewise for the other pairs, ties going
+to the earlier coordinate. This is a strict total order (compare values, then
+indices), and in a total order of three elements the numbers of elements each
+one beats are $0$, $1$ and $2$. In the cyclic choice, $x=y=z$ makes all three
+comparisons true, so each coordinate beats exactly one other: the ranks are
+$(1,1,1)$, not a permutation.
+\end{solution}
