@@ -14,6 +14,10 @@ A pilot: one chapter, written to test the form before the others.
 
 The other chapters follow the [roadmap](/roadmap), one per layer, written as each layer is built. References marked *recalled* in the bibliography are checked against their source before a chapter leaves draft.
 
+## Licence
+
+The text of the book is © 2026 Marco Vanadia, licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Code listings keep the library's MIT licence.
+
 ## Sources
 
 The book is LaTeX, in [`latex/book/src/`](https://github.com/meta-agentic/meta-procedural/tree/main/latex/book/src), one file per chapter, on the textbook style of the meta-latex-template. `npm run book` builds it locally with a TeX Live installation; CI builds it in the TeX Live image and publishes the PDF with the site.
