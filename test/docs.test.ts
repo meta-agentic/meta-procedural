@@ -17,7 +17,7 @@ test('every TypeScript export is in the function reference', () => {
 });
 
 test('every WGSL module is in the function reference', () => {
-  const templated = (name: string): string => name.replace(/^(fractal|curl)\/(value|gradient|simplex)[23]d$/, '$1/<basis>');
+  const templated = (name: string): string => name.replace(/^(fractal|curl|warp)\/(value|gradient|simplex)[23]d$/, '$1/<basis>');
   const missing = mp.wgslModuleNames().map(templated).filter((name) => !reference.includes('`' + name + '`'));
   assert.deepEqual([...new Set(missing)], [], `add to docs/functions.md: ${missing.join(', ')}`);
 });

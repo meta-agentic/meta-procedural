@@ -8,7 +8,8 @@
 // A module is a .wgsl file whose first line is `//! requires: a, b` (module
 // names, possibly none). A file under wgsl/templates/ is instantiated once per
 // noise basis of its dimension: `{{BASIS}}` becomes the basis name, and the
-// instance requires the basis's module.
+// instance requires the basis's module, plus the modules of an optional
+// `//! requires:` header (which may itself name `{{BASIS}}`).
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,7 +56,10 @@ for (const file of walk(wgslDir)) {
     const nameTemplate = header(text, 'module', rel);
     for (const [basis, basisModule] of Object.entries(bases)) {
       const inst = (s) => s.replaceAll('{{BASIS}}', basis);
-      add(inst(nameTemplate), [basisModule], inst(stripHeaders(text)), rel);
+      const extra = /^\/\/! requires:/m.test(text)
+        ? header(text, 'requires', rel).split(',').map((s) => inst(s.trim())).filter(Boolean)
+        : [];
+      add(inst(nameTemplate), [basisModule, ...extra], inst(stripHeaders(text)), rel);
     }
   } else {
     const requires = header(text, 'requires', rel).split(',').map((s) => s.trim()).filter(Boolean);

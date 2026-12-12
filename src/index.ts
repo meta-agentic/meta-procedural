@@ -45,3 +45,5 @@ export {
   filteredPulse,
   filteredPulseTrain,
 } from './math/shape.ts';
+export type { WarpOptions, Warp2, Warp3, Jacobian2, Jacobian3 } from './vector/warp.ts';
+export { warp2d, warp3d, warpGradient2d, warpGradient3d, warpStretch2d, warpStretch3d } from './vector/warp.ts';

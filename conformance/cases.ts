@@ -26,6 +26,7 @@ export interface Case {
 
 const i32 = (u: number): number => u | 0;
 const OCT = { octaves: 4.5, lacunarity: 2, gain: 0.5 };
+const WARP = { amplitude: 0.8, frequency: 0.7, octaves: 3.5, lacunarity: 2, gain: 0.5 };
 const GAB = { frequency: 3, bandwidth: 1.25, impulses: 6 };
 const DIR: [number, number] = [0.6, 0.8];
 
@@ -264,6 +265,48 @@ export const cases: Case[] = [
       return [mp.filteredStep(1.5, p[0]!, w), mp.filteredPulse(-2, 5, p[1]!, w), mp.filteredPulseTrain(p[2]!, 3, 0.3, w), mp.filteredPulseTrain(p[0]!, 0.5, 0.25, 0)];
     },
   },
+  ...bases2.flatMap(([name, fn]): Case[] => [
+    {
+      name: `warp_${name} (q, dq/dx)`,
+      modules: [`warp/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      tol: 1e-3,
+      body: `let w = mp_warp_${name}(p.xy, seed, 0.8, 0.7, 3.5, 2.0, 0.5); o = vec4f(w.q, w.jacobian[0]);`,
+      ref: (p, seed) => {
+        const w = mp.warp2d(fn, p[0]!, p[1]!, seed, WARP);
+        return [w.x, w.y, w.jacobian[0], w.jacobian[2]];
+      },
+    },
+    {
+      name: `warp_${name} (dq/dy, stretch)`,
+      modules: [`warp/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      tol: 1e-3,
+      body: `let w = mp_warp_${name}(p.xy, seed, 0.8, 0.7, 3.5, 2.0, 0.5); o = vec4f(w.jacobian[1], mp_warp_stretch2(w.jacobian), 0.0);`,
+      ref: (p, seed) => {
+        const w = mp.warp2d(fn, p[0]!, p[1]!, seed, WARP);
+        return [w.jacobian[1], w.jacobian[3], mp.warpStretch2d(w.jacobian), 0];
+      },
+    },
+  ]),
+  ...bases3.flatMap(([name, fn]): Case[] =>
+    [0, 1, 2, 3].map((part): Case => ({
+      name: `warp_${name} (${['q, stretch bound', 'dq/dx', 'dq/dy', 'dq/dz'][part]})`,
+      modules: [`warp/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      tol: 1e-3,
+      body: `let w = mp_warp_${name}(p.xyz, seed, 0.8, 0.7, 3.5, 2.0, 0.5); o = ${part === 0 ? 'vec4f(w.q, mp_warp_stretch3(w.jacobian))' : `vec4f(w.jacobian[${part - 1}], 0.0)`};`,
+      ref: (p, seed) => {
+        const w = mp.warp3d(fn, p[0]!, p[1]!, p[2]!, seed, WARP);
+        if (part === 0) return [w.x, w.y, w.z, mp.warpStretch3d(w.jacobian)];
+        const c = part - 1;
+        return [w.jacobian[c]!, w.jacobian[3 + c]!, w.jacobian[6 + c]!, 0];
+      },
+    })),
+  ),
   {
     // Three equal coordinates: the fractional lattice coordinates tie, which a cyclic ranking gets wrong.
     name: 'simplex3d on the diagonal x = y = z',
