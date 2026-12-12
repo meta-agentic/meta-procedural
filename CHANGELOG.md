@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Fixed
+
+- `simplex3d` and `simplex3dPeriodic` (and the fractals, curls and gallery tiles built on them) returned a wrong value, off by up to 0.9, where the three fractional lattice coordinates are exactly equal: for `simplex3d`, every point whose coordinates differ by integers, the diagonal x = y = z included. The cyclic ranking that picks the simplex is not an order there and counted the first and last corners twice. The ranking is now a strict order in both implementations. Output is unchanged everywhere else: 1.2 million random evaluations are bit-identical.
+
 ### Added
 
 - Utility math (`math/shape`): `mod`, `pulse`, `pulseTrain`, `bias`, `gain`, `biasRational`, `gainRational`, `gammaCorrect`, `boxstep`, `remap`, `catmullRom`, `spline`, with TypeScript references for the WGSL built-ins `clamp`, `step`, `smoothstep`, `mix`, `fract`; and the box-filtered forms `filteredStep`, `filteredPulse`, `filteredPulseTrain`, which take the sample's footprint and are checked against a supersampled mean. `bias`, `gain` and `gammaCorrect` select their zero at `x` = 0, because `pow(0, y)` was measured at 3 × 10⁻⁴ instead of 0 on the conformance GPU. Decision record 0002 (still Proposed) now lists those three in its built-in tier, with the rational forms as the alternative in the rounding tier. The gallery gains a sixth row: 4D simplex, a zone plate sampled at a point and box-filtered, and fBm through a spline.

@@ -265,6 +265,23 @@ export const cases: Case[] = [
     },
   },
   {
+    // Three equal coordinates: the fractional lattice coordinates tie, which a cyclic ranking gets wrong.
+    name: 'simplex3d on the diagonal x = y = z',
+    modules: ['noise/simplex'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = mp_simplex3d(vec3f(p.x), seed);',
+    ref: (p, seed) => mp.simplex3d(p[0]!, p[0]!, p[0]!, seed),
+  },
+  {
+    name: 'simplex3d_periodic on the diagonal x = y = z',
+    modules: ['noise/simplex-periodic'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = mp_simplex3d_periodic(vec3f(p.x), vec3i(3, 0, 7), seed);',
+    ref: (p, seed) => mp.simplex3dPeriodic(p[0]!, p[0]!, p[0]!, 3, 0, 7, seed),
+  },
+  {
     name: 'simplex3d_periodic',
     modules: ['noise/simplex-periodic'],
     kind: 'float',

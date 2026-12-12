@@ -70,19 +70,22 @@ export const simplex3d: Noise3 = (x, y, z, seed) => {
   const x0 = x - (fi - t);
   const y0 = y - (fj - t);
   const z0 = z - (fk - t);
-  // Rank the coordinates to pick the simplex (McEwan et al. 2012).
-  const gx = step(y0, x0);
-  const gy = step(z0, y0);
-  const gz = step(x0, z0);
-  const lx = 1 - gx;
-  const ly = 1 - gy;
-  const lz = 1 - gz;
-  const i1 = Math.min(gx, lz);
-  const j1 = Math.min(gy, lx);
-  const k1 = Math.min(gz, ly);
-  const i2 = Math.max(gx, lz);
-  const j2 = Math.max(gy, lx);
-  const k2 = Math.max(gz, ly);
+  // Rank each coordinate by the number of others it exceeds; a tie goes to the
+  // earlier coordinate, so the ranks are always a permutation of 0, 1, 2. (The
+  // cyclic comparison x>=y, y>=z, z>=x is not: on x0 = y0 = z0 it picks the
+  // first and last corners twice.)
+  const xy = step(y0, x0);
+  const xz = step(z0, x0);
+  const yz = step(z0, y0);
+  const rx = xy + xz;
+  const ry = 1 - xy + yz;
+  const rz = 2 - xz - yz;
+  const i1 = step(1.5, rx);
+  const j1 = step(1.5, ry);
+  const k1 = step(1.5, rz);
+  const i2 = step(0.5, rx);
+  const j2 = step(0.5, ry);
+  const k2 = step(0.5, rz);
   const i = fi | 0;
   const j = fj | 0;
   const k = fk | 0;
@@ -221,14 +224,14 @@ export const simplex3dPeriodic: PeriodicNoise3 = (x, y, z, px, py, pz, seed) => 
   const y0 = y - 0.5 * (fi - fj + fk);
   const z0 = z - 0.5 * (fi + fj - fk);
   // Rank the fractional parts to pick the simplex, as in simplex3d.
-  const gx = step(fv, fu);
-  const gy = step(fw, fv);
-  const gz = step(fu, fw);
-  const lx = 1 - gx;
-  const ly = 1 - gy;
-  const lz = 1 - gz;
-  const o1: [number, number, number] = [Math.min(gx, lz), Math.min(gy, lx), Math.min(gz, ly)];
-  const o2: [number, number, number] = [Math.max(gx, lz), Math.max(gy, lx), Math.max(gz, ly)];
+  const uv = step(fv, fu);
+  const uw = step(fw, fu);
+  const vw = step(fw, fv);
+  const ru = uv + uw;
+  const rv = 1 - uv + vw;
+  const rw = 2 - uw - vw;
+  const o1: [number, number, number] = [step(1.5, ru), step(1.5, rv), step(1.5, rw)];
+  const o2: [number, number, number] = [step(0.5, ru), step(0.5, rv), step(0.5, rw)];
   const corners: [number, number, number][] = [[0, 0, 0], o1, o2, [1, 1, 1]];
   let n = 0;
   let dx = 0;

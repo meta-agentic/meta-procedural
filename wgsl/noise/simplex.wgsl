@@ -50,11 +50,14 @@ fn mp_simplex3d(p: vec3f, seed: u32) -> vec4f {
   let fi = floor(p + s);
   let t = (fi.x + fi.y + fi.z) * G3;
   let p0 = p - (fi - t);
-  // Rank the coordinates to pick the simplex (McEwan et al. 2012).
-  let g = step(p0.yzx, p0.xyz);
-  let l = 1.0 - g;
-  let o1 = min(g, l.zxy);
-  let o2 = max(g, l.zxy);
+  // Rank each coordinate by the number of others it exceeds; a tie goes to the
+  // earlier coordinate, so the ranks are a permutation of 0, 1, 2 even when
+  // all three are equal.
+  let a = step(p0.yz, p0.xx);
+  let b = step(p0.z, p0.y);
+  let rank = vec3f(a.x + a.y, 1.0 - a.x + b, 2.0 - a.y - b);
+  let o1 = step(vec3f(1.5), rank);
+  let o2 = step(vec3f(0.5), rank);
   let i = vec3i(fi);
   let n = mp_simplex3d_corner(p0, i, seed)
     + mp_simplex3d_corner(p0 - o1 + G3, i + vec3i(o1), seed)
