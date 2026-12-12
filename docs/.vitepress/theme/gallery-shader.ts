@@ -1,5 +1,5 @@
 /**
- * The live gallery: one fragment shader that draws twenty-four tiles, one per
+ * The live gallery: one fragment shader that draws twenty-eight tiles, one per
  * function, in the same order and with the same parameters as the static
  * gallery rendered by scripts/render-gallery.ts from the TypeScript reference.
  * The library code comes from the linker; only the tile layout is written here.
@@ -13,6 +13,7 @@ export const TILE_NAMES = [
   'Gabor, oriented', 'Gabor, isotropic', 'phasor, oriented', 'phasor, isotropic, thresholded',
   'value, period 4', 'simplex, period 4', '3D simplex, period 4, animated slice', 'cellular F2 − F1, period 4',
   '4D simplex, animated through w', 'zone plate, point-sampled', 'zone plate, box-filtered', 'fBm through a spline',
+  'fBm warped by fBm', 'warp stretch (largest singular value)', 'cellular F2 − F1, warped', 'warped stripes, filtered through the Jacobian',
 ];
 
 export const COLS = 4;
@@ -87,11 +88,23 @@ fn tile_value(t: u32, p: vec2f, pix: f32) -> f32 {
     // Sampled at a point it aliases; averaged over the pixel's footprint it fades to grey.
     case 21u: { return mp_pulse_train(2.0 * dot(p, p), 1.0, 0.5); }
     case 22u: { return mp_filtered_pulse_train(2.0 * dot(p, p), 1.0, 0.5, 4.0 * length(p) * pix); }
-    default: {
+    case 23u: {
       let v = clamp(0.5 + 0.9 * mp_fbm_simplex2d(p / 2.0, 13u + s, 6.0, 2.0, 0.5).x, 0.0, 1.0) * 5.0;
       let span = min(u32(v), 4u);
       var k = SPLINE_KNOTS;
       return mp_catmull_rom(k[span], k[span + 1u], k[span + 2u], k[span + 3u], v - f32(span));
+    }
+    default: {
+      // Row 7: one domain warp, used four ways.
+      let w = mp_warp_simplex2d(p, 14u + s, 1.5, 0.35, 2.0, 2.0, 0.5);
+      switch t {
+        case 24u: { return 0.5 + 0.9 * mp_fbm_simplex2d(w.q / 2.0, 15u + s, 6.0, 2.0, 0.5).x; }
+        case 25u: { return mp_warp_stretch2(w.jacobian) / 4.0; }
+        case 26u: { let c = mp_cellular2d(w.q, 7u + s); return min(4.0 * (c.f2 - c.f1), 1.0); }
+        // Stripes of 3 q.x: the footprint of a pixel in that phase is 3 |grad q.x| pix,
+        // and grad q.x is the first row of the Jacobian.
+        default: { return mp_filtered_pulse_train(3.0 * w.q.x, 1.0, 0.5, 3.0 * length(vec2f(w.jacobian[0].x, w.jacobian[1].x)) * pix); }
+      }
     }
   }
 }
@@ -120,6 +133,6 @@ export function galleryShader(): string {
   return wgsl(
     'noise/value', 'noise/gradient', 'noise/simplex', 'noise/cellular',
     'fractal/simplex2d', 'fractal/simplex3d', 'fractal/gradient2d',
-    'curl/simplex2d', 'sparse/gabor', 'noise/simplex-periodic', 'noise/simplex4d', 'math/shape',
+    'curl/simplex2d', 'sparse/gabor', 'noise/simplex-periodic', 'noise/simplex4d', 'math/shape', 'warp/simplex2d',
   ) + layout;
 }
