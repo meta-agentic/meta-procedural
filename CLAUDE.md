@@ -30,6 +30,7 @@ The site (procedural.meta-agentic.ai) is built from `docs/` on every push to `ma
 - The knowledge-base chapter of the layer: its status table, and the method if it is new.
 - The gallery, when the function can be seen: a tile in `docs/.vitepress/theme/gallery-shader.ts` and the same tile in `scripts/gallery-tiles.ts`, then `npm run gallery` for the static image and `npm run conformance:gallery`.
 - The roadmap, when a milestone item is finished.
+- The book (`latex/book/src/`), when a chapter describes what changed: a changed function is a changed derivation. `npm run book` builds it; the bibliography marks each entry opened or recalled.
 
 ## Commits and pull requests
 

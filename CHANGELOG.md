@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Documentation
+
+- A textbook, *Procedural Worlds*, in `latex/book/` on the textbook style of the meta-latex-template. Its pilot chapter, "Lattice noise", derives hashing, value, gradient and simplex noise from the library's code, proves the largest continuous simplex kernel radius, and tells the story of the 3D simplex tie fix as a lesson in verification, with exercises and solutions. CI builds the PDF and the site publishes it on a new Book page.
+
 ### Fixed
 
 - `simplex3d` and `simplex3dPeriodic` (and the fractals, curls and gallery tiles built on them) returned a wrong value, off by up to 0.9, where the three fractional lattice coordinates are exactly equal: for `simplex3d`, every point whose coordinates differ by integers, the diagonal x = y = z included. The cyclic ranking that picks the simplex is not an order there and counted the first and last corners twice. The ranking is now a strict order in both implementations. Output is unchanged everywhere else: 1.2 million random evaluations are bit-identical.
