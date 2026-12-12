@@ -5,6 +5,7 @@ The work each part of the library implements or follows. A function's source fil
 ## Foundations
 
 - D. S. Ebert, F. K. Musgrave, D. Peachey, K. Perlin, S. Worley. *Texturing and Modeling: A Procedural Approach*, 3rd edition. Morgan Kaufmann, 2003.
+- C. Schlick. "Fast Alternatives to Perlin's Bias and Gain Functions". *Graphics Gems IV*, Academic Press, 1994. (Recalled, not re-read: the rational bias; the gain here is rebuilt on it with Perlin's convention.)
 - A. Lagae, S. Lefebvre, R. Cook, T. DeRose, G. Drettakis, D. S. Ebert, J. P. Lewis, K. Perlin, M. Zwicker. "A Survey of Procedural Noise Functions". *Computer Graphics Forum* 29(8), 2010.
 
 ## Hashing

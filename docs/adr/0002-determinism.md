@@ -23,7 +23,7 @@ By contrast, 32-bit integer arithmetic is exact everywhere, and `+`, `−`, `×`
    |---|---|---|
    | Exact | hashes and their float conversions | bit for bit |
    | Rounding | lattice noise, cellular noise, fractals, curl | a few ULP of `f32` per operation; observed below 4 × 10⁻⁴ relative, below 3 × 10⁻⁶ outside simplex noise |
-   | Built-in | Gabor and phasor noise (`exp`), `mp_lod_octaves` (`log`) | bounded by the implementation's `exp` and `log`; observed below 2 × 10⁻⁴ |
+   | Built-in | Gabor and phasor noise (`exp`), `mp_lod_octaves` (`log`), Perlin's `mp_bias`, `mp_gain` and `mp_gamma_correct` (`pow`, `log`) | bounded by the implementation's `exp`, `log` and `pow`; observed below 2 × 10⁻⁴. `pow(0, y)` was observed at 3 × 10⁻⁴ instead of 0, so those three select their zero; `mp_bias_rational` and `mp_gain_rational` are the same shapes in the rounding tier |
 
 4. **Functions are continuous**, so a rounding difference in the input moves the output by a proportional amount instead of selecting another branch. Where an algorithm has a natural discontinuity (a truncated kernel, a bounded search) the library removes it: the Gabor envelope is shifted to reach zero at its radius, and cellular distances are saturated at the search bound.
 
