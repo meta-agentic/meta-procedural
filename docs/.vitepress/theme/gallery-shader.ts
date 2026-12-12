@@ -1,5 +1,5 @@
 /**
- * The live gallery: one fragment shader that draws twenty tiles, one per
+ * The live gallery: one fragment shader that draws twenty-four tiles, one per
  * function, in the same order and with the same parameters as the static
  * gallery rendered by scripts/render-gallery.ts from the TypeScript reference.
  * The library code comes from the linker; only the tile layout is written here.
@@ -12,6 +12,7 @@ export const TILE_NAMES = [
   'cellular F1', 'cellular F2', 'cellular F2 − F1', 'cellular cell id',
   'Gabor, oriented', 'Gabor, isotropic', 'phasor, oriented', 'phasor, isotropic, thresholded',
   'value, period 4', 'simplex, period 4', '3D simplex, period 4, animated slice', 'cellular F2 − F1, period 4',
+  '4D simplex, animated through w', 'zone plate, point-sampled', 'zone plate, box-filtered', 'fBm through a spline',
 ];
 
 export const COLS = 4;
@@ -42,7 +43,11 @@ fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
   return vec4f(xy * 2.0 - 1.0, 0.0, 1.0);
 }
 
-fn tile_value(t: u32, p: vec2f) -> f32 {
+// The knots of the spline tile: two plateaus joined by steep ramps.
+const SPLINE_KNOTS = array<f32, 8>(0.0, 0.0, 0.08, 0.42, 0.5, 0.92, 1.0, 1.0);
+
+// p is the sample in noise units and pix the width of a pixel in the same units.
+fn tile_value(t: u32, p: vec2f, pix: f32) -> f32 {
   let s = P.seed;
   let d = vec2f(0.70710678, 0.70710678);
   switch t {
@@ -76,7 +81,18 @@ fn tile_value(t: u32, p: vec2f) -> f32 {
     case 16u: { return 0.5 + 0.5 * mp_value2d_periodic(p, vec2i(4), 10u + s).x; }
     case 17u: { return 0.5 + 0.5 * mp_simplex2d_periodic(p, vec2i(4), 10u + s).x; }
     case 18u: { return 0.5 + 0.5 * mp_simplex3d_periodic(vec3f(p, 0.37 + 0.15 * P.time), vec3i(4, 4, 0), 10u + s).x; }
-    default: { let c = mp_cellular2d_periodic(p, vec2i(4), 11u + s); return min(4.0 * (c.f2 - c.f1), 1.0); }
+    case 19u: { let c = mp_cellular2d_periodic(p, vec2i(4), 11u + s); return min(4.0 * (c.f2 - c.f1), 1.0); }
+    case 20u: { return 0.5 + 0.5 * mp_simplex4d(vec4f(p, 0.5, 0.37 + 0.15 * P.time), 12u + s).value; }
+    // A zone plate: stripes of the phase 2|p|^2, whose frequency 4|p| grows without bound.
+    // Sampled at a point it aliases; averaged over the pixel's footprint it fades to grey.
+    case 21u: { return mp_pulse_train(2.0 * dot(p, p), 1.0, 0.5); }
+    case 22u: { return mp_filtered_pulse_train(2.0 * dot(p, p), 1.0, 0.5, 4.0 * length(p) * pix); }
+    default: {
+      let v = clamp(0.5 + 0.9 * mp_fbm_simplex2d(p / 2.0, 13u + s, 6.0, 2.0, 0.5).x, 0.0, 1.0) * 5.0;
+      let span = min(u32(v), 4u);
+      var k = SPLINE_KNOTS;
+      return mp_catmull_rom(k[span], k[span + 1u], k[span + 2u], k[span + 3u], v - f32(span));
+    }
   }
 }
 
@@ -93,8 +109,9 @@ fn fs(@builtin(position) frag: vec4f) -> @location(0) vec4f {
     return vec4f(0.08, 0.08, 0.09, 1.0);
   }
   let t = u32(cell.y * cols + cell.x);
-  let p = local / edge * 8.0 * P.scale + P.offset;
-  let v = clamp(tile_value(t, p), 0.0, 1.0);
+  let pix = 8.0 * P.scale / edge;
+  let p = local * pix + P.offset;
+  let v = clamp(tile_value(t, p, pix), 0.0, 1.0);
   return vec4f(v, v, v, 1.0);
 }
 `;
@@ -103,6 +120,6 @@ export function galleryShader(): string {
   return wgsl(
     'noise/value', 'noise/gradient', 'noise/simplex', 'noise/cellular',
     'fractal/simplex2d', 'fractal/simplex3d', 'fractal/gradient2d',
-    'curl/simplex2d', 'sparse/gabor', 'noise/simplex-periodic',
+    'curl/simplex2d', 'sparse/gabor', 'noise/simplex-periodic', 'noise/simplex4d', 'math/shape',
   ) + layout;
 }

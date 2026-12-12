@@ -1,5 +1,5 @@
 /**
- * The twenty gallery tiles, evaluated with the TypeScript reference. The static
+ * The twenty-four gallery tiles, evaluated with the TypeScript reference. The static
  * gallery (scripts/render-gallery.ts) draws them; the live gallery's shader
  * (docs/.vitepress/theme/gallery-shader.ts) draws the same functions with the
  * same seeds and parameters, and conformance/gallery.ts checks that it does.
@@ -7,24 +7,31 @@
 import {
   cellular2d,
   cellular2dPeriodic,
+  catmullRom,
+  clamp,
   curl2d,
   damped2d,
   fbm2d,
   fbm3d,
+  filteredPulseTrain,
   gabor2d,
   gradient2d,
   phasor2d,
+  pulseTrain,
   ridged2d,
   simplex2d,
   simplex2dPeriodic,
   simplex3d,
   simplex3dPeriodic,
+  simplex4d,
   value2d,
   value2dPeriodic,
 } from '../src/index.ts';
 
-/** A tile maps a point of [0, 8)^2 to a grey level in [0, 1]. */
-export const GALLERY_TILES: ((x: number, y: number) => number)[] = [
+const SPLINE_KNOTS = [0, 0, 0.08, 0.42, 0.5, 0.92, 1, 1];
+
+/** A tile maps a point of [0, 8)^2, and the width of a pixel in the same units, to a grey level in [0, 1]. */
+export const GALLERY_TILES: ((x: number, y: number, pix: number) => number)[] = [
   // Row 1: the three lattice bases, and five octaves of fBm.
   (x, y) => 0.5 + 0.5 * value2d(x, y, 1)[0],
   (x, y) => 0.5 + 0.5 * gradient2d(x, y, 1)[0],
@@ -68,5 +75,17 @@ export const GALLERY_TILES: ((x: number, y: number) => number)[] = [
   (x, y) => {
     const c = cellular2dPeriodic(x, y, 4, 4, 11);
     return Math.min(4 * (c.f2 - c.f1), 1);
+  },
+  // Row 6: 4D simplex, and the utility math. The zone plate has stripes of the
+  // phase 2 (x^2 + y^2), whose frequency 4 |p| grows without bound: sampled at a
+  // point it aliases, averaged over the pixel's footprint it fades to grey.
+  (x, y) => 0.5 + 0.5 * simplex4d(x, y, 0.5, 0.37, 12)[0],
+  (x, y) => pulseTrain(2 * (x * x + y * y), 1, 0.5),
+  (x, y, pix) => filteredPulseTrain(2 * (x * x + y * y), 1, 0.5, 4 * Math.hypot(x, y) * pix),
+  (x, y) => {
+    const v = clamp(0.5 + 0.9 * fbm2d(simplex2d, x / 2, y / 2, 13, { octaves: 6 })[0], 0, 1) * 5;
+    const span = Math.min(Math.floor(v), 4);
+    const k = SPLINE_KNOTS;
+    return catmullRom(k[span]!, k[span + 1]!, k[span + 2]!, k[span + 3]!, v - span);
   },
 ];
