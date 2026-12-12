@@ -4,7 +4,7 @@ title: Live gallery
 
 # Live gallery
 
-Twenty functions of the library, running as WGSL in your browser through WebGPU. Every tile is the same function, with the same seed and parameters, as the static gallery that the TypeScript reference renders; the shader is assembled by the library's own linker. Drag to pan, change the seed, zoom out to see the level of detail at work. The two 3D tiles are moving slices through a 3D field.
+Twenty-four functions of the library, running as WGSL in your browser through WebGPU. Every tile is the same function, with the same seed and parameters, as the static gallery that the TypeScript reference renders; the shader is assembled by the library's own linker. Drag to pan, change the seed, zoom out to see the level of detail at work. The two 3D tiles are moving slices through a 3D field, and the 4D tile moves through its fourth coordinate.
 
 <ClientOnly>
   <Gallery />
@@ -19,5 +19,6 @@ Twenty functions of the library, running as WGSL in your browser through WebGPU.
 | 3 | Cellular noise: distance to the nearest point, to the second, their difference, and the cell id |
 | 4 | Sparse convolution: Gabor noise oriented and isotropic, then phasor noise oriented and thresholded |
 | 5 | Periodic forms with period 4, so each tile holds 2 × 2 periods without a seam: value, simplex, a moving slice of 3D simplex periodic in x and y, and cellular F2 − F1 |
+| 6 | 4D simplex noise animated through its fourth coordinate; a zone plate (stripes whose frequency grows away from the corner) sampled at a point, where it aliases into false rings, and the same stripes averaged over each pixel's footprint by `filteredPulseTrain`, where they fade to grey instead; fBm remapped through a Catmull-Rom spline into two plateaus |
 
 Every function is listed in the [function reference](./functions); their contracts and the references behind them are in the [decision records](./adr/) and the [knowledge base](./kb/). WebGPU is available in current Chrome and Edge, in Safari 26, and in Firefox on Windows and Apple-silicon macOS; elsewhere the page shows the static gallery instead.

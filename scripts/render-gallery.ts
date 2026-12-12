@@ -22,7 +22,7 @@ tiles.forEach((tile, k) => {
   const oy = GAP + Math.floor(k / COLS) * (TILE + GAP);
   for (let j = 0; j < TILE; j++) {
     for (let i = 0; i < TILE; i++) {
-      const v = tile(((i + 0.5) / TILE) * 8, ((j + 0.5) / TILE) * 8);
+      const v = tile(((i + 0.5) / TILE) * 8, ((j + 0.5) / TILE) * 8, 8 / TILE);
       pixels[(oy + j) * width + ox + i] = Math.round(255 * Math.min(Math.max(v, 0), 1));
     }
   }

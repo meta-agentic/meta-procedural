@@ -80,7 +80,7 @@ try {
     for (let j = 0; j < EDGE; j++) {
       for (let i = 0; i < EDGE; i++) {
         // The shader samples pixel centres: p = (local + 0.5) / edge * 8.
-        const v = tile(((i + 0.5) / EDGE) * 8, ((j + 0.5) / EDGE) * 8);
+        const v = tile(((i + 0.5) / EDGE) * 8, ((j + 0.5) / EDGE) * 8, 8 / EDGE);
         const want = Math.round(255 * Math.min(Math.max(v, 0), 1));
         const got = gpu.grey[(oy + j) * SIZE + ox + i]!;
         const d = Math.abs(got - want);
