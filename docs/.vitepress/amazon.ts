@@ -1,7 +1,9 @@
 /**
- * Amazon Associates links. The pages write plain product links
- * (https://www.amazon.com/dp/<ISBN-10>); this markdown-it plugin adds the
- * tracking ID and marks the link as sponsored, so the ID lives in one place.
+ * Amazon Associates links. A page writes either a plain product link
+ * (https://www.amazon.com/dp/<ISBN-10>) or the full link SiteStripe gives
+ * (with linkCode and linkId, which Amazon uses for per-link statistics).
+ * This markdown-it plugin sets the tracking ID, keeping every other
+ * parameter, and marks the link as sponsored, so the ID lives in one place.
  * A page with such a link must carry the Associates disclosure.
  */
 import type { MarkdownRenderer } from 'vitepress';
