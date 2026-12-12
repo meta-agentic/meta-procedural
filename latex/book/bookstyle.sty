@@ -1,0 +1,170 @@
+%% bookstyle.sty — the opinionated textbook style of the book deliverable.
+%% For a long technical book that teaches: mathematics, code and exercises on
+%% the same page, read on screen and printed alike. Loaded by book.tex after
+%% ../common/brand and ../common/macros; pdfLaTeX only. Every choice below is a
+%% default a book keeps unless it has a reason not to.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bookstyle}[2026/12/12 textbook style]
+
+%% ---- Text and mathematics -------------------------------------------------
+%% Palatino with matching mathematics (the brand mark's own typeface), a
+%% condensed sans for headings, Latin Modern for code.
+\RequirePackage[T1]{fontenc}
+\RequirePackage[sc]{mathpazo}
+\linespread{1.05}
+\RequirePackage[scaled=0.92]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\RequirePackage{microtype}
+\RequirePackage{amsmath,amssymb,amsthm,mathtools,bm}
+\RequirePackage[detect-all]{siunitx}
+
+%% ---- Page furniture -------------------------------------------------------
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage[font=small,labelfont={sf,bf}]{caption}
+\RequirePackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\RequirePackage[headsepline]{scrlayer-scrpage}
+\pagestyle{scrheadings}
+\automark[section]{chapter}
+\setkomafont{pageheadfoot}{\normalfont\sffamily\small\color{brandMuted}}
+\setkomafont{disposition}{\normalfont\sffamily\bfseries\color{brandInk}}
+\setkomafont{chapter}{\Huge}
+\setkomafont{chapterprefix}{\Large\mdseries\color{brandPrimary}}
+\addtokomafont{caption}{\small}
+
+%% ---- Cross-references, citations, index -----------------------------------
+%% natbib + BibTeX on the shared common/refs.bib, as every deliverable.
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage{imakeidx}
+\makeindex[intoc]
+\RequirePackage[hyperindex]{hyperref}
+\hypersetup{colorlinks, linkcolor=brandPrimary, citecolor=brandPrimary,
+  urlcolor=brandPrimary, bookmarksnumbered, pdfcreator={pdfLaTeX}}
+\RequirePackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+%% ---- Statements ---------------------------------------------------------
+%% One counter per chapter, shared by every numbered statement, so "Theorem
+%% 3.4" follows "Definition 3.3" and a reader finds either by number.
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{definition}{Definition}{Definitions}
+
+%% ---- Notation -----------------------------------------------------------
+%% One spelling per symbol; the notation appendix lists them.
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\renewcommand{\vec}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\DeclareMathOperator{\fract}{fract}
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\Var}{Var}
+
+%% ---- Boxes --------------------------------------------------------------
+%% Two kinds only, so a box still means something: the idea a chapter must
+%% leave behind, and the pointer to the interactive version of a passage.
+\RequirePackage[most]{tcolorbox}
+\newtcolorbox{keyidea}[1][Key idea]{enhanced, breakable,
+  colback=brandPaper, colframe=brandPrimary, boxrule=0pt, leftrule=2.5pt,
+  arc=0pt, outer arc=0pt, fonttitle=\sffamily\bfseries\small,
+  coltitle=brandPrimary, colbacktitle=brandPaper, attach title to upper,
+  after title={\enspace}, title={#1.}}
+%% \notebook{url}{title}: where the reader can run this passage.
+\newcommand{\notebook}[2]{%
+  \begin{tcolorbox}[enhanced, colback=brandPaper, colframe=brandAccent,
+      boxrule=0pt, leftrule=2.5pt, arc=0pt, outer arc=0pt, fontupper=\small]
+    \textsf{\textbf{Try it.}} \href{#1}{#2}
+  \end{tcolorbox}}
+
+%% ---- Code ---------------------------------------------------------------
+%% Listings for the languages a graphics book shows: WGSL and TypeScript.
+%% \coderef{path} links a file in the book's code repository (\bookrepo).
+\RequirePackage{scrhack}
+\RequirePackage{listings}
+\lstdefinelanguage{WGSL}{
+  morekeywords={fn,let,var,const,struct,return,if,else,for,loop,while,break,
+    continue,switch,case,default,override,alias,true,false},
+  morekeywords=[2]{f32,f16,i32,u32,bool,vec2,vec3,vec4,vec2f,vec3f,vec4f,
+    vec2i,vec3i,vec4i,vec2u,vec3u,vec4u,mat2x2f,mat3x3f,mat4x4f,array},
+  sensitive=true, morecomment=[l]{//}, morecomment=[s]{/*}{*/}}
+\lstdefinelanguage{TypeScript}{
+  morekeywords={function,const,let,var,return,if,else,for,while,break,continue,
+    export,import,from,type,interface,new,class,extends,true,false,null,
+    undefined,number,boolean,string,readonly},
+  sensitive=true, morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+  morestring=[b]', morestring=[b]"}
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces,
+  keywordstyle=\color{brandPrimary}\bfseries, keywordstyle={[2]\color{brandSecondary}},
+  commentstyle=\color{brandMuted}\itshape, stringstyle=\color{brandInk},
+  numbers=left, numberstyle=\tiny\color{brandMuted}, numbersep=6pt,
+  frame=leftline, rulecolor=\color{brandMuted}, xleftmargin=1.5em,
+  breaklines, showstringspaces=false, captionpos=b}
+\providecommand{\bookrepo}{https://example.org/repository}
+\newcommand{\coderef}[1]{\href{\bookrepo/blob/main/#1}{\texttt{#1}}}
+
+%% ---- Exercises and their solutions ----------------------------------------
+%% Exercises are numbered per chapter. A solution written right after its
+%% exercise is not printed there: it is collected and printed, under the
+%% exercise's number, by \printsolutions (normally in an appendix).
+\newtheoremstyle{exercise}{\topsep}{\topsep}{\normalfont}{}{\sffamily\bfseries}{.}{.5em}{}
+\theoremstyle{exercise}
+\newtheorem{exercise}{Exercise}[chapter]
+\crefname{exercise}{Exercise}{Exercises}
+\crefname{lstlisting}{Listing}{Listings}
+\ExplSyntaxOn
+\tl_new:N \g_book_solutions_tl
+\tl_new:N \g_book_solution_chapter_tl
+\NewDocumentEnvironment{solution}{+b}
+  {
+    \str_if_eq:eeF { \g_book_solution_chapter_tl } { \thechapter }
+      {
+        \tl_gset:Ne \g_book_solution_chapter_tl {\thechapter}
+        \tl_gput_right:Ne \g_book_solutions_tl
+          { \exp_not:N \booksolutionschapter { \thechapter } }
+      }
+    \tl_gput_right:Ne \g_book_solutions_tl
+      { \exp_not:N \booksolutionitem { \theexercise } { \exp_not:n {#1} } }
+  }
+  {}
+\NewDocumentCommand{\printsolutions}{}
+  {
+    \tl_if_empty:NTF \g_book_solutions_tl
+      { \emph{No~solutions~yet.} }
+      { \tl_use:N \g_book_solutions_tl }
+  }
+\ExplSyntaxOff
+\newcommand{\booksolutionschapter}[1]{\section*{Chapter #1}}
+\newcommand{\booksolutionitem}[2]{%
+  \par\medskip\noindent{\sffamily\bfseries Exercise #1.}\enspace #2\par}
+
+%% ---- What Pandoc's LaTeX writer expects ------------------------------------
+%% The chapters are written in Markdown and converted by Pandoc with
+%% pandoc/book.lua; these are the few macros its output uses.
+\RequirePackage{longtable}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+% Pandoc 3.2+ writes \def\LTcaptype{none} before an uncaptioned table.
+\@ifundefined{c@none}{\newcounter{none}}{}
+\setcounter{secnumdepth}{2}
+
+%% ---- Version stamp --------------------------------------------------------
+%% `make book` and CI write book/version.tex with the commit; a build outside
+%% git says "draft".
+\InputIfFileExists{version}{}{\def\bookversion{draft}}
+
+\endinput

@@ -31,7 +31,8 @@
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "conformance:gallery": "node conformance/gallery.ts"
+    "conformance:gallery": "node conformance/gallery.ts",
+    "book": "cd latex/book && ./build.sh && latexmk -pdf -interaction=nonstopmode -halt-on-error book.tex"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

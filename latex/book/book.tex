@@ -1,0 +1,42 @@
+%% book.tex — a textbook. Class: scrbook (KOMA-Script) with bookstyle.sty.
+%% Source: one file per chapter, in src/ (LaTeX) or in markdown/ (Markdown,
+%% converted by build.sh with Pandoc + pandoc/book.lua); build.sh lists them in gen/.
+%% Engine: pdfLaTeX. Bib: BibTeX via natbib, common/refs.bib. Index: makeindex.
+%% Build: `make book`, or ./build.sh && latexmk -pdf book.tex (from here).
+\documentclass[paper=7in:10in, fontsize=10pt, BCOR=8mm, DIV=11,
+  twoside, openright, chapterprefix=true, headings=optiontohead,
+  numbers=noenddot, bibliography=totoc]{scrbook}
+
+\usepackage{../common/brand}
+\usepackage{../common/macros}
+\newcommand{\bookrepo}{https://github.com/meta-agentic/meta-procedural}
+\usepackage{bookstyle}
+
+\title{Procedural Worlds}
+\subtitle{From a hash to a universe, in real time}
+\author{The \project authors}
+\publishers{\brandname}
+\date{Version \bookversion}
+
+\begin{document}
+
+\frontmatter
+\maketitle
+\input{frontmatter/copyright}
+\tableofcontents
+\input{gen/front}
+
+\mainmatter
+\input{gen/main}
+
+\appendix
+\input{gen/appendix}
+\chapter{Solutions to the exercises}
+\printsolutions
+
+\backmatter
+\bibliographystyle{plainnat}
+\bibliography{../common/refs}
+\printindex
+
+\end{document}

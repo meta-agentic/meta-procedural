@@ -3,3 +3,21 @@ dist/
 *.tsbuildinfo
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+
+# The book (latex/): build output and generated lists
+latex/book/gen/
+latex/book/version.tex
+latex/book/book.pdf
+latex/**/*.aux
+latex/**/*.log
+latex/**/*.out
+latex/**/*.toc
+latex/**/*.fls
+latex/**/*.fdb_latexmk
+latex/**/*.bbl
+latex/**/*.blg
+latex/**/*.idx
+latex/**/*.ind
+latex/**/*.ilg
+latex/**/*.synctex.gz
+docs/public/book/
