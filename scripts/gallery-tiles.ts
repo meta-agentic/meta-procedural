@@ -1,5 +1,5 @@
 /**
- * The twenty-four gallery tiles, evaluated with the TypeScript reference. The static
+ * The twenty-eight gallery tiles, evaluated with the TypeScript reference. The static
  * gallery (scripts/render-gallery.ts) draws them; the live gallery's shader
  * (docs/.vitepress/theme/gallery-shader.ts) draws the same functions with the
  * same seeds and parameters, and conformance/gallery.ts checks that it does.
@@ -26,9 +26,12 @@ import {
   simplex4d,
   value2d,
   value2dPeriodic,
+  warp2d,
+  warpStretch2d,
 } from '../src/index.ts';
 
 const SPLINE_KNOTS = [0, 0, 0.08, 0.42, 0.5, 0.92, 1, 1];
+const WARP = { amplitude: 1.5, frequency: 0.35, octaves: 2 };
 
 /** A tile maps a point of [0, 8)^2, and the width of a pixel in the same units, to a grey level in [0, 1]. */
 export const GALLERY_TILES: ((x: number, y: number, pix: number) => number)[] = [
@@ -87,5 +90,22 @@ export const GALLERY_TILES: ((x: number, y: number, pix: number) => number)[] = 
     const span = Math.min(Math.floor(v), 4);
     const k = SPLINE_KNOTS;
     return catmullRom(k[span]!, k[span + 1]!, k[span + 2]!, k[span + 3]!, v - span);
+  },
+  // Row 7: one domain warp, used four ways: a noise seen through it, how much
+  // it stretches, a cellular pattern seen through it, and stripes filtered
+  // with the footprint the Jacobian gives.
+  (x, y) => {
+    const w = warp2d(simplex2d, x, y, 14, WARP);
+    return 0.5 + 0.9 * fbm2d(simplex2d, w.x / 2, w.y / 2, 15, { octaves: 6 })[0];
+  },
+  (x, y) => warpStretch2d(warp2d(simplex2d, x, y, 14, WARP).jacobian) / 4,
+  (x, y) => {
+    const w = warp2d(simplex2d, x, y, 14, WARP);
+    const c = cellular2d(w.x, w.y, 7);
+    return Math.min(4 * (c.f2 - c.f1), 1);
+  },
+  (x, y, pix) => {
+    const w = warp2d(simplex2d, x, y, 14, WARP);
+    return filteredPulseTrain(3 * w.x, 1, 0.5, 3 * Math.hypot(w.jacobian[0], w.jacobian[1]) * pix);
   },
 ];
