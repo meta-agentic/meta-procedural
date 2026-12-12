@@ -69,10 +69,11 @@ fn mp_simplex3d_periodic(p: vec3f, period: vec3i, seed: u32) -> vec4f {
   let f = uvw - fi;
   let p0 = p - mp_simplex3d_periodic_pos(fi);
   // Rank the fractional parts to pick the simplex, as in simplex3d.
-  let g = step(f.yzx, f.xyz);
-  let l = 1.0 - g;
-  let o1 = min(g, l.zxy);
-  let o2 = max(g, l.zxy);
+  let a = step(f.yz, f.xx);
+  let b = step(f.z, f.y);
+  let rank = vec3f(a.x + a.y, 1.0 - a.x + b, 2.0 - a.y - b);
+  let o1 = step(vec3f(1.5), rank);
+  let o2 = step(vec3f(0.5), rank);
   let i = vec3i(fi);
   let n = mp_simplex3d_periodic_corner(p0, i, period, seed)
     + mp_simplex3d_periodic_corner(p0 - mp_simplex3d_periodic_pos(o1), i + vec3i(o1), period, seed)

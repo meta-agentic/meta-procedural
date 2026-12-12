@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SIMPLEX2_SCALE, SIMPLEX3_SCALE } from '../src/index.ts';
+import { SIMPLEX2_SCALE, SIMPLEX3_SCALE, simplex3d, simplex3dPeriodic } from '../src/index.ts';
+import { rng, uniform } from './util.ts';
 
 type V = number[];
 const sub = (a: V, b: V): V => a.map((v, i) => v - b[i]!);
@@ -108,4 +109,25 @@ test('SIMPLEX3_SCALE is the reciprocal of the largest reachable sum over the tet
   }
   assert.ok(best * SIMPLEX3_SCALE <= 1, `the scale lets the noise reach ${best * SIMPLEX3_SCALE}`);
   assert.ok(best * SIMPLEX3_SCALE > 1 - 1e-9, `the scale wastes range: ${best * SIMPLEX3_SCALE}`);
+});
+
+test('3D simplex noise is continuous where the lattice coordinates tie, the diagonal x = y = z included', () => {
+  // Points whose coordinates differ by integers have three equal fractional
+  // lattice coordinates. A cyclic ranking (x >= y, y >= z, z >= x) is not an
+  // order there and counts two corners twice.
+  const r = rng(51);
+  const e = 1e-9;
+  for (let q = 0; q < 20000; q++) {
+    const a = uniform(r, -30, 30);
+    const p = [a, a + Math.round(uniform(r, -4, 4)), a + Math.round(uniform(r, -4, 4))];
+    const d = [uniform(r, -1, 1), uniform(r, -1, 1), uniform(r, -1, 1)];
+    const at = simplex3d(p[0]!, p[1]!, p[2]!, 3);
+    const near = simplex3d(p[0]! + e * d[0]!, p[1]! + e * d[1]!, p[2]! + e * d[2]!, 3);
+    for (let c = 0; c < 4; c++) assert.ok(Math.abs(at[c]! - near[c]!) < 1e-6, `simplex3d component ${c} jumps by ${at[c]! - near[c]!} at ${p}`);
+    // The periodic lattice ties where y + z, x + z and x + y have equal fractional parts.
+    const h = [a / 2 + Math.round(uniform(r, -4, 4)), a / 2 + Math.round(uniform(r, -4, 4)), a / 2];
+    const pat = simplex3dPeriodic(h[0]!, h[1]!, h[2]!, 0, 0, 0, 3);
+    const pnear = simplex3dPeriodic(h[0]! + e * d[0]!, h[1]! + e * d[1]!, h[2]! + e * d[2]!, 0, 0, 0, 3);
+    for (let c = 0; c < 4; c++) assert.ok(Math.abs(pat[c]! - pnear[c]!) < 1e-6, `simplex3dPeriodic component ${c} jumps by ${pat[c]! - pnear[c]!} at ${h}`);
+  }
 });

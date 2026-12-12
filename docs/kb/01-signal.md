@@ -54,7 +54,7 @@ The book leaves antialiasing to the shader author. Since 2005 the filtered value
 | From the literature | In the code | State |
 |---|---|---|
 | Value and gradient lattice noise with the quintic fade, analytic gradient | `value2d`, `value3d`, `gradient2d`, `gradient3d` | Built |
-| Simplex noise, kernel $(\tfrac12 - r^2)^4$, analytic gradient | `simplex2d`, `simplex3d` | Built, with normalisation constants derived and tested |
+| Simplex noise, kernel $(\tfrac12 - r^2)^4$, analytic gradient | `simplex2d`, `simplex3d` | Built, with normalisation constants derived and tested. The simplex is picked by a strict ranking of the fractional coordinates: the cyclic comparison of the shader literature ($x \ge y,\ y \ge z,\ z \ge x$) is not an order when all three are equal, and returns a wrong value on those lines |
 | Cellular basis: $F_1$, $F_2$, cell id | `cellular2d`, `cellular3d` | Built. Distances are saturated at 1, which makes a $3^n$ neighbourhood search exact and continuous |
 | fBm, ridged multifractal, derivative-damped fBm; fractional octave count | `fbm*`, `ridged*`, `damped*` | Built; octave $i$ uses seed $+\,i$ |
 | Octave clamp from a footprint | `lodOctaves` | Built |
