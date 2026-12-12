@@ -17,11 +17,11 @@ Every public function of the library, in its two implementations: the TypeScript
 | TypeScript | WGSL | Module | Returns |
 |---|---|---|---|
 | `pcg3d(x, y, z)` · `pcg4d(x, y, z, w)` | `mp_pcg3d(v: vec3u)` · `mp_pcg4d(v: vec4u)` | `hash/pcg` | Three or four independent `u32` (Jarzynski and Olano 2020); bit-exact between the two |
-| `hash2(ix, iy, seed)` · `hash3(ix, iy, iz, seed)` | `mp_hash2(p: vec2i, seed)` · `mp_hash3(p: vec3i, seed)` | `hash/pcg` | Hash of a signed lattice point and a seed |
+| `hash2(ix, iy, seed)` · `hash3(ix, iy, iz, seed)` · `hash4(ix, iy, iz, iw, seed)` | `mp_hash2(p: vec2i, seed)` · `mp_hash3(p: vec3i, seed)` · `mp_hash4(p: vec4i, seed)` | `hash/pcg` | Hash of a signed lattice point and a seed; `hash4` is two rounds of `pcg4d` with the seed mixed into the second |
 | `wrap(i, period)` | `mp_wrap2(i: vec2i, period: vec2i)` · `mp_wrap3(…)` | `hash/pcg` | `i` modulo `period` in [0, period); period 0 returns `i` unchanged |
 | `unorm(h)` · `snorm(h)` | `mp_unorm(h)` · `mp_snorm(h)` | `hash/pcg` | `u32` → [0, 1) and [−1, 1), exact in `f32` |
 | `cossinTurn(t)` | `mp_cossin_turn(t)` | `hash/unit` | (cos 2πt, sin 2πt) by polynomial, without trigonometric built-ins |
-| `unit2(h)` · `unit3(h0, h1)` | `mp_unit2(h)` · `mp_unit3(h0, h1)` | `hash/unit` | A uniformly distributed unit vector from hash bits |
+| `unit2(h)` · `unit3(h0, h1)` · `unit4(h0, h1, h2)` | `mp_unit2(h)` · `mp_unit3(h0, h1)` · `mp_unit4(h0, h1, h2)` | `hash/unit` | A uniformly distributed unit vector from hash bits, on the circle, the sphere and the 3-sphere |
 
 ## Lattice noise
 
@@ -33,6 +33,7 @@ Every public function of the library, in its two implementations: the TypeScript
 | `gradient2dPeriodic(…)` · `gradient3dPeriodic(…)` | `mp_gradient2d_periodic(p, period, seed)` · `mp_gradient3d_periodic(…)` | `noise/gradient` | [−1, 1]; equals `gradient*` inside the base tile |
 | `simplex2d(x, y, seed)` · `simplex3d(x, y, z, seed)` | `mp_simplex2d(p, seed)` · `mp_simplex3d(p, seed)` | `noise/simplex` | [−1, 1]; scales `SIMPLEX2_SCALE`, `SIMPLEX3_SCALE` |
 | `simplex2dPeriodic(x, y, px, py, seed)` · `simplex3dPeriodic(…)` | `mp_simplex2d_periodic(p, period, seed)` · `mp_simplex3d_periodic(…)` | `noise/simplex-periodic` | [−1, 1]; tiling lattices (Gustavson and McEwan 2022); 2D needs an even `py`; scale `SIMPLEX2_PERIODIC_SCALE` |
+| `simplex4d(x, y, z, w, seed)` | `mp_simplex4d(p: vec4f, seed)` → `MpNoise4 { value, gradient }` | `noise/simplex4d` | [−1, 1], with d/dx, d/dy, d/dz, d/dw; scale `SIMPLEX4_SCALE`. Use `w` as time to animate a solid texture |
 | `fade(t)` · `fadeD(t)` | `mp_fade(t)` · `mp_fade_d(t)` | `noise/value` | The quintic 6t⁵ − 15t⁴ + 10t³ and its derivative |
 
 ## Cellular noise

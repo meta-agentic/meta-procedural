@@ -59,6 +59,17 @@ export function hash3(ix: number, iy: number, iz: number, seed: number): U32x4 {
 }
 
 /**
+ * Hash of a 4D integer lattice point and a seed: four independent u32. pcg4d has
+ * no fifth input, so the point is hashed first and the seed is mixed into a
+ * second round; adding the seed to a coordinate instead would make (w, seed)
+ * and (w + 1, seed - 1) collide.
+ */
+export function hash4(ix: number, iy: number, iz: number, iw: number, seed: number): U32x4 {
+  const a = pcg4d(ix >>> 0, iy >>> 0, iz >>> 0, iw >>> 0);
+  return pcg4d(a[0], a[1], a[2], (a[3] ^ seed) >>> 0);
+}
+
+/**
  * The lattice index of a periodic noise: i modulo period, in [0, period).
  * A period of 0 leaves the index unwrapped, so that axis is not periodic.
  * Periods are integers in [0, 2^30].

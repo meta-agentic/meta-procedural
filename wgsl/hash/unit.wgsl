@@ -42,3 +42,9 @@ fn mp_unit3(h0: u32, h1: u32) -> vec3f {
   let r = sqrt(max(0.0, 1.0 - z * z));
   return vec3f(r * mp_cossin_turn(mp_unorm(h1)), z);
 }
+
+// Unit vector on the 3-sphere, uniform in volume (Hopf coordinates).
+fn mp_unit4(h0: u32, h1: u32, h2: u32) -> vec4f {
+  let u = mp_unorm(h0);
+  return vec4f(sqrt(u) * mp_cossin_turn(mp_unorm(h1)), sqrt(1.0 - u) * mp_cossin_turn(mp_unorm(h2)));
+}

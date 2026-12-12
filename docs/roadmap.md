@@ -36,11 +36,10 @@ M3 and M4 both follow M2 and are largely independent of each other: a planet can
 
 *Layers 0 and 1. The baseline book's chapters on noise, brought to the state of the art and made testable.*
 
-**Built:** integer hashing; value, gradient, simplex (2D, 3D) and cellular noise with analytic gradients; fBm, ridged and derivative-damped fractals with fractional octaves; curl noise; Gabor and phasor noise; periodic (tiling) forms of value, gradient, simplex and cellular noise; a level-of-detail rule; a linker for the WGSL modules; conformance of the shaders against the reference in a headless browser; the live gallery on WebGPU, checked on Chrome and Firefox (macOS) and Safari (iOS).
+**Built:** integer hashing; value, gradient, simplex (2D, 3D, 4D) and cellular noise with analytic gradients; fBm, ridged and derivative-damped fractals with fractional octaves; curl noise; Gabor and phasor noise; periodic (tiling) forms of value, gradient, simplex and cellular noise; a level-of-detail rule; a linker for the WGSL modules; conformance of the shaders against the reference in a headless browser; the live gallery on WebGPU, checked on Chrome and Firefox (macOS) and Safari (iOS).
 
 **Open before M0 closes:**
 
-- 4D simplex noise for animated solid textures.
 - Utility math with filtered forms: step, pulse, pulse train, bias, gain, splines.
 - **Filtering as part of the contract:** each basis returns its band-limited value for a given footprint, and the residual energy above the footprint frequency is measured ([signal](kb/01-signal.md)).
 - A recipe module for domain warping, with the Jacobian it implies for layer 2.

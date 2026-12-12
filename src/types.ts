@@ -9,6 +9,15 @@ export type Noise3 = (
   seed: number,
 ) => [number, number, number, number];
 
+/** A 4D noise basis: returns [value, d/dx, d/dy, d/dz, d/dw]. */
+export type Noise4 = (
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  seed: number,
+) => [number, number, number, number, number];
+
 /** A periodic 2D noise: integer periods px, py (0: that axis is not periodic); returns [value, d/dx, d/dy]. */
 export type PeriodicNoise2 = (x: number, y: number, px: number, py: number, seed: number) => [number, number, number];
 

@@ -21,11 +21,12 @@ Status: **0.1.0, unreleased.** The output of a function may still change before 
 
 | Family | TypeScript | WGSL | Module |
 |---|---|---|---|
-| Integer hashing (PCG), lattice wrap | `pcg3d` `pcg4d` `hash2` `hash3` `wrap` `unorm` `snorm` | `mp_pcg3d` … `mp_wrap2` `mp_wrap3` | `hash/pcg` |
-| Unit vectors without `sin`/`cos` | `cossinTurn` `unit2` `unit3` | `mp_cossin_turn` `mp_unit2` `mp_unit3` | `hash/unit` |
+| Integer hashing (PCG), lattice wrap | `pcg3d` `pcg4d` `hash2` `hash3` `hash4` `wrap` `unorm` `snorm` | `mp_pcg3d` … `mp_hash4` `mp_wrap2` `mp_wrap3` | `hash/pcg` |
+| Unit vectors without `sin`/`cos` | `cossinTurn` `unit2` `unit3` `unit4` | `mp_cossin_turn` `mp_unit2` `mp_unit3` `mp_unit4` | `hash/unit` |
 | Value noise, 2D and 3D, plain and periodic | `value2d` `value3d` `value2dPeriodic` `value3dPeriodic` | `mp_value2d` `mp_value3d` `mp_value2d_periodic` `mp_value3d_periodic` | `noise/value` |
 | Gradient (Perlin) noise, 2D and 3D, plain and periodic | `gradient2d` `gradient3d` `gradient2dPeriodic` `gradient3dPeriodic` | `mp_gradient2d` `mp_gradient3d` `mp_gradient2d_periodic` `mp_gradient3d_periodic` | `noise/gradient` |
 | Simplex noise, 2D and 3D | `simplex2d` `simplex3d` | `mp_simplex2d` `mp_simplex3d` | `noise/simplex` |
+| Simplex noise, 4D | `simplex4d` | `mp_simplex4d` | `noise/simplex4d` |
 | Periodic simplex noise, 2D and 3D | `simplex2dPeriodic` `simplex3dPeriodic` | `mp_simplex2d_periodic` `mp_simplex3d_periodic` | `noise/simplex-periodic` |
 | Cellular (Worley) noise, 2D and 3D, plain and periodic | `cellular2d` `cellular3d` `cellular2dPeriodic` `cellular3dPeriodic` | `mp_cellular2d` `mp_cellular3d` `mp_cellular2d_periodic` `mp_cellular3d_periodic` | `noise/cellular` |
 | fBm, ridged, slope-damped | `fbm2d` `ridged2d` `damped2d` (and `3d`) | `mp_fbm_<basis>` `mp_ridged_<basis>` `mp_damped_<basis>` | `fractal/<basis>` |
@@ -83,15 +84,15 @@ const code = wgsl('fractal/simplex2d', 'noise/cellular') + /* wgsl */ `
 
 | Check | Command | What it proves |
 |---|---|---|
-| Unit tests (64) | `npm test` | The contract above, on the reference: ranges, derivatives against central differences, continuity, statistics, hash vectors against an independent BigInt implementation, the simplex normalisation recomputed from geometry, Gabor variance and autocorrelation. |
-| Conformance (33 cases × 3 seeds × 4096 samples) | `npm run conformance` | The WGSL computes the same function as the reference. Runs each function as a compute shader in headless Chromium on SwiftShader, so it needs no GPU. |
+| Unit tests | `npm test` | The contract above, on the reference: ranges, derivatives against central differences, continuity, statistics, hash vectors against an independent BigInt implementation, the simplex normalisation recomputed from geometry, Gabor variance and autocorrelation. |
+| Conformance (every case × 3 seeds × 4096 samples) | `npm run conformance` | The WGSL computes the same function as the reference. Runs each function as a compute shader in headless Chromium on SwiftShader, so it needs no GPU. |
 | Module table | `npm run wgsl:check` | `src/generated/` matches `wgsl/`. |
 
 Agreement measured on SwiftShader, as |GPU − reference| / (1 + |reference|):
 
 | Functions | Largest error |
 |---|---|
-| `pcg3d` `pcg4d` `hash2` `hash3` `unorm` `snorm` | 0 (bit-exact) |
+| `pcg3d` `pcg4d` `hash2` `hash3` `hash4` `unorm` `snorm` | 0 (bit-exact) |
 | value, gradient, cellular; their fractals and curls | below 3 × 10⁻⁶ |
 | simplex, and its fractals and curls | below 4 × 10⁻⁴ |
 | Gabor, phasor | below 2 × 10⁻⁴ |
@@ -110,7 +111,7 @@ The simplex figure is `f32` rounding in the skew transform amplified by the kern
 
 Ordered by what the next layer needs, not by date.
 
-1. Periodic variants of every basis, and 4D simplex for time-varying volumes.
+1. Utility math with filtered forms: step, pulse, pulse train, bias and gain, splines.
 2. Filtering: analytic band-limiting of the last octave; filtered Gabor noise.
 3. Domain warping and noise-derived normals as documented recipes.
 4. Terrain: uplift and stream-power erosion as compute passes over a height field.

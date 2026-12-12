@@ -57,3 +57,16 @@ export function unit3(h0: number, h1: number): [number, number, number] {
   const [c, s] = cossinTurn(unorm(h1));
   return [r * c, r * s, z];
 }
+
+/**
+ * Unit vector on the 3-sphere, uniform in volume: Hopf coordinates, with the
+ * squared radius of the first plane uniform and both angles uniform.
+ */
+export function unit4(h0: number, h1: number, h2: number): [number, number, number, number] {
+  const u = unorm(h0);
+  const r1 = Math.sqrt(u);
+  const r2 = Math.sqrt(1 - u);
+  const [c1, s1] = cossinTurn(unorm(h1));
+  const [c2, s2] = cossinTurn(unorm(h2));
+  return [r1 * c1, r1 * s1, r2 * c2, r2 * s2];
+}
