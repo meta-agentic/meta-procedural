@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Documentation
 
+- The books page links each book with a print edition to Amazon, through the Amazon Associates programme, with the disclosure at the top of the page. Pages write plain product links; a site plugin (`docs/.vitepress/amazon.ts`) adds the tracking ID and marks them sponsored.
 - A textbook, *Procedural Worlds*, in `latex/book/` on the textbook style of the meta-latex-template. Its pilot chapter, "Lattice noise", derives hashing, value, gradient and simplex noise from the library's code, proves the largest continuous simplex kernel radius, and tells the story of the 3D simplex tie fix as a lesson in verification, with exercises and solutions. CI builds the PDF and the site publishes it on a new Book page.
 
 ### Fixed

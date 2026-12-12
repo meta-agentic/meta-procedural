@@ -1,24 +1,26 @@
 # Books and surveys after 2003
 
+Books link to Amazon where a print edition exists; books that are also free online say so. As an Amazon Associate I earn from qualifying purchases.
+
 Marking: `✓` verified, `○` recalled; the rule is in the [knowledge-base index](README.md#marking).
 
-No book has replaced *Texturing and Modeling* as a single volume, and no fourth edition is recalled to exist (○). The field split: the mathematics went into surveys, the practice into GPU collections and conference courses, and a large share into web articles and shader collections that have no ISBN.
+No book has replaced *Texturing and Modeling* ([Amazon](https://www.amazon.com/dp/1558608486)) as a single volume, and no fourth edition is recalled to exist (○). The field split: the mathematics went into surveys, the practice into GPU collections and conference courses, and a large share into web articles and shader collections that have no ISBN.
 
 ## Books
 
 | Year | Work | Why it matters here | V |
 |---|---|---|---|
-| 2004, 2005, 2007 | *GPU Gems* 1 (Fernando, ed.), 2 (Pharr, ed.), 3 (Nguyen, ed.). Addison-Wesley; free online from NVIDIA | The bridge from the book's CPU shaders to the GPU. Vol. 1: water from physical models, improved Perlin noise. Vol. 2: geometry clipmaps on the GPU, atmospheric scattering, improved noise on the GPU. Vol. 3: Geiss's procedural terrain from a 3D density function | ○ |
-| 2004 to 2023 | Pharr, Jakob, Humphreys. *Physically Based Rendering: From Theory to Implementation*. 4th ed., MIT Press, 2023; free online | The reference for sampling, filtering, textures and materials as an offline renderer treats them; the literate-programming form makes every claim executable | ○ |
-| 2011 | Cozzi, Ring. *3D Engine Design for Virtual Globes*. CRC Press | Planet-scale terrain: precision (relative-to-eye, logarithmic depth), ellipsoid tiling, level of detail. The book the web globe engines were built from | ○ |
+| 2004, 2005, 2007 | *GPU Gems* 1 (Fernando, ed.), 2 (Pharr, ed.), 3 (Nguyen, ed.). Addison-Wesley; free online from NVIDIA. Amazon: [1](https://www.amazon.com/dp/0321228324), [2](https://www.amazon.com/dp/0321335597), [3](https://www.amazon.com/dp/0321515269) | The bridge from the book's CPU shaders to the GPU. Vol. 1: water from physical models, improved Perlin noise. Vol. 2: geometry clipmaps on the GPU, atmospheric scattering, improved noise on the GPU. Vol. 3: Geiss's procedural terrain from a 3D density function | ○ |
+| 2004 to 2023 | Pharr, Jakob, Humphreys. *Physically Based Rendering: From Theory to Implementation*. 4th ed., MIT Press, 2023; free online · [Amazon](https://www.amazon.com/dp/0262048027) | The reference for sampling, filtering, textures and materials as an offline renderer treats them; the literate-programming form makes every claim executable | ○ |
+| 2011 | Cozzi, Ring. *3D Engine Design for Virtual Globes*. CRC Press · [Amazon](https://www.amazon.com/dp/1568817118) | Planet-scale terrain: precision (relative-to-eye, logarithmic depth), ellipsoid tiling, level of detail. The book the web globe engines were built from | ○ |
 | 2015 on | Gonzalez Vivo, Lowe. *The Book of Shaders*. Online, unfinished | The gentlest path from the 2003 book to fragment shaders: shaping functions, random, noise, cellular noise, fBm | ○ |
-| 2016 | Shaker, Togelius, Nelson. *Procedural Content Generation in Games*. Springer; free online | The textbook for the game side: search-based generation, grammars, constraint solving, terrain, evaluation | ○ |
-| 2017 | Short, Adams (eds.). *Procedural Generation in Game Design*. CRC Press | Practitioner essays; what shipped and what failed | ○ |
-| 2018 | Akenine-Möller, Haines, Hoffman, Pesce, Iwanicki, Hillaire. *Real-Time Rendering*, 4th ed. CRC Press | The real-time reference: shading models, texturing, volumetrics, terrain, with a bibliography that works as an index to the field | ○ |
-| 2019, 2021 | *Ray Tracing Gems* (Haines, Akenine-Möller, eds.) and *II* (Marrs, Shirley, Wald, eds.). Apress, open access | Procedural content under ray tracing: texture level of detail without derivatives, sampling, noise | ○ |
-| 2012, 2024 | Shiffman. *The Nature of Code*, 2nd ed. No Starch, 2024; free online | Not graphics research, but the standard introduction to simulation-driven generation in the browser | ○ |
+| 2016 | Shaker, Togelius, Nelson. *Procedural Content Generation in Games*. Springer; free online · [Amazon](https://www.amazon.com/dp/3319427148) | The textbook for the game side: search-based generation, grammars, constraint solving, terrain, evaluation | ○ |
+| 2017 | Short, Adams (eds.). *Procedural Generation in Game Design*. CRC Press · [Amazon](https://www.amazon.com/dp/1498799191) | Practitioner essays; what shipped and what failed | ○ |
+| 2018 | Akenine-Möller, Haines, Hoffman, Pesce, Iwanicki, Hillaire. *Real-Time Rendering*, 4th ed. CRC Press · [Amazon](https://www.amazon.com/dp/1138627003) | The real-time reference: shading models, texturing, volumetrics, terrain, with a bibliography that works as an index to the field | ○ |
+| 2019, 2021 | *Ray Tracing Gems* (Haines, Akenine-Möller, eds.) and *II* (Marrs, Shirley, Wald, eds.). Apress, open access. Amazon: [I](https://www.amazon.com/dp/1484244265), [II](https://www.amazon.com/s?k=Ray+Tracing+Gems+II) | Procedural content under ray tracing: texture level of detail without derivatives, sampling, noise | ○ |
+| 2012, 2024 | Shiffman. *The Nature of Code*, 2nd ed. No Starch, 2024; free online · [Amazon](https://www.amazon.com/dp/1718503709) | Not graphics research, but the standard introduction to simulation-driven generation in the browser | ○ |
 
-Pre-2003 companions the later work assumes: Prusinkiewicz and Lindenmayer, *The Algorithmic Beauty of Plants* (1990); Mandelbrot, *The Fractal Geometry of Nature* (1982).
+Pre-2003 companions the later work assumes: Prusinkiewicz and Lindenmayer, *The Algorithmic Beauty of Plants* (1990, [Amazon](https://www.amazon.com/dp/0387946764)); Mandelbrot, *The Fractal Geometry of Nature* (1982, [Amazon](https://www.amazon.com/dp/0716711869)).
 
 ## Surveys and state-of-the-art reports
 
@@ -51,14 +53,14 @@ From layer 4 upward the generators imitate laws that other fields own. These are
 
 | Field | Work | Used by | V |
 |---|---|---|---|
-| Geodynamics | Turcotte, Schubert. *Geodynamics*. Cambridge University Press, 3rd ed. 2014 | Plates, isostasy, heat flow ([planet](08-planet.md)) | ○ |
+| Geodynamics | Turcotte, Schubert. *Geodynamics*. Cambridge University Press, 3rd ed. 2014 · [Amazon](https://www.amazon.com/dp/1107006538) | Plates, isostasy, heat flow ([planet](08-planet.md)) | ○ |
 | Geomorphology | Whipple, Tucker. Dynamics of the stream-power river incision model. *Journal of Geophysical Research* 104(B8), 1999 | The stream power law and its steady state ([terrain and water](04-terrain-and-water.md)) | ○ |
-| Ocean waves | Holthuijsen. *Waves in Oceanic and Coastal Waters*. Cambridge University Press, 2007 | Wave spectra and dispersion ([terrain and water](04-terrain-and-water.md)) | ○ |
-| Climate | Pierrehumbert. *Principles of Planetary Climate*. Cambridge University Press, 2010 | Energy balance, lapse rate, circulation ([planet](08-planet.md)) | ○ |
-| Orbits | Murray, Dermott. *Solar System Dynamics*. Cambridge University Press, 1999 | Kepler motion, stability, resonances ([cosmos](09-cosmos.md)) | ○ |
-| Stars | Carroll, Ostlie. *An Introduction to Modern Astrophysics*. 2nd ed. 2007 | Mass, luminosity, temperature, lifetimes ([cosmos](09-cosmos.md)) | ○ |
-| Galaxies | Binney, Tremaine. *Galactic Dynamics*. Princeton University Press, 2nd ed. 2008 | Density profiles, discs, spiral structure ([cosmos](09-cosmos.md)) | ○ |
-| Cosmology | Peebles. *The Large-Scale Structure of the Universe*. Princeton University Press, 1980 | Correlation functions and power spectra ([cosmos](09-cosmos.md)) | ○ |
+| Ocean waves | Holthuijsen. *Waves in Oceanic and Coastal Waters*. Cambridge University Press, 2007 · [Amazon](https://www.amazon.com/dp/0521860288) | Wave spectra and dispersion ([terrain and water](04-terrain-and-water.md)) | ○ |
+| Climate | Pierrehumbert. *Principles of Planetary Climate*. Cambridge University Press, 2010 · [Amazon](https://www.amazon.com/dp/0521865565) | Energy balance, lapse rate, circulation ([planet](08-planet.md)) | ○ |
+| Orbits | Murray, Dermott. *Solar System Dynamics*. Cambridge University Press, 1999 · [Amazon](https://www.amazon.com/dp/0521575974) | Kepler motion, stability, resonances ([cosmos](09-cosmos.md)) | ○ |
+| Stars | Carroll, Ostlie. *An Introduction to Modern Astrophysics*. 2nd ed. 2007 · [Amazon](https://www.amazon.com/dp/0805304029) | Mass, luminosity, temperature, lifetimes ([cosmos](09-cosmos.md)) | ○ |
+| Galaxies | Binney, Tremaine. *Galactic Dynamics*. Princeton University Press, 2nd ed. 2008 · [Amazon](https://www.amazon.com/dp/0691130272) | Density profiles, discs, spiral structure ([cosmos](09-cosmos.md)) | ○ |
+| Cosmology | Peebles. *The Large-Scale Structure of the Universe*. Princeton University Press, 1980 · [Amazon](https://www.amazon.com/dp/0691082405) | Correlation functions and power spectra ([cosmos](09-cosmos.md)) | ○ |
 | Planet formation | Burn, Mordasini. Planetary Population Synthesis. Springer, 2024 | The statistics of planetary systems ([cosmos](09-cosmos.md)) | ✓ |
 
 ## Adjacent field: image analysis and computer vision
@@ -69,15 +71,15 @@ Vision is the inverse problem of this library: it recovers from an image the str
 |---|---|---|---|
 | 1 | Gabor. Theory of Communication. *Journal of the IEE* 93, 1946; Daugman. Uncertainty relation for resolution in space, spatial frequency, and orientation optimized by two-dimensional visual cortical filters. *JOSA A* 2(7), 1985 | The Gabor kernel, optimal in joint space and frequency; the kernel of Gabor noise | ○ |
 | 1 | Burt, Adelson. The Laplacian Pyramid as a Compact Image Code. *IEEE Transactions on Communications* 31(4), 1983 | Band-pass decomposition by octaves: the analysis form of an octave sum, and the construction wavelet noise reuses | ○ |
-| 1 | Witkin. Scale-Space Filtering. IJCAI 1983; Lindeberg. *Scale-Space Theory in Computer Vision*. Kluwer, 1994 | A theory of the scale of observation, which is the footprint argument of every generator here | ○ |
+| 1 | Witkin. Scale-Space Filtering. IJCAI 1983; Lindeberg. *Scale-Space Theory in Computer Vision*. Kluwer, 1994 · [Amazon](https://www.amazon.com/dp/0792394186) | A theory of the scale of observation, which is the footprint argument of every generator here | ○ |
 | 1 | Freeman, Adelson. The Design and Use of Steerable Filters. *IEEE PAMI* 13(9), 1991 | Oriented band-pass filters synthesised from a small basis: anisotropic noise and its filtering | ○ |
 | 1, 3 | Julesz. Textons, the elements of texture perception, and their interactions. *Nature* 290, 1981 | Texture as statistics: which statistics a synthetic texture must match to look the same | ○ |
 | 3 | Heeger, Bergen. Pyramid-Based Texture Analysis/Synthesis. SIGGRAPH 1995; Portilla, Simoncelli. A Parametric Texture Model Based on Joint Statistics of Complex Wavelet Coefficients. *IJCV* 40(1), 2000 | Synthesis by matching the statistics of an analysis pyramid: the ancestor of by-example noise | ○ |
 | 3 | Efros, Leung. Texture Synthesis by Non-parametric Sampling. ICCV 1999 | Synthesis by copying from the exemplar under a Markov assumption | ○ |
 | 3, 7 | Geman, Geman. Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images. *IEEE PAMI* 6(6), 1984 | Markov random fields: the model under texture synthesis and under constraint-based tile synthesis | ○ |
 | 2 | Danielsson. Euclidean Distance Mapping. *Computer Graphics and Image Processing* 14, 1980; Felzenszwalb, Huttenlocher. Distance Transforms of Sampled Functions. *Theory of Computing* 8, 2012 | A distance field computed from data in linear time | ○ |
-| 2 | Serra. *Image Analysis and Mathematical Morphology*. Academic Press, 1982 | Dilation and erosion, which on a distance field are an offset | ○ |
+| 2 | Serra. *Image Analysis and Mathematical Morphology*. Academic Press, 1982 · [Amazon](https://www.amazon.com/dp/0126372403) | Dilation and erosion, which on a distance field are an offset | ○ |
 | 2 | Osher, Sethian. Fronts Propagating with Curvature-Dependent Speed. *Journal of Computational Physics* 79, 1988 | Level sets: an implicit surface that evolves | ○ |
 | 4 | Vincent, Soille. Watersheds in Digital Spaces: An Efficient Algorithm Based on Immersion Simulations. *IEEE PAMI* 13(6), 1991 | The watershed transform is drainage-basin segmentation: the same flooding order as flow routing and lake filling | ○ |
-| 4 | Horn. Shape from Shading. MIT, 1970; Horn, Brooks (eds.). *Shape from Shading*. MIT Press, 1989 | Height from an image: the inverse of shading a terrain | ○ |
+| 4 | Horn. Shape from Shading. MIT, 1970; Horn, Brooks (eds.). *Shape from Shading*. MIT Press, 1989 · [Amazon](https://www.amazon.com/dp/0262081830) | Height from an image: the inverse of shading a terrain | ○ |
 | 4 | Pérez, Gangnet, Blake. Poisson Image Editing. SIGGRAPH 2003 | Editing in the gradient domain and solving a Poisson equation, as gradient terrain authoring does | ○ |

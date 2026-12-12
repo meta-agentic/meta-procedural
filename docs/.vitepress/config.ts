@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
+import { amazonAssociates } from './amazon.ts';
 
 // The site is served from the root of its own domain. A fork served from
 // https://<owner>.github.io/<repository>/ sets the repository variable
@@ -41,7 +42,7 @@ export default withMermaid(
     lastUpdated: true,
     // README.md is the folder index on GitHub; on the site it is the index page.
     rewrites: { 'kb/README.md': 'kb/index.md', 'adr/README.md': 'adr/index.md' },
-    markdown: { math: true },
+    markdown: { math: true, config: (md) => md.use(amazonAssociates) },
     themeConfig: {
       nav: [
         { text: 'Gallery', link: '/gallery' },
