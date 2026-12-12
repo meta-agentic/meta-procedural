@@ -4,13 +4,13 @@ Books link to Amazon where a print edition exists; books that are also free onli
 
 Marking: `✓` verified, `○` recalled; the rule is in the [knowledge-base index](README.md#marking).
 
-No book has replaced *Texturing and Modeling* ([Amazon](https://www.amazon.com/dp/1558608486)) as a single volume, and no fourth edition is recalled to exist (○). The field split: the mathematics went into surveys, the practice into GPU collections and conference courses, and a large share into web articles and shader collections that have no ISBN.
+No book has replaced *Texturing and Modeling* ([Amazon](https://www.amazon.com/dp/1558608486/ref=cm_sw_r_as_gl_api_gl_i_ACAPCJYWM0K398MQN9XG?linkCode=ml1&tag=meta-agentic-ai-20&linkId=908423938af6cdb02fc1c7b3b8830551&gaOptInStatus=true)) as a single volume, and no fourth edition is recalled to exist (○). The field split: the mathematics went into surveys, the practice into GPU collections and conference courses, and a large share into web articles and shader collections that have no ISBN.
 
 ## Books
 
 | Year | Work | Why it matters here | V |
 |---|---|---|---|
-| 2004, 2005, 2007 | *GPU Gems* 1 (Fernando, ed.), 2 (Pharr, ed.), 3 (Nguyen, ed.). Addison-Wesley; free online from NVIDIA. Amazon: [1](https://www.amazon.com/dp/0321228324), [2](https://www.amazon.com/dp/0321335597), [3](https://www.amazon.com/dp/0321515269) | The bridge from the book's CPU shaders to the GPU. Vol. 1: water from physical models, improved Perlin noise. Vol. 2: geometry clipmaps on the GPU, atmospheric scattering, improved noise on the GPU. Vol. 3: Geiss's procedural terrain from a 3D density function | ○ |
+| 2004, 2005, 2007 | *GPU Gems* 1 (Fernando, ed.), 2 (Pharr, ed.), 3 (Nguyen, ed.). Addison-Wesley; free online from NVIDIA. Amazon: [1](https://www.amazon.com/dp/0321228324/ref=cm_sw_r_as_gl_api_gl_i_AD2VYC8M7WW34TFX030A?linkCode=ml1&tag=meta-agentic-ai-20&linkId=94a0907ccbc88e460b2f69d9e3c0e45b&gaOptInStatus=true), [2](https://www.amazon.com/dp/0321335597), [3](https://www.amazon.com/dp/0321515269) | The bridge from the book's CPU shaders to the GPU. Vol. 1: water from physical models, improved Perlin noise. Vol. 2: geometry clipmaps on the GPU, atmospheric scattering, improved noise on the GPU. Vol. 3: Geiss's procedural terrain from a 3D density function | ○ |
 | 2004 to 2023 | Pharr, Jakob, Humphreys. *Physically Based Rendering: From Theory to Implementation*. 4th ed., MIT Press, 2023; free online · [Amazon](https://www.amazon.com/dp/0262048027) | The reference for sampling, filtering, textures and materials as an offline renderer treats them; the literate-programming form makes every claim executable | ○ |
 | 2011 | Cozzi, Ring. *3D Engine Design for Virtual Globes*. CRC Press · [Amazon](https://www.amazon.com/dp/1568817118) | Planet-scale terrain: precision (relative-to-eye, logarithmic depth), ellipsoid tiling, level of detail. The book the web globe engines were built from | ○ |
 | 2015 on | Gonzalez Vivo, Lowe. *The Book of Shaders*. Online, unfinished | The gentlest path from the 2003 book to fragment shaders: shaping functions, random, noise, cellular noise, fBm | ○ |
