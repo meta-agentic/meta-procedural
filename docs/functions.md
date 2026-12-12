@@ -85,6 +85,24 @@ A filtered form takes `w`, the width of the sample's footprint in the units of `
 |---|---|---|---|
 | `curl2d(basis, x, y, seed)` · `curl3d(basis, x, y, z, seed)` | `mp_curl_<basis>(p, seed)` | `curl/<basis>` | A divergence-free field from the basis's analytic gradient (Bridson et al. 2007) |
 
+## Domain warping
+
+A warp moves the sample before a function is evaluated: q = p + amplitude · n(frequency · p), with n a vector of independent fBm of the basis (seeds `seed`, `seed + 64`, `seed + 128`). It returns q and the Jacobian J = dq/dp from the analytic gradients. In WGSL each warp is instantiated per basis: link `warp/<basis>`.
+
+| TypeScript | WGSL | Module | Returns |
+|---|---|---|---|
+| `warp2d(basis, x, y, seed, options)` | `mp_warp_<basis>(p, seed, amplitude, frequency, octaves, lacunarity, gain)` | `warp/<basis>` | `{ x, y, jacobian }` with the Jacobian row-major (`Jacobian2`); WGSL `MpWarp2 { q, jacobian: mat2x2f }` |
+| `warp3d(basis, x, y, z, seed, options)` | `mp_warp_<basis>(…)` | `warp/<basis>` | `{ x, y, z, jacobian }` (`Jacobian3`); WGSL `MpWarp3 { q, jacobian: mat3x3f }` |
+| `warpGradient2d(j, gx, gy)` · `warpGradient3d(j, gx, gy, gz)` | `transpose(w.jacobian) * g` | built-in | Jᵀg: the gradient with respect to p of a function whose gradient at q is g |
+| `warpStretch2d(j)` | `mp_warp_stretch2(j)` | `warp/jacobian` | The largest singular value of J, in closed form: the most the warp pulls two nearby points apart |
+| `warpStretch3d(j)` | `mp_warp_stretch3(j)` | `warp/jacobian` | An upper bound of the largest singular value (the Frobenius norm), at most √3 too large |
+
+`options` is the fractal options plus `{ amplitude = 1, frequency = 1 }`. What the Jacobian is for:
+
+- **Normals:** the gradient of a noise seen through the warp is `warpGradient2d(j, …)` of its gradient at q.
+- **Filtering:** a pixel of width w covers `w · |row i of J|` in coordinate i of q, which is the footprint to pass to a filtered function there.
+- **Distance bounds:** if g is a distance (slope at most 1), g(warp(p)) / stretch is a conservative step near p. The bound is local, where J was evaluated; a bound over a region needs a bound on the basis's gradient, which the library does not state yet.
+
 ## Sparse convolution
 
 | TypeScript | WGSL | Module | Returns |

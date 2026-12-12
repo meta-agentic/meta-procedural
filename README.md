@@ -29,6 +29,7 @@ Status: **0.1.0, unreleased.** The output of a function may still change before 
 | Simplex noise, 4D | `simplex4d` | `mp_simplex4d` | `noise/simplex4d` |
 | Periodic simplex noise, 2D and 3D | `simplex2dPeriodic` `simplex3dPeriodic` | `mp_simplex2d_periodic` `mp_simplex3d_periodic` | `noise/simplex-periodic` |
 | Utility math and box-filtered step, pulse and pulse train | `pulse` `pulseTrain` `bias` `gain` `boxstep` `spline` `filteredPulseTrain` … | `mp_pulse` `mp_pulse_train` `mp_bias` `mp_gain` `mp_boxstep` `mp_catmull_rom` `mp_filtered_pulse_train` … | `math/shape` |
+| Domain warping with its Jacobian | `warp2d` `warp3d` `warpGradient2d` `warpStretch2d` … | `mp_warp_<basis>` `mp_warp_stretch2` `mp_warp_stretch3` | `warp/<basis>` `warp/jacobian` |
 | Cellular (Worley) noise, 2D and 3D, plain and periodic | `cellular2d` `cellular3d` `cellular2dPeriodic` `cellular3dPeriodic` | `mp_cellular2d` `mp_cellular3d` `mp_cellular2d_periodic` `mp_cellular3d_periodic` | `noise/cellular` |
 | fBm, ridged, slope-damped | `fbm2d` `ridged2d` `damped2d` (and `3d`) | `mp_fbm_<basis>` `mp_ridged_<basis>` `mp_damped_<basis>` | `fractal/<basis>` |
 | Level of detail | `lodOctaves` | `mp_lod_octaves` | `fractal/lod` |
@@ -112,7 +113,7 @@ The simplex figure is `f32` rounding in the skew transform amplified by the kern
 
 Ordered by what the next layer needs, not by date.
 
-1. Domain warping and noise-derived normals as documented recipes.
+1. A gradient bound per basis, so a warped or displaced distance field has a stated step bound.
 2. Filtering: analytic band-limiting of the last octave; filtered Gabor noise.
 3. Terrain: uplift and stream-power erosion as compute passes over a height field.
 4. Distance fields: primitives, smooth operators, sphere tracing helpers.
