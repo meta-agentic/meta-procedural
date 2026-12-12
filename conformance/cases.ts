@@ -218,6 +218,53 @@ export const cases: Case[] = [
     ref: (p, seed) => [mp.simplex4d(p[0]!, p[1]!, p[2]!, p[3]!, seed)[4], mp.simplex4d(p[0]!, p[1]!, p[2]!, Math.fround(0.25 * p[3]!), seed)[0], 0, 0],
   },
   {
+    name: 'mod, pulse, pulse_train, boxstep',
+    modules: ['math/shape'],
+    kind: 'float',
+    input: 'point',
+    // The pulse and the train use exactly representable arguments, so both sides compare the same numbers.
+    body: 'o = vec4f(mp_mod(p.x, 3.0), mp_pulse(-2.0, 5.0, p.y), mp_pulse_train(p.z, 4.0, 0.25), mp_boxstep(-3.0, 7.0, p.w));',
+    ref: (p) => [mp.mod(p[0]!, 3), mp.pulse(-2, 5, p[1]!), mp.pulseTrain(p[2]!, 4, 0.25), mp.boxstep(-3, 7, p[3]!)],
+    // mod jumps by 3 at its multiples, where f32 and f64 may round the quotient to different sides.
+    guard: (ref) => [ref[0]! > 1e-3 && ref[0]! < 3 - 1e-3, true, true, true],
+  },
+  {
+    // Samples reach just past 16, and bias and gain are defined on [0, 1] only: clamp x.
+    name: 'bias, gain, gamma_correct',
+    modules: ['math/shape'],
+    kind: 'float',
+    input: 'point',
+    body: 'let x = min(abs(p.x) / 16.0, 1.0); let k = 0.0625 + 0.875 * abs(p.y) / 16.0; o = vec4f(mp_bias(k, x), mp_gain(k, x), mp_gamma_correct(0.5 + abs(p.z) / 8.0, x), 0.0);',
+    ref: (p) => {
+      const x = Math.min(Math.abs(p[0]!) / 16, 1);
+      const k = Math.fround(0.0625 + Math.fround((0.875 * Math.abs(p[1]!)) / 16));
+      return [mp.bias(k, x), mp.gain(k, x), mp.gammaCorrect(Math.fround(0.5 + Math.abs(p[2]!) / 8), x), 0];
+    },
+  },
+  {
+    name: 'bias_rational, gain_rational, remap, catmull_rom',
+    modules: ['math/shape'],
+    kind: 'float',
+    input: 'point',
+    body: 'let x = min(abs(p.x) / 16.0, 1.0); let k = 0.0625 + 0.875 * abs(p.y) / 16.0; o = vec4f(mp_bias_rational(k, x), mp_gain_rational(k, x), mp_remap(p.z, -16.0, 16.0, 2.0, 5.0), mp_catmull_rom(p.x, p.y, p.z, p.w, x));',
+    ref: (p) => {
+      const x = Math.min(Math.abs(p[0]!) / 16, 1);
+      const k = Math.fround(0.0625 + Math.fround((0.875 * Math.abs(p[1]!)) / 16));
+      return [mp.biasRational(k, x), mp.gainRational(k, x), mp.remap(p[2]!, -16, 16, 2, 5), mp.catmullRom(p[0]!, p[1]!, p[2]!, p[3]!, x)];
+    },
+  },
+  {
+    name: 'filtered_step, filtered_pulse, filtered_pulse_train',
+    modules: ['math/shape'],
+    kind: 'float',
+    input: 'point',
+    body: 'let w = 0.25 + abs(p.w) / 4.0; o = vec4f(mp_filtered_step(1.5, p.x, w), mp_filtered_pulse(-2.0, 5.0, p.y, w), mp_filtered_pulse_train(p.z, 3.0, 0.3, w), mp_filtered_pulse_train(p.x, 0.5, 0.25, 0.0));',
+    ref: (p) => {
+      const w = 0.25 + Math.abs(p[3]!) / 4;
+      return [mp.filteredStep(1.5, p[0]!, w), mp.filteredPulse(-2, 5, p[1]!, w), mp.filteredPulseTrain(p[2]!, 3, 0.3, w), mp.filteredPulseTrain(p[0]!, 0.5, 0.25, 0)];
+    },
+  },
+  {
     name: 'simplex3d_periodic',
     modules: ['noise/simplex-periodic'],
     kind: 'float',

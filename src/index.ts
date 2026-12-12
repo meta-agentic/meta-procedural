@@ -23,3 +23,25 @@ export { gabor2d, phasor2d, GABOR_RADIUS } from './sparse/gabor.ts';
 export type { GaborOptions } from './sparse/gabor.ts';
 export { wgsl, wgslModule, wgslModuleNames } from './wgsl/link.ts';
 export type { WgslModuleName } from './wgsl/link.ts';
+export {
+  clamp,
+  step,
+  smoothstep,
+  mix,
+  fract,
+  mod,
+  pulse,
+  pulseTrain,
+  bias,
+  gain,
+  biasRational,
+  gainRational,
+  gammaCorrect,
+  boxstep,
+  remap,
+  catmullRom,
+  spline,
+  filteredStep,
+  filteredPulse,
+  filteredPulseTrain,
+} from './math/shape.ts';

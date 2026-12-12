@@ -36,6 +36,29 @@ Every public function of the library, in its two implementations: the TypeScript
 | `simplex4d(x, y, z, w, seed)` | `mp_simplex4d(p: vec4f, seed)` → `MpNoise4 { value, gradient }` | `noise/simplex4d` | [−1, 1], with d/dx, d/dy, d/dz, d/dw; scale `SIMPLEX4_SCALE`. Use `w` as time to animate a solid texture |
 | `fade(t)` · `fadeD(t)` | `mp_fade(t)` · `mp_fade_d(t)` | `noise/value` | The quintic 6t⁵ − 15t⁴ + 10t³ and its derivative |
 
+## Utility math
+
+The shaping functions of chapter 2 of *Texturing and Modeling*. `clamp`, `step`, `smoothstep`, `mix` and `fract` are WGSL built-ins; the TypeScript functions of those names are their references. The rest are in module `math/shape`.
+
+| TypeScript | WGSL | Returns |
+|---|---|---|
+| `clamp(x, lo, hi)` · `step(edge, x)` · `smoothstep(e0, e1, x)` · `mix(a, b, t)` · `fract(x)` | built-in | The built-ins' definitions; `step` is 1 at the edge, `fract` is in [0, 1) for negative `x` too |
+| `mod(x, m)` | `mp_mod(x, m)` | Positive modulo `x − m·floor(x/m)`, in [0, m) for every `x` |
+| `pulse(a, b, x)` | `mp_pulse(a, b, x)` | 1 on [a, b), 0 elsewhere; a zero-width pulse is 0 everywhere |
+| `pulseTrain(x, period, duty)` | `mp_pulse_train(x, period, duty)` | 1 for the first `duty` share of each period; duty 0 is constantly 0, duty 1 constantly 1 |
+| `bias(b, x)` · `gain(g, x)` | `mp_bias(b, x)` · `mp_gain(g, x)` | Perlin's bias and gain on [0, 1], with `pow`. `bias` sends ½ to `b`; `gain` fixes 0, ½ and 1 and steepens the middle for `g` > ½. Exactly 0 at `x` = 0 |
+| `biasRational(b, x)` · `gainRational(g, x)` | `mp_bias_rational(b, x)` · `mp_gain_rational(g, x)` | Schlick's rational forms: the same fixed points without `pow`, so identical on every device |
+| `gammaCorrect(gamma, x)` | `mp_gamma_correct(gamma, x)` | `x^(1/gamma)`, exactly 0 at `x` = 0 |
+| `boxstep(a, b, x)` | `mp_boxstep(a, b, x)` | Linear ramp from 0 at `a` to 1 at `b`, clamped; with `b` ≤ `a` it is `step(a, x)` |
+| `remap(x, a, b, c, d)` | `mp_remap(x, a, b, c, d)` | The affine map sending [a, b] to [c, d], not clamped |
+| `catmullRom(k0, k1, k2, k3, t)` | `mp_catmull_rom(k0, k1, k2, k3, t)` | One Catmull-Rom span: `k1` at `t` = 0, `k2` at `t` = 1 |
+| `spline(x, knots)` | index your own knot array and call `mp_catmull_rom` | A Catmull-Rom spline through evenly spaced knots, `x` in [0, 1] clamped; at least four knots |
+| `filteredStep(edge, x, w)` | `mp_filtered_step(edge, x, w)` | `step` averaged over a footprint of width `w`: a ramp of width `w` centred on the edge |
+| `filteredPulse(a, b, x, w)` | `mp_filtered_pulse(a, b, x, w)` | `pulse` averaged over the footprint: the share of it inside [a, b] |
+| `filteredPulseTrain(x, period, duty, w)` | `mp_filtered_pulse_train(x, period, duty, w)` | `pulseTrain` averaged over the footprint, in closed form for any number of periods; tends to `duty` as `w` grows |
+
+A filtered form takes `w`, the width of the sample's footprint in the units of `x` (in a fragment shader, `fwidth` of the argument), and returns the mean of the unfiltered function over [x − w/2, x + w/2]. `w` ≤ 0 returns the unfiltered function. In `f32` the filtered pulse train loses accuracy once `w` falls below about 10⁻⁵ of |x|.
+
 ## Cellular noise
 
 | TypeScript | WGSL | Module | Returns |
