@@ -2,7 +2,7 @@
 
 An engine-neutral procedural graphics core. Every function exists twice, with the same constants and the same order of operations: as a **WGSL module** for the GPU (WebGPU in the browser, wgpu or Dawn natively) and as a **TypeScript reference** for the CPU. A conformance run executes the WGSL in a real WebGPU implementation and compares it with the reference, sample by sample.
 
-**Site:** [procedural.meta-agentic.ai](https://procedural.meta-agentic.ai/), with a [live WebGPU gallery](https://procedural.meta-agentic.ai/gallery), the [architecture](docs/architecture.md), the [roadmap](docs/roadmap.md) and the [knowledge base](docs/kb/README.md).
+**Site:** [procedural.meta-agentic.ai](https://procedural.meta-agentic.ai/), with a [live WebGPU gallery](https://procedural.meta-agentic.ai/gallery), the [architecture](docs/architecture.md), the [roadmap](docs/roadmap.md), the [knowledge base](docs/kb/README.md) and the [book](docs/book.md), whose LaTeX sources are in [`latex/book/src/`](latex/book/src/).
 
 Status: **0.1.0, unreleased.** The output of a function may still change before 1.0; every such change is listed in the [changelog](CHANGELOG.md).
 

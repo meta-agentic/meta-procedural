@@ -19,7 +19,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The book, from latex/book, in the TeX Live image the LaTeX template uses.
+  book:
+    runs-on: ubuntu-latest
+    container:
+      image: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the book
+        run: |
+          export BOOK_VERSION="$(echo "$GITHUB_SHA" | cut -c1-7)"
+          cd latex/book && ./build.sh && latexmk -pdf -interaction=nonstopmode -halt-on-error book.tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: book
+          path: latex/book/book.pdf
+
   build:
+    needs: book
     runs-on: ubuntu-latest
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
@@ -32,6 +49,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: book
+          path: docs/public/book
+      - run: mv docs/public/book/book.pdf docs/public/book/procedural-worlds.pdf
       - name: Build the site
         run: npm run docs:build
         env:
