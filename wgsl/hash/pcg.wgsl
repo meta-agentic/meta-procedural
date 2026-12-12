@@ -39,6 +39,13 @@ fn mp_hash3(p: vec3i, seed: u32) -> vec4u {
   return mp_pcg4d(vec4u(bitcast<vec3u>(p), seed));
 }
 
+// Hash of a 4D integer lattice point and a seed: four independent u32. The
+// point is hashed first and the seed mixed into a second round.
+fn mp_hash4(p: vec4i, seed: u32) -> vec4u {
+  let a = mp_pcg4d(bitcast<vec4u>(p));
+  return mp_pcg4d(vec4u(a.xyz, a.w ^ seed));
+}
+
 // The lattice index of a periodic noise: i modulo period, in [0, period).
 // A period of 0 leaves that axis unwrapped (not periodic).
 fn mp_wrap2(i: vec2i, period: vec2i) -> vec2i {
