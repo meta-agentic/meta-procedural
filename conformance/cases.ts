@@ -392,6 +392,57 @@ export const cases: Case[] = [
       ref: (p, seed) => [...mp.curl3d(fn, p[0]!, p[1]!, p[2]!, seed), 0],
     },
   ]),
+  ...(
+    [
+      ['value2d', mp.filteredValue2d],
+      ['gradient2d', mp.filteredGradient2d],
+    ] as [string, mp.FilteredNoise2][]
+  ).flatMap(([name, fn]): Case[] => [
+    {
+      // The footprint runs over [0, 2]: unfiltered at 0, exact up to 1, fading to zero at 2.
+      name: `filtered_${name}`,
+      modules: ['noise/filtered'],
+      kind: 'float',
+      input: 'point',
+      tol: 2e-4,
+      body: `o = vec4f(mp_filtered_${name}(p.xy, abs(p.z) / 8.0, seed), 0.0);`,
+      ref: (p, seed) => [...fn(p[0]!, p[1]!, Math.abs(p[2]!) / 8, seed), 0],
+    },
+    {
+      name: `filtered_fbm_${name}`,
+      modules: [`fractal-filtered/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      tol: 2e-4,
+      body: `o = vec4f(mp_filtered_fbm_${name}(p.xy, abs(p.z) / 64.0, seed, 4.5, 2.0, 0.5), 0.0);`,
+      ref: (p, seed) => [...mp.filteredFbm2d(fn, p[0]!, p[1]!, Math.abs(p[2]!) / 64, seed, OCT), 0],
+    },
+  ]),
+  ...(
+    [
+      ['value3d', mp.filteredValue3d],
+      ['gradient3d', mp.filteredGradient3d],
+    ] as [string, mp.FilteredNoise3][]
+  ).flatMap(([name, fn]): Case[] => [
+    {
+      name: `filtered_${name}`,
+      modules: ['noise/filtered'],
+      kind: 'float',
+      input: 'point',
+      tol: 2e-4,
+      body: `o = mp_filtered_${name}(p.xyz, abs(p.w) / 8.0, seed);`,
+      ref: (p, seed) => fn(p[0]!, p[1]!, p[2]!, Math.abs(p[3]!) / 8, seed),
+    },
+    {
+      name: `filtered_fbm_${name}`,
+      modules: [`fractal-filtered/${name}` as WgslModuleName],
+      kind: 'float',
+      input: 'point',
+      tol: 2e-4,
+      body: `o = mp_filtered_fbm_${name}(p.xyz, abs(p.w) / 64.0, seed, 4.5, 2.0, 0.5);`,
+      ref: (p, seed) => mp.filteredFbm3d(fn, p[0]!, p[1]!, p[2]!, Math.abs(p[3]!) / 64, seed, OCT),
+    },
+  ]),
   {
     name: 'lod_octaves',
     modules: ['fractal/lod'],

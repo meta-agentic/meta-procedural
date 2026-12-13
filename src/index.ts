@@ -5,6 +5,15 @@ export { cossinTurn, unit2, unit3, unit4 } from './hash/unit.ts';
 export { fade, fadeD, value2d, value3d, value2dPeriodic, value3dPeriodic } from './noise/value.ts';
 export { gradient2d, gradient3d, gradient2dPeriodic, gradient3dPeriodic } from './noise/gradient.ts';
 export {
+  filteredValue2d,
+  filteredValue3d,
+  filteredGradient2d,
+  filteredGradient3d,
+  FILTER_FOOTPRINT_MIN,
+  FILTER_FOOTPRINT_MAX,
+} from './noise/filtered.ts';
+export type { FilteredNoise2, FilteredNoise3 } from './noise/filtered.ts';
+export {
   simplex2d,
   simplex3d,
   simplex2dPeriodic,
@@ -16,7 +25,7 @@ export {
 export { simplex4d, SIMPLEX4_SCALE } from './noise/simplex4d.ts';
 export { cellular2d, cellular3d, cellular2dPeriodic, cellular3dPeriodic } from './noise/cellular.ts';
 export type { Cellular } from './noise/cellular.ts';
-export { fbm2d, fbm3d, ridged2d, ridged3d, damped2d, damped3d, lodOctaves } from './fractal/fractal.ts';
+export { fbm2d, fbm3d, ridged2d, ridged3d, damped2d, damped3d, lodOctaves, filteredFbm2d, filteredFbm3d } from './fractal/fractal.ts';
 export type { FractalOptions } from './fractal/fractal.ts';
 export { curl2d, curl3d } from './vector/curl.ts';
 export { gabor2d, phasor2d, GABOR_RADIUS } from './sparse/gabor.ts';
