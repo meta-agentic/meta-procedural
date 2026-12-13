@@ -49,6 +49,8 @@ The book leaves antialiasing to the shader author. Since 2005 the filtered value
 - **Analytic filtering**, where the spectrum is known in closed form: Gabor noise filters by multiplying two Gaussians.
 - **Filter the moments, not the value**, when the noise passes through a non-linear map (a colour ramp, a normal, a shading model): see [material](03-material.md), section B.
 
+Measured on the library's own bases (`npm run spectrum`, [ADR 0005](../adr/0005-filtering.md)): 99% of the energy of one octave lies below 0.88 cycles per unit for value noise, 1.15 for gradient noise and 1.82 for simplex noise, so one clamp threshold cannot suit all three. At a sample spacing of ½ the aliased share of an unfiltered octave is 0.4%, 1.8% and 37%. Value and gradient noise are sums of a separable piecewise polynomial over the lattice, so their mean over an axis-aligned box has a closed form over three lattice points per axis: the fade weight $1 - s(|t|)$ is replaced by $\big(A(t + w/2) - A(t - w/2)\big)/w$, with $A$ its antiderivative. Simplex noise, whose kernel is radial, has no such form.
+
 ## In the library
 
 | From the literature | In the code | State |
@@ -66,7 +68,8 @@ The book leaves antialiasing to the shader author. Since 2005 the filtered value
 | 4D simplex noise | `simplex4d` | Built, with analytic gradient: skew $F_4 = (\sqrt5 - 1)/4$, unskew $G_4 = (5 - \sqrt5)/20$, the simplex chosen by ranking the four fractional coordinates. The least squared height of the 24 simplices of a cell is $\tfrac12$, so the kernel is $(\tfrac12 - r^2)^4$ as in 2D and 3D; the scale is the reciprocal of the largest reachable sum, found numerically. Gradients are uniform on the 3-sphere (Hopf coordinates) |
 | Shaping functions of the baseline book's chapter 2 | `pulse`, `pulseTrain`, `bias`, `gain`, `boxstep`, `spline` and others | Built (`math/shape`). `bias` and `gain` exist in Perlin's power form and in Schlick's rational form, which needs no `pow` and so is identical on every device |
 | Box-filtered step, pulse and pulse train | `filteredStep`, `filteredPulse`, `filteredPulseTrain` | Built: the mean over a footprint of width $w$ in closed form. For the train, $\int_0^t = d\,\lfloor t \rfloor + \min(\operatorname{fract} t,\, d)$ in periods, so the cost does not grow with the number of periods under the footprint. Checked against a supersampled mean. A box filter is not band-limiting: its side lobes leave faint residual rings on the gallery's zone plate |
-| A band-limited form per basis, with measured residual | | Planned: the main open item of this layer |
+| Measured spectrum of each lattice noise | `npm run spectrum` | Built: radial quantiles, energy above the Nyquist frequency with and without a box mean, error of cheap estimators |
+| A filtered form per basis, with its error stated | | Proposed in [ADR 0005](../adr/0005-filtering.md): the mean over the footprint, exact for value and gradient noise, approximate for simplex noise, a fade for the non-linear functions. Not built |
 | Wavelet noise; anisotropic and solid Gabor noise; wave noise | | Not planned yet; candidates once filtering is decided |
 | By-example noise | | Belongs to [material](03-material.md) |
 
@@ -74,7 +77,7 @@ Every function takes a `u32` seed and exists as a WGSL module and a TypeScript r
 
 ## Open problems
 
-- **Which filtered form is contractual.** An octave clamp is not a band limit. Decide the guarantee (a bound on energy above the footprint frequency) and measure every basis against it.
+- **Which filtered form is contractual.** An octave clamp is not a band limit. [ADR 0005](../adr/0005-filtering.md) proposes the mean over the footprint and measures every basis against it; it is not ratified. Open inside it: box or Gaussian as the reference, and what simplex noise gets.
 - **Gradients through the level of detail.** A fractional octave count makes the value continuous in $\ell$; its gradient with respect to position must stay consistent with it.
 - **Spectral control in three dimensions and in time** at a cost a fragment shader can pay. Wave noise (2025) is the current answer to read.
 - **Split coordinates** fix lacunarity at 2 ([substrate](00-substrate.md)); whether the plain and split forms can share one implementation.
@@ -89,7 +92,7 @@ Every function takes a `u32` seed and exists as a WGSL module and a TypeScript r
 | 2005 | Cook, DeRose. Wavelet Noise. SIGGRAPH | Band-limited noise; the aliasing analysis of Perlin noise on surfaces | ✓ |
 | 2005 | Olano. Modified Noise for Evaluation on Graphics Hardware. Graphics Hardware | Noise without texture lookups | ○ |
 | 2007 | Bridson, Houriham, Nordenstam. Curl-Noise for Procedural Fluid Flow. SIGGRAPH | Divergence-free procedural velocity fields | ○ |
-| 2008 | Goldberg, Zwicker, Durand. Anisotropic Noise. SIGGRAPH | Oriented band-pass noise tiles with good filtering | ○ |
+| 2008 | Goldberg, Zwicker, Durand. Anisotropic Noise. SIGGRAPH | Oriented band-pass noise tiles with good filtering | ✓ |
 | 2008 | Kensler, Knoll, Shirley. Better Gradient Noise. University of Utah technical report | Fixes to hashing and reconstruction in Perlin noise | ○ |
 | 2009 | Lagae, Lefebvre, Drettakis, Dutré. Procedural Noise using Sparse Gabor Convolution. ACM TOG (SIGGRAPH) | Gabor noise; spectral control; setup-free surface noise | ✓ |
 | 2010 | Lagae et al. A Survey of Procedural Noise Functions. CGF 29(8) | The survey ([books and surveys](books-and-surveys.md)) | ✓ |
@@ -98,6 +101,7 @@ Every function takes a `u32` seed and exists as a WGSL module and a TypeScript r
 | 2012 | Galerne, Lagae, Lefebvre, Drettakis. Gabor Noise by Example. ACM TOG | Noise parameters estimated from a Gaussian texture | ✓ |
 | 2012 | McEwan, Sheets, Richardson, Gustavson. Efficient computational noise in GLSL. JGT 16(2); arXiv 1204.1461 | Texture-free Perlin and simplex noise in a shader; the "webgl-noise" code | ✓ |
 | 2014 | Gilet, Sauvage, Vanhoey, Dischler, Ghazanfarpour. Local random-phase noise for procedural texturing. ACM TOG | Separate spatial and spectral sampling; structured features by fixing phase | ✓ |
+| 2015 | Dorn, Barnes, Lawrence, Weimer. Towards Automatic Band-Limited Procedural Shaders. CGF | A band-limited version of a shader as a continuous function of the sampling rate, by analytic convolution where an exact form exists and approximations where it does not | ✓ |
 | 2017 | Galerne, Leclaire, Moisan. Texton Noise. CGF | Any Gaussian texture as a sparse sum of a small bilinear "texton"; about 30 fetches | ✓ |
 | 2018 | Heitz, Neyret. High-Performance By-Example Noise using a Histogram-Preserving Blending Operator. PACMCGIT (HPG) | Tiling and blending; twenty times faster than procedural by-example noise | ✓ |
 | 2019 | Burley. On Histogram-Preserving Blending for Randomized Texture Tiling. JCGT 8(4) | The production refinement (clipping, exponentiated weights) | ○ |

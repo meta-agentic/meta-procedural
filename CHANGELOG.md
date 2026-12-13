@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Documentation
 
+- Decision record 0005 (proposed): the footprint parameter and the filtered form of each basis, the mean over the footprint. `npm run spectrum` measures the spectrum of each lattice noise with the reference and prints the record's tables: where an octave's energy sits, the energy above the Nyquist frequency with and without a box mean, and the error of cheap estimators. Nothing is built from it yet.
 - The books page links each book with a print edition to Amazon, through the Amazon Associates programme, with the disclosure at the top of the page. Pages write plain product links; a site plugin (`docs/.vitepress/amazon.ts`) adds the tracking ID and marks them sponsored.
 - A textbook, *Procedural Worlds*, in `latex/book/` on the textbook style of the meta-latex-template. Its pilot chapter, "Lattice noise", derives hashing, value, gradient and simplex noise from the library's code, proves the largest continuous simplex kernel radius, and tells the story of the 3D simplex tie fix as a lesson in verification, with exercises and solutions. CI builds the PDF and the site publishes it on a new Book page.
 

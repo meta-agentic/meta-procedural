@@ -8,3 +8,4 @@ One file per decision, numbered in order. A record's status is *Proposed* until 
 | [0002](0002-determinism.md) | Determinism: integer hashing, no trigonometric built-ins, three tiers of agreement | Proposed |
 | [0003](0003-function-contract.md) | The function contract: seed, value and derivative, range, continuity, level of detail | Proposed |
 | [0004](0004-wgsl-modules.md) | WGSL modules, templates and the linker | Proposed |
+| [0005](0005-filtering.md) | Filtering: the footprint parameter and the filtered form of each basis | Proposed |
