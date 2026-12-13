@@ -21,6 +21,9 @@ const outFile = join(root, 'src', 'generated', 'wgsl-modules.ts');
 const BASES = {
   basis2d: { value2d: 'noise/value', gradient2d: 'noise/gradient', simplex2d: 'noise/simplex' },
   basis3d: { value3d: 'noise/value', gradient3d: 'noise/gradient', simplex3d: 'noise/simplex' },
+  // The bases that have a filtered form (the mean over a footprint).
+  filtered2d: { value2d: 'noise/filtered', gradient2d: 'noise/filtered' },
+  filtered3d: { value3d: 'noise/filtered', gradient3d: 'noise/filtered' },
 };
 
 function walk(dir) {

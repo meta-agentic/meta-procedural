@@ -7,6 +7,7 @@
  * so the range of the basis is kept.
  */
 import type { Noise2, Noise3 } from '../types.ts';
+import type { FilteredNoise2, FilteredNoise3 } from '../noise/filtered.ts';
 
 export interface FractalOptions {
   /** Number of octaves; may be fractional. Default 5. */
@@ -171,6 +172,75 @@ export function damped3d(basis: Noise3, x: number, y: number, z: number, seed: n
   }
   if (norm === 0) return 0;
   return sum / norm;
+}
+
+/**
+ * fBm of a filtered basis: the mean of the fBm over the box of side
+ * `footprint` centred on the point. Octave i is the filtered basis at
+ * footprint * lacunarity^i, so each octave is averaged over the same box. The
+ * sum is divided by the unfiltered total amplitude: a filtered fractal loses
+ * contrast as a mean does. Returns [value, d/dx, d/dy].
+ */
+export function filteredFbm2d(
+  basis: FilteredNoise2,
+  x: number,
+  y: number,
+  footprint: number,
+  seed: number,
+  options?: FractalOptions,
+): [number, number, number] {
+  const { octaves, lacunarity, gain } = defaults(options);
+  let sum = 0;
+  let dx = 0;
+  let dy = 0;
+  let norm = 0;
+  let amp = 1;
+  let freq = 1;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    const a = amp * octaveWeight(octaves, i);
+    const n = basis(x * freq, y * freq, footprint * freq, (seed + i) >>> 0);
+    sum += a * n[0];
+    dx += a * freq * n[1];
+    dy += a * freq * n[2];
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  if (norm === 0) return [0, 0, 0];
+  return [sum / norm, dx / norm, dy / norm];
+}
+
+/** fBm of a filtered 3D basis: the mean over the cube of side `footprint`. Returns [value, d/dx, d/dy, d/dz]. */
+export function filteredFbm3d(
+  basis: FilteredNoise3,
+  x: number,
+  y: number,
+  z: number,
+  footprint: number,
+  seed: number,
+  options?: FractalOptions,
+): [number, number, number, number] {
+  const { octaves, lacunarity, gain } = defaults(options);
+  let sum = 0;
+  let dx = 0;
+  let dy = 0;
+  let dz = 0;
+  let norm = 0;
+  let amp = 1;
+  let freq = 1;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    const a = amp * octaveWeight(octaves, i);
+    const n = basis(x * freq, y * freq, z * freq, footprint * freq, (seed + i) >>> 0);
+    sum += a * n[0];
+    dx += a * freq * n[1];
+    dy += a * freq * n[2];
+    dz += a * freq * n[3];
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  if (norm === 0) return [0, 0, 0, 0];
+  return [sum / norm, dx / norm, dy / norm, dz / norm];
 }
 
 /**

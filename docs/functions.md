@@ -34,6 +34,9 @@ Every public function of the library, in its two implementations: the TypeScript
 | `gradient2d(x, y, seed)` · `gradient3d(x, y, z, seed)` | `mp_gradient2d(p, seed)` · `mp_gradient3d(p, seed)` | `noise/gradient` | [−1, 1]; zero at lattice points |
 | `gradient2dPeriodic(…)` · `gradient3dPeriodic(…)` | `mp_gradient2d_periodic(p, period, seed)` · `mp_gradient3d_periodic(…)` | `noise/gradient` | [−1, 1]; equals `gradient*` inside the base tile |
 | `simplex2d(x, y, seed)` · `simplex3d(x, y, z, seed)` | `mp_simplex2d(p, seed)` · `mp_simplex3d(p, seed)` | `noise/simplex` | [−1, 1]; scales `SIMPLEX2_SCALE`, `SIMPLEX3_SCALE` |
+| `filteredValue2d(x, y, footprint, seed)` · `filteredValue3d(x, y, z, footprint, seed)` | `mp_filtered_value2d(p, footprint, seed)` · `mp_filtered_value3d(…)` | `noise/filtered` | The mean of `value*` over the box of side `footprint` centred on the point, with its gradient; [−1, 1]. Exact up to a footprint of 1 (`FILTER_FOOTPRINT_MAX`), then fading linearly to zero at 2; 0 returns the unfiltered noise |
+| `filteredGradient2d(…)` · `filteredGradient3d(…)` | `mp_filtered_gradient2d(…)` · `mp_filtered_gradient3d(…)` | `noise/filtered` | The same for `gradient*` |
+| `FILTER_FOOTPRINT_MIN`, `FILTER_FOOTPRINT_MAX` | `MP_FILTER_FOOTPRINT_MIN` | `noise/filtered` | 1/64: a smaller footprint is treated as this width (the filtered value is then within 5 × 10⁻⁴ of the unfiltered one). 1: the footprint up to which the filtered form is exact |
 | `simplex2dPeriodic(x, y, px, py, seed)` · `simplex3dPeriodic(…)` | `mp_simplex2d_periodic(p, period, seed)` · `mp_simplex3d_periodic(…)` | `noise/simplex-periodic` | [−1, 1]; tiling lattices (Gustavson and McEwan 2022); 2D needs an even `py`; scale `SIMPLEX2_PERIODIC_SCALE` |
 | `simplex4d(x, y, z, w, seed)` | `mp_simplex4d(p: vec4f, seed)` → `MpNoise4 { value, gradient }` | `noise/simplex4d` | [−1, 1], with d/dx, d/dy, d/dz, d/dw; scale `SIMPLEX4_SCALE`. Use `w` as time to animate a solid texture |
 | `fade(t)` · `fadeD(t)` | `mp_fade(t)` · `mp_fade_d(t)` | `noise/value` | The quintic 6t⁵ − 15t⁴ + 10t³ and its derivative |
@@ -77,6 +80,7 @@ A filtered form takes `w`, the width of the sample's footprint in the units of `
 | `fbm2d(basis, x, y, seed, options)` · `fbm3d(…)` | `mp_fbm_<basis>(p, seed, octaves, lacunarity, gain)` | `fractal/<basis>` | Fractional Brownian motion with its gradient, in [−1, 1] |
 | `ridged2d(…)` · `ridged3d(…)` | `mp_ridged_<basis>(…)` | `fractal/<basis>` | Ridged multifractal, value only |
 | `damped2d(…)` · `damped3d(…)` | `mp_damped_<basis>(…)` | `fractal/<basis>` | Slope-damped fBm (detail fades on steep slopes), value only |
+| `filteredFbm2d(basis, x, y, footprint, seed, options)` · `filteredFbm3d(…)` | `mp_filtered_fbm_<basis>(p, footprint, seed, octaves, lacunarity, gain)` | `fractal-filtered/<basis>` | The mean of fBm over the footprint, with its gradient: octave *i* is the filtered basis at footprint · lacunarity^*i*, and the sum is divided by the unfiltered total amplitude. `basis` is `filteredValue*` or `filteredGradient*`; in WGSL link `fractal-filtered/value2d`, `fractal-filtered/gradient2d` or their 3D forms |
 | `lodOctaves(footprint, lacunarity, maxOctaves)` | `mp_lod_octaves(…)` | `fractal/lod` | The octaves a sample of the given width resolves: an octave of frequency *f* is kept while *f* · footprint ≤ ½; fractional |
 
 `options` is `{ octaves = 5, lacunarity = 2, gain = 0.5 }`; `octaves` may be fractional, and the last octave fades in.
