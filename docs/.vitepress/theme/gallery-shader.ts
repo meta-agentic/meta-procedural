@@ -1,5 +1,5 @@
 /**
- * The live gallery: one fragment shader that draws twenty-eight tiles, one per
+ * The live gallery: one fragment shader that draws thirty-two tiles, one per
  * function, in the same order and with the same parameters as the static
  * gallery rendered by scripts/render-gallery.ts from the TypeScript reference.
  * The library code comes from the linker; only the tile layout is written here.
@@ -14,6 +14,7 @@ export const TILE_NAMES = [
   'value, period 4', 'simplex, period 4', '3D simplex, period 4, animated slice', 'cellular F2 − F1, period 4',
   '4D simplex, animated through w', 'zone plate, point-sampled', 'zone plate, box-filtered', 'fBm through a spline',
   'fBm warped by fBm', 'warp stretch (largest singular value)', 'cellular F2 − F1, warped', 'warped stripes, filtered through the Jacobian',
+  'fBm compressed with distance, point-sampled', 'the same, octaves clamped', 'the same, averaged over each pixel', 'the same, averaged over twice the pixel',
 ];
 
 export const COLS = 4;
@@ -94,6 +95,18 @@ fn tile_value(t: u32, p: vec2f, pix: f32) -> f32 {
       var k = SPLINE_KNOTS;
       return mp_catmull_rom(k[span], k[span + 1u], k[span + 2u], k[span + 3u], v - f32(span));
     }
+    case 28u, 29u, 30u, 31u: {
+      // Row 8: fBm of gradient noise seen through q = p |p| / 2, which compresses
+      // it away from the origin: a pixel covers a width |p| pix of q.
+      let q = 0.5 * p * length(p);
+      let fp = length(p) * pix;
+      switch t {
+        case 28u: { return 0.5 + 0.9 * mp_fbm_gradient2d(q, 16u + s, 5.0, 2.0, 0.5).x; }
+        case 29u: { return 0.5 + 0.9 * mp_fbm_gradient2d(q, 16u + s, mp_lod_octaves(fp, 2.0, 5.0), 2.0, 0.5).x; }
+        case 30u: { return 0.5 + 0.9 * mp_filtered_fbm_gradient2d(q, fp, 16u + s, 5.0, 2.0, 0.5).x; }
+        default: { return 0.5 + 0.9 * mp_filtered_fbm_gradient2d(q, 2.0 * fp, 16u + s, 5.0, 2.0, 0.5).x; }
+      }
+    }
     default: {
       // Row 7: one domain warp, used four ways.
       let w = mp_warp_simplex2d(p, 14u + s, 1.5, 0.35, 2.0, 2.0, 0.5);
@@ -134,5 +147,6 @@ export function galleryShader(): string {
     'noise/value', 'noise/gradient', 'noise/simplex', 'noise/cellular',
     'fractal/simplex2d', 'fractal/simplex3d', 'fractal/gradient2d',
     'curl/simplex2d', 'sparse/gabor', 'noise/simplex-periodic', 'noise/simplex4d', 'math/shape', 'warp/simplex2d',
+    'noise/filtered', 'fractal-filtered/gradient2d', 'fractal/lod',
   ) + layout;
 }
