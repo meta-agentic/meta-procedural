@@ -40,7 +40,7 @@ M3 and M4 both follow M2 and are largely independent of each other: a planet can
 
 **Open before M0 closes:**
 
-- **Filtering as part of the contract:** each basis returns its band-limited value for a given footprint, and the residual energy above the footprint frequency is measured (measured: `npm run spectrum`; the filtered forms are proposed in [ADR 0005](adr/0005-filtering.md)) ([signal](kb/01-signal.md)).
+- **Filtering as part of the contract:** each basis returns its band-limited value for a given footprint, and the residual energy above the footprint frequency is measured (measured: `npm run spectrum`; value and gradient noise and their fBm have an exact filtered form; simplex noise and the non-linear functions are open in [ADR 0005](adr/0005-filtering.md)) ([signal](kb/01-signal.md)).
 - Conformance on a native WebGPU implementation and on at least one hardware GPU; benchmarks per function.
 - A first published release, with the decision records 0001 to 0004 ratified.
 

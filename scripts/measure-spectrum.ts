@@ -10,6 +10,9 @@
  *      value times the best constant, the second-order form
  *      value + (w^2/24) laplacian, and four taps at (+-w/4, +-w/4) times the
  *      best constant. Errors are rms, relative to the rms of the box mean.
+ *   4. beyond a footprint of 1, where the filtered lattice noises return the
+ *      mean at 1 scaled by (2 - w): the rms of the true mean and the rms error
+ *      of that fade, both as a share of the unfiltered rms.
  *
  * The box mean is applied in the frequency domain (its response is
  * sinc(fx w) sinc(fy w)), so the tables do not depend on any filtered
@@ -226,5 +229,32 @@ for (const w of [0.25, 0.5, 1]) {
   for (const s of spectra.slice(0, 3)) {
     const e = estimatorErrors(s.power, w);
     console.log(`| ${w} | ${s.name} | ${pct(e.scalar)} | ${pct(e.secondOrder)} | ${pct(e.fourTap)} |`);
+  }
+}
+
+/** For a footprint w in (1, 2): rms of the true box mean, and rms error of (2 - w) times the mean at 1. */
+function fadeError(power: Float64Array, w: number): { mean: number; error: number } {
+  let mean = 0;
+  let error = 0;
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const fx = freq(i);
+      const fy = freq(j);
+      const h = sinc(fx * w) * sinc(fy * w);
+      const e = power[j * N + i]!;
+      mean += e * h * h;
+      error += e * (h - (2 - w) * sinc(fx) * sinc(fy)) ** 2;
+    }
+  }
+  return { mean: Math.sqrt(mean), error: Math.sqrt(error) };
+}
+
+console.log('\n### Beyond a footprint of 1: the fade of the filtered lattice noises\n');
+console.log('| w | Basis | rms of the true mean | rms error of the fade |');
+console.log('|---|---|---|---|');
+for (const w of [1.25, 1.5, 2]) {
+  for (const s of spectra.slice(0, 2)) {
+    const e = fadeError(s.power, w);
+    console.log(`| ${w} | ${s.name} | ${pct(e.mean)} | ${pct(e.error)} |`);
   }
 }

@@ -33,6 +33,7 @@ Status: **0.1.0, unreleased.** The output of a function may still change before 
 | Cellular (Worley) noise, 2D and 3D, plain and periodic | `cellular2d` `cellular3d` `cellular2dPeriodic` `cellular3dPeriodic` | `mp_cellular2d` `mp_cellular3d` `mp_cellular2d_periodic` `mp_cellular3d_periodic` | `noise/cellular` |
 | fBm, ridged, slope-damped | `fbm2d` `ridged2d` `damped2d` (and `3d`) | `mp_fbm_<basis>` `mp_ridged_<basis>` `mp_damped_<basis>` | `fractal/<basis>` |
 | Level of detail | `lodOctaves` | `mp_lod_octaves` | `fractal/lod` |
+| Filtered noise and fBm (the mean over a footprint) | `filteredValue2d` `filteredGradient2d` `filteredFbm2d` (and `3d`) | `mp_filtered_<basis>` `mp_filtered_fbm_<basis>` | `noise/filtered` `fractal-filtered/<basis>` |
 | Curl noise, 2D and 3D | `curl2d` `curl3d` | `mp_curl_<basis>` | `curl/<basis>` |
 | Gabor and phasor noise, 2D | `gabor2d` `phasor2d` | `mp_gabor2d` `mp_gabor2d_iso` `mp_phasor2d` | `sparse/gabor` |
 
@@ -103,7 +104,7 @@ The simplex figure is `f32` rounding in the skew transform amplified by the kern
 
 ## Known limits
 
-- Fractal sums are level-of-detail limited by `lodOctaves`, which clamps the octave count to the sample footprint. That removes aliasing from octaves above the Nyquist limit but does not filter the last octave analytically.
+- Value and gradient noise have a filtered form, the mean over the sample footprint, exact up to a footprint of one lattice cell ([ADR 0005](docs/adr/0005-filtering.md)). Simplex noise and the non-linear fractals do not yet: for them `lodOctaves` clamps the octave count to the footprint, which removes most aliasing but does not filter the last octave.
 - Cellular distances are saturated at 1, the lattice spacing. This is what makes the 3×3 search exact ([ADR 0003](docs/adr/0003-function-contract.md)); F1 reaches 1 in fewer than one sample in a thousand.
 - `pcg3d` and `pcg4d` mix the low 17 bits of each input into every output bit; a higher input bit reaches the upper half of the output only. The float conversions read the upper bits, so the noises are unaffected, but do not use the low bits of a hash whose inputs differ only in their high bits.
 - Conformance has run on one WebGPU implementation (Chromium on SwiftShader). Other drivers may round differently within the tolerance; the integer paths cannot differ.
