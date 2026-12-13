@@ -31,6 +31,7 @@ const adr = [
   ['0002 · Determinism', '/adr/0002-determinism'],
   ['0003 · Function contract', '/adr/0003-function-contract'],
   ['0004 · WGSL modules', '/adr/0004-wgsl-modules'],
+  ['0005 · Filtering', '/adr/0005-filtering'],
 ].map(([text, link]) => ({ text, link }));
 
 export default withMermaid(
