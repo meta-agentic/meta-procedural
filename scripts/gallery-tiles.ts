@@ -1,5 +1,5 @@
 /**
- * The twenty-eight gallery tiles, evaluated with the TypeScript reference. The static
+ * The thirty-two gallery tiles, evaluated with the TypeScript reference. The static
  * gallery (scripts/render-gallery.ts) draws them; the live gallery's shader
  * (docs/.vitepress/theme/gallery-shader.ts) draws the same functions with the
  * same seeds and parameters, and conformance/gallery.ts checks that it does.
@@ -13,9 +13,12 @@ import {
   damped2d,
   fbm2d,
   fbm3d,
+  filteredFbm2d,
+  filteredGradient2d,
   filteredPulseTrain,
   gabor2d,
   gradient2d,
+  lodOctaves,
   phasor2d,
   pulseTrain,
   ridged2d,
@@ -32,6 +35,7 @@ import {
 
 const SPLINE_KNOTS = [0, 0, 0.08, 0.42, 0.5, 0.92, 1, 1];
 const WARP = { amplitude: 1.5, frequency: 0.35, octaves: 2 };
+const FBM5 = { octaves: 5 };
 
 /** A tile maps a point of [0, 8)^2, and the width of a pixel in the same units, to a grey level in [0, 1]. */
 export const GALLERY_TILES: ((x: number, y: number, pix: number) => number)[] = [
@@ -107,5 +111,25 @@ export const GALLERY_TILES: ((x: number, y: number, pix: number) => number)[] = 
   (x, y, pix) => {
     const w = warp2d(simplex2d, x, y, 14, WARP);
     return filteredPulseTrain(3 * w.x, 1, 0.5, 3 * Math.hypot(w.jacobian[0], w.jacobian[1]) * pix);
+  },
+  // Row 8: fBm of gradient noise seen through q = p |p| / 2, which compresses it
+  // away from the origin: a pixel covers a width |p| pix of q. Sampled at a
+  // point it aliases; with the octave count clamped it loses its detail early;
+  // averaged over the pixel (and over twice the pixel) it fades as a mean does.
+  (x, y) => {
+    const r = Math.hypot(x, y);
+    return 0.5 + 0.9 * fbm2d(gradient2d, 0.5 * x * r, 0.5 * y * r, 16, FBM5)[0];
+  },
+  (x, y, pix) => {
+    const r = Math.hypot(x, y);
+    return 0.5 + 0.9 * fbm2d(gradient2d, 0.5 * x * r, 0.5 * y * r, 16, { octaves: lodOctaves(r * pix, 2, 5) })[0];
+  },
+  (x, y, pix) => {
+    const r = Math.hypot(x, y);
+    return 0.5 + 0.9 * filteredFbm2d(filteredGradient2d, 0.5 * x * r, 0.5 * y * r, r * pix, 16, FBM5)[0];
+  },
+  (x, y, pix) => {
+    const r = Math.hypot(x, y);
+    return 0.5 + 0.9 * filteredFbm2d(filteredGradient2d, 0.5 * x * r, 0.5 * y * r, 2 * r * pix, 16, FBM5)[0];
   },
 ];
