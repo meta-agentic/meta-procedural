@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
-import { COLS, GAP, ROWS, TILE_NAMES, galleryHeight, galleryShader } from './gallery-shader.ts';
+import { COLS, ROWS, TILES, galleryHeight, galleryShader } from './gallery-shader.ts';
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 const status = ref('Starting WebGPU…');
@@ -11,6 +11,9 @@ const scale = ref(1);
 const animate = ref(true);
 const adapterInfo = ref('');
 const timing = ref('');
+// The tile under the pointer (or the one last tapped, or hovered in the list); -1 for none.
+const hovered = ref(-1);
+const labels = ref(false);
 let frames = 0;
 
 let frame = 0;
@@ -112,6 +115,21 @@ function move(e: PointerEvent) {
   drag = { x: e.clientX, y: e.clientY };
 }
 function up() { drag = null; }
+function hover(e: PointerEvent) {
+  const r = (e.currentTarget as Element).getBoundingClientRect();
+  const col = Math.floor(((e.clientX - r.left) / r.width) * COLS);
+  const row = Math.floor(((e.clientY - r.top) / r.height) * ROWS);
+  const k = row * COLS + col;
+  hovered.value = col >= 0 && col < COLS && row >= 0 && k < TILES.length ? k : -1;
+}
+// A mouse leaving the gallery clears the label; a tap keeps it until the next one.
+function leave(e: PointerEvent) { if (e.pointerType === 'mouse') hovered.value = -1; }
+const cell = (k: number) => ({
+  left: `${((k % COLS) / COLS) * 100}%`,
+  top: `${(Math.floor(k / COLS) / ROWS) * 100}%`,
+  width: `${100 / COLS}%`,
+  height: `${100 / ROWS}%`,
+});
 function reset() { offset = [0, 0]; scale.value = 1; seed.value = 0; }
 </script>
 
@@ -121,14 +139,22 @@ function reset() { offset = [0, 0]; scale.value = 1; seed.value = 0; }
       <label>Seed <input v-model.number="seed" type="number" min="0" step="1" /></label>
       <label>Zoom <input v-model.number="scale" type="range" min="0.125" max="8" step="0.125" /> <code>{{ scale.toFixed(3) }}</code></label>
       <label><input v-model="animate" type="checkbox" /> Animate</label>
+      <label><input v-model="labels" type="checkbox" /> Label every tile</label>
       <button type="button" @click="reset">Reset</button>
     </div>
-    <canvas ref="canvas" class="mp-canvas" :class="{ hidden: failed }" :style="{ aspectRatio: `${COLS} / ${ROWS}` }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" />
     <p v-if="status" class="mp-status">{{ status }}</p>
-    <img v-if="failed" :src="withBase('/gallery.png')" alt="The gallery's functions, rendered by the TypeScript reference" class="mp-static" />
+    <div class="mp-stage" @pointermove="hover" @pointerdown="hover" @pointerleave="leave">
+      <canvas ref="canvas" class="mp-canvas" :class="{ hidden: failed }" :style="{ aspectRatio: `${COLS} / ${ROWS}` }" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" />
+      <img v-if="failed" :src="withBase('/gallery.png')" alt="The gallery's functions, rendered by the TypeScript reference" class="mp-static" />
+      <template v-for="(tile, k) in TILES" :key="k">
+        <div v-if="labels || hovered === k" class="mp-tile" :class="{ on: hovered === k }" :style="cell(k)">
+          <span class="mp-caption"><b>{{ k + 1 }}</b> {{ tile.name }}<code v-if="hovered === k">{{ tile.fn }}</code></span>
+        </div>
+      </template>
+    </div>
     <p v-if="adapterInfo || timing" class="mp-adapter">Adapter: {{ adapterInfo || 'not disclosed by the browser' }}<span v-if="timing"> · {{ timing }}</span></p>
     <ol class="mp-names">
-      <li v-for="name in TILE_NAMES" :key="name">{{ name }}</li>
+      <li v-for="(tile, k) in TILES" :key="k" :class="{ on: hovered === k }" @pointerenter="hovered = k" @pointerleave="leave">{{ tile.name }} <code>{{ tile.fn }}</code></li>
     </ol>
   </div>
 </template>
@@ -142,4 +168,12 @@ function reset() { offset = [0, 0]; scale.value = 1; seed.value = 0; }
 .mp-static { width: 100%; border-radius: 6px; }
 .mp-status, .mp-adapter { font-size: 0.9em; color: var(--vp-c-text-2); }
 .mp-names { columns: 2; font-size: 0.9em; }
+.mp-names li { break-inside: avoid; border-radius: 4px; }
+.mp-names li.on { background: var(--vp-c-brand-soft); }
+.mp-names code { font-size: 0.85em; white-space: nowrap; }
+.mp-stage { position: relative; }
+.mp-tile { position: absolute; box-sizing: border-box; pointer-events: none; display: flex; align-items: flex-end; border-radius: 4px; }
+.mp-tile.on { outline: 2px solid var(--vp-c-brand-1); outline-offset: -2px; }
+.mp-caption { width: 100%; padding: 0.25rem 0.4rem; font-size: 0.75rem; line-height: 1.25; color: #fff; background: rgba(0, 0, 0, 0.72); border-radius: 0 0 4px 4px; }
+.mp-caption code { display: block; color: #fff; background: none; padding: 0; font-size: 0.72rem; overflow-wrap: anywhere; }
 </style>

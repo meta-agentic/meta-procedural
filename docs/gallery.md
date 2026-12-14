@@ -4,7 +4,7 @@ title: Live gallery
 
 # Live gallery
 
-Thirty-two tiles from the library, running as WGSL in your browser through WebGPU. Every tile is the same function, with the same seed and parameters, as the static gallery that the TypeScript reference renders; the shader is assembled by the library's own linker. Drag to pan, change the seed, zoom out to see the level of detail at work. The two 3D tiles are moving slices through a 3D field, and the 4D tile moves through its fourth coordinate.
+Thirty-two tiles from the library, running as WGSL in your browser through WebGPU. Every tile is the same function, with the same seed and parameters, as the static gallery that the TypeScript reference renders; the shader is assembled by the library's own linker. Point at a tile, or tap it, to see its name and the WGSL function it draws; "Label every tile" shows all the names at once, and the list under the gallery gives the same names by number. Drag to pan, change the seed, zoom out to see the level of detail at work. The two 3D tiles are moving slices through a 3D field, and the 4D tile moves through its fourth coordinate.
 
 <ClientOnly>
   <Gallery />
