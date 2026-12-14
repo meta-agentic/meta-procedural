@@ -6,16 +6,43 @@
  */
 import { wgsl } from '../../../src/index.ts';
 
-export const TILE_NAMES = [
-  'value', 'gradient', 'simplex', 'fBm (simplex, 6 octaves)',
-  'ridged (simplex)', 'slope-damped (gradient)', '3D fBm, animated slice', 'curl noise (line integral)',
-  'cellular F1', 'cellular F2', 'cellular F2 − F1', 'cellular cell id',
-  'Gabor, oriented', 'Gabor, isotropic', 'phasor, oriented', 'phasor, isotropic, thresholded',
-  'value, period 4', 'simplex, period 4', '3D simplex, period 4, animated slice', 'cellular F2 − F1, period 4',
-  '4D simplex, animated through w', 'zone plate, point-sampled', 'zone plate, box-filtered', 'fBm through a spline',
-  'fBm warped by fBm', 'warp stretch (largest singular value)', 'cellular F2 − F1, warped', 'warped stripes, filtered through the Jacobian',
-  'fBm compressed with distance, point-sampled', 'the same, octaves clamped', 'the same, averaged over each pixel', 'the same, averaged over twice the pixel',
+/** One entry per tile, in drawing order: what it shows, and the WGSL function it draws. */
+export const TILES: { name: string; fn: string }[] = [
+  { name: 'value', fn: 'mp_value2d' },
+  { name: 'gradient', fn: 'mp_gradient2d' },
+  { name: 'simplex', fn: 'mp_simplex2d' },
+  { name: 'fBm (simplex, 6 octaves)', fn: 'mp_fbm_simplex2d' },
+  { name: 'ridged (simplex)', fn: 'mp_ridged_simplex2d' },
+  { name: 'slope-damped (gradient)', fn: 'mp_damped_gradient2d' },
+  { name: '3D fBm, animated slice', fn: 'mp_fbm_simplex3d' },
+  { name: 'curl noise (line integral)', fn: 'mp_curl_simplex2d' },
+  { name: 'cellular F1', fn: 'mp_cellular2d' },
+  { name: 'cellular F2', fn: 'mp_cellular2d' },
+  { name: 'cellular F2 − F1', fn: 'mp_cellular2d' },
+  { name: 'cellular cell id', fn: 'mp_cellular2d' },
+  { name: 'Gabor, oriented', fn: 'mp_gabor2d' },
+  { name: 'Gabor, isotropic', fn: 'mp_gabor2d_iso' },
+  { name: 'phasor, oriented', fn: 'mp_phasor2d' },
+  { name: 'phasor, isotropic, thresholded', fn: 'mp_gabor2d_sum' },
+  { name: 'value, period 4', fn: 'mp_value2d_periodic' },
+  { name: 'simplex, period 4', fn: 'mp_simplex2d_periodic' },
+  { name: '3D simplex, period 4, animated slice', fn: 'mp_simplex3d_periodic' },
+  { name: 'cellular F2 − F1, period 4', fn: 'mp_cellular2d_periodic' },
+  { name: '4D simplex, animated through w', fn: 'mp_simplex4d' },
+  { name: 'zone plate, point-sampled', fn: 'mp_pulse_train' },
+  { name: 'zone plate, box-filtered', fn: 'mp_filtered_pulse_train' },
+  { name: 'fBm through a spline', fn: 'mp_catmull_rom' },
+  { name: 'fBm warped by fBm', fn: 'mp_warp_simplex2d' },
+  { name: 'warp stretch (largest singular value)', fn: 'mp_warp_stretch2' },
+  { name: 'cellular F2 − F1, warped', fn: 'mp_warp_simplex2d' },
+  { name: 'warped stripes, filtered through the Jacobian', fn: 'mp_filtered_pulse_train' },
+  { name: 'fBm compressed with distance, point-sampled', fn: 'mp_fbm_gradient2d' },
+  { name: 'the same, octaves clamped', fn: 'mp_lod_octaves' },
+  { name: 'the same, averaged over each pixel', fn: 'mp_filtered_fbm_gradient2d' },
+  { name: 'the same, averaged over twice the pixel', fn: 'mp_filtered_fbm_gradient2d' },
 ];
+
+export const TILE_NAMES = TILES.map((t) => t.name);
 
 export const COLS = 4;
 export const ROWS = Math.ceil(TILE_NAMES.length / COLS);
