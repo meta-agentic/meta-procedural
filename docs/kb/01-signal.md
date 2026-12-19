@@ -60,6 +60,7 @@ Measured on the library's own bases (`npm run spectrum`, [ADR 0005](../adr/0005-
 | Cellular basis: $F_1$, $F_2$, cell id | `cellular2d`, `cellular3d` | Built. Distances are saturated at 1, which makes a $3^n$ neighbourhood search exact and continuous |
 | fBm, ridged multifractal, derivative-damped fBm; fractional octave count | `fbm*`, `ridged*`, `damped*` | Built; octave $i$ uses seed $+\,i$ |
 | Octave clamp from a footprint | `lodOctaves` | Built |
+| Octave clamp calibrated to each basis's band edge, with contrast kept | `lodOctaves(…, bandEdge)`, `BAND_EDGE_*`, `fractalAmplitude` | Built |
 | Curl noise from analytic gradients | `curl2d`, `curl3d` | Built |
 | Domain warping with its Jacobian | `warp2d`, `warp3d`, `warpStretch2d` | Built: the displacement is a vector of independent fBm and the Jacobian comes from the analytic gradients, so gradients, footprints and a local distance bound pass through the warp ([shape](02-shape.md), section B) |
 | Gabor noise with a fixed impulse count per cell and analytic normalisation; phasor noise | `gabor2d`, `phasor2d` | Built, 2D. The envelope is shifted to reach zero at the kernel radius, so the noise is continuous |

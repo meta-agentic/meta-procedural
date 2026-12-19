@@ -25,7 +25,7 @@ export {
 export { simplex4d, SIMPLEX4_SCALE } from './noise/simplex4d.ts';
 export { cellular2d, cellular3d, cellular2dPeriodic, cellular3dPeriodic } from './noise/cellular.ts';
 export type { Cellular } from './noise/cellular.ts';
-export { fbm2d, fbm3d, ridged2d, ridged3d, damped2d, damped3d, lodOctaves, filteredFbm2d, filteredFbm3d } from './fractal/fractal.ts';
+export { fbm2d, fbm3d, ridged2d, ridged3d, damped2d, damped3d, lodOctaves, fractalAmplitude, BAND_EDGE_VALUE, BAND_EDGE_GRADIENT, BAND_EDGE_SIMPLEX, filteredFbm2d, filteredFbm3d } from './fractal/fractal.ts';
 export type { FractalOptions } from './fractal/fractal.ts';
 export { curl2d, curl3d } from './vector/curl.ts';
 export { gabor2d, phasor2d, GABOR_RADIUS } from './sparse/gabor.ts';

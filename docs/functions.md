@@ -81,7 +81,9 @@ A filtered form takes `w`, the width of the sample's footprint in the units of `
 | `ridged2d(…)` · `ridged3d(…)` | `mp_ridged_<basis>(…)` | `fractal/<basis>` | Ridged multifractal, value only |
 | `damped2d(…)` · `damped3d(…)` | `mp_damped_<basis>(…)` | `fractal/<basis>` | Slope-damped fBm (detail fades on steep slopes), value only |
 | `filteredFbm2d(basis, x, y, footprint, seed, options)` · `filteredFbm3d(…)` | `mp_filtered_fbm_<basis>(p, footprint, seed, octaves, lacunarity, gain)` | `fractal-filtered/<basis>` | The mean of fBm over the footprint, with its gradient: octave *i* is the filtered basis at footprint · lacunarity^*i*, and the sum is divided by the unfiltered total amplitude. `basis` is `filteredValue*` or `filteredGradient*`; in WGSL link `fractal-filtered/value2d`, `fractal-filtered/gradient2d` or their 3D forms |
-| `lodOctaves(footprint, lacunarity, maxOctaves)` | `mp_lod_octaves(…)` | `fractal/lod` | The octaves a sample of the given width resolves: an octave of frequency *f* is kept while *f* · footprint ≤ ½; fractional |
+| `lodOctaves(footprint, lacunarity, maxOctaves, bandEdge = 1)` | `mp_lod_octaves(footprint, lacunarity, max_octaves)` · `mp_lod_octaves_band(…, band_edge)` | `fractal/lod` | The octaves a sample of the given width resolves: octave *i* reaches the frequency bandEdge · lacunarity^*i* and is kept while that frequency times the footprint is at most ½; fractional. The default band edge keeps earlier results; pass the basis's constant to calibrate it |
+| `BAND_EDGE_VALUE` · `BAND_EDGE_GRADIENT` · `BAND_EDGE_SIMPLEX` | `MP_BAND_EDGE_VALUE` · `MP_BAND_EDGE_GRADIENT` · `MP_BAND_EDGE_SIMPLEX` | `fractal/lod` | 0.89, 1.15, 1.84: the frequency below which 99% of one octave's energy lies, measured by `npm run spectrum` |
+| `fractalAmplitude(octaves, gain)` | `mp_fractal_amplitude(octaves, gain)` | `fractal/lod` | The total amplitude fBm divides by. Clamped fBm times fractalAmplitude(clamped, gain) / fractalAmplitude(max, gain) keeps the contrast of the full fractal instead of raising it |
 
 `options` is `{ octaves = 5, lacunarity = 2, gain = 0.5 }`; `octaves` may be fractional, and the last octave fades in.
 
