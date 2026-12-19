@@ -452,6 +452,19 @@ export const cases: Case[] = [
     ref: (p) => [mp.lodOctaves(Math.abs(p[0]!) * 0.01 + 0.001, 2, 8), 8, 0, 0],
   },
   {
+    name: 'lod_octaves_band, fractal_amplitude',
+    modules: ['fractal/lod'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = vec4f(mp_lod_octaves_band(abs(p.x) * 0.01 + 0.001, 2.0, 8.0, MP_BAND_EDGE_SIMPLEX), mp_lod_octaves_band(abs(p.y) * 0.01 + 0.001, 1.9, 7.5, MP_BAND_EDGE_VALUE), mp_fractal_amplitude(abs(p.z) * 2.0, 0.5), mp_fractal_amplitude(abs(p.w) * 2.0, 0.65));',
+    ref: (p) => [
+      mp.lodOctaves(Math.abs(p[0]!) * 0.01 + 0.001, 2, 8, mp.BAND_EDGE_SIMPLEX),
+      mp.lodOctaves(Math.abs(p[1]!) * 0.01 + 0.001, 1.9, 7.5, mp.BAND_EDGE_VALUE),
+      mp.fractalAmplitude(Math.abs(p[2]!) * 2, 0.5),
+      mp.fractalAmplitude(Math.abs(p[3]!) * 2, 0.65),
+    ],
+  },
+  {
     name: 'gabor2d, gabor2d_iso',
     modules: ['sparse/gabor'],
     kind: 'float',

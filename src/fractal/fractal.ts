@@ -244,13 +244,42 @@ export function filteredFbm3d(
 }
 
 /**
- * The number of octaves a sample can resolve. `footprint` is the width of the
- * sample (a pixel, a texel) in the units of the noise input. An octave of
- * frequency f is kept while f * footprint <= 1/2 (Nyquist); the result is
- * fractional, so the last octave fades. Clamped to [0, maxOctaves].
+ * The measured band edge of each basis, in cycles per unit of its input: the
+ * frequency below which 99% of one octave's energy lies (`npm run spectrum`,
+ * the larger of the 2D and 3D figures). Pass one to `lodOctaves` to clamp at
+ * the frequency the basis actually reaches, not at a nominal 1.
  */
-export function lodOctaves(footprint: number, lacunarity: number, maxOctaves: number): number {
+export const BAND_EDGE_VALUE = 0.89;
+export const BAND_EDGE_GRADIENT = 1.15;
+export const BAND_EDGE_SIMPLEX = 1.84;
+
+/**
+ * The number of octaves a sample can resolve. `footprint` is the width of the
+ * sample (a pixel, a texel) in the units of the noise input. Octave i reaches
+ * the frequency bandEdge * lacunarity^i and is kept while that frequency times
+ * the footprint is at most 1/2 (Nyquist); the result is fractional, so the last
+ * octave fades. Clamped to [0, maxOctaves]. The default band edge, 1, keeps the
+ * results of earlier versions; a basis's BAND_EDGE_* constant calibrates it.
+ */
+export function lodOctaves(footprint: number, lacunarity: number, maxOctaves: number, bandEdge = 1): number {
   if (!(footprint > 0)) return maxOctaves;
-  const n = 1 + Math.log(0.5 / footprint) / Math.log(lacunarity);
+  const n = 1 + Math.log(0.5 / (bandEdge * footprint)) / Math.log(lacunarity);
   return Math.min(Math.max(n, 0), maxOctaves);
+}
+
+/**
+ * The total amplitude of a fractal of `octaves` octaves (fractional, as fBm
+ * takes it) with amplitude ratio `gain`: the number fBm divides its sum by.
+ * fBm with clamped octaves, times fractalAmplitude(clamped, gain) /
+ * fractalAmplitude(maxOctaves, gain), keeps the contrast of the full fractal
+ * instead of raising it as octaves are dropped.
+ */
+export function fractalAmplitude(octaves: number, gain: number): number {
+  let sum = 0;
+  let amp = 1;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    sum += amp * Math.min(Math.max(octaves - i, 0), 1);
+    amp *= gain;
+  }
+  return sum;
 }

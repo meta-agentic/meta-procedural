@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { damped2d, damped3d, fbm2d, fbm3d, gradient2d, gradient3d, lodOctaves, ridged2d, ridged3d, simplex2d, simplex3d, value2d } from '../src/index.ts';
+import { damped2d, damped3d, fbm2d, fbm3d, gradient2d, gradient3d, lodOctaves, fractalAmplitude, BAND_EDGE_VALUE, BAND_EDGE_GRADIENT, BAND_EDGE_SIMPLEX, ridged2d, ridged3d, simplex2d, simplex3d, value2d } from '../src/index.ts';
 import { rng, uniform } from './util.ts';
 
 test('one octave of fBm is the basis itself', () => {
@@ -111,4 +111,36 @@ test('lodOctaves keeps the octaves below the Nyquist limit of the footprint', ()
     const n = Math.floor(lodOctaves(fp, 2, 16));
     assert.ok(2 ** (n - 1) * fp <= 0.5 + 1e-12);
   }
+});
+
+test('the calibrated clamp: default unchanged, and a band edge scales the footprint', () => {
+  for (const fp of [0, 1e-6, 0.003, 0.07, 0.3, 1.7]) {
+    assert.equal(lodOctaves(fp, 2, 8, 1), lodOctaves(fp, 2, 8));
+    for (const b of [BAND_EDGE_VALUE, BAND_EDGE_GRADIENT, BAND_EDGE_SIMPLEX]) {
+      if (fp > 0) assert.ok(Math.abs(lodOctaves(fp, 2, 8, b) - lodOctaves(fp * b, 2, 8)) < 1e-12);
+    }
+  }
+  // A basis that reaches higher frequencies keeps fewer octaves.
+  assert.ok(lodOctaves(0.01, 2, 12, BAND_EDGE_SIMPLEX) < lodOctaves(0.01, 2, 12, BAND_EDGE_GRADIENT));
+  assert.ok(lodOctaves(0.01, 2, 12, BAND_EDGE_GRADIENT) < lodOctaves(0.01, 2, 12, BAND_EDGE_VALUE));
+});
+
+test('fractalAmplitude is the total amplitude fBm divides by', () => {
+  assert.ok(Math.abs(fractalAmplitude(5, 0.5) - 1.9375) < 1e-12);
+  assert.ok(Math.abs(fractalAmplitude(2.5, 0.5) - 1.625) < 1e-12);
+  assert.equal(fractalAmplitude(0, 0.5), 0);
+  // Rescaled by it, clamped fBm loses contrast as octaves drop, instead of gaining it.
+  const rms = (octaves: number, scale: number) => {
+    let s = 0;
+    for (let k = 0; k < 4000; k++) {
+      const v = fbm2d(gradient2d, k * 0.37 + 0.1, k * 0.23 - 3.1, 5, { octaves })[0] * scale;
+      s += v * v;
+    }
+    return Math.sqrt(s / 4000);
+  };
+  const full = rms(6, 1);
+  const raised = rms(2, 1);
+  const kept = rms(2, fractalAmplitude(2, 0.5) / fractalAmplitude(6, 0.5));
+  assert.ok(raised > full, `clamped fBm raises contrast (${raised} vs ${full})`);
+  assert.ok(kept < full, `rescaled it does not (${kept} vs ${full})`);
 });

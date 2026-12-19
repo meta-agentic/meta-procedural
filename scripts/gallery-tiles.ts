@@ -19,6 +19,8 @@ import {
   gabor2d,
   gradient2d,
   lodOctaves,
+  fractalAmplitude,
+  BAND_EDGE_GRADIENT,
   phasor2d,
   pulseTrain,
   ridged2d,
@@ -122,7 +124,8 @@ export const GALLERY_TILES: ((x: number, y: number, pix: number) => number)[] = 
   },
   (x, y, pix) => {
     const r = Math.hypot(x, y);
-    return 0.5 + 0.9 * fbm2d(gradient2d, 0.5 * x * r, 0.5 * y * r, 16, { octaves: lodOctaves(r * pix, 2, 5) })[0];
+    const n = lodOctaves(r * pix, 2, 5, BAND_EDGE_GRADIENT);
+    return 0.5 + 0.9 * (fractalAmplitude(n, 0.5) / fractalAmplitude(5, 0.5)) * fbm2d(gradient2d, 0.5 * x * r, 0.5 * y * r, 16, { octaves: n })[0];
   },
   (x, y, pix) => {
     const r = Math.hypot(x, y);
