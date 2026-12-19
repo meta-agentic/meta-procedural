@@ -1,7 +1,9 @@
 /**
  * Runs a WGSL compute shader in headless Chromium and returns its output.
- * Chromium's WebGPU runs on SwiftShader (a CPU implementation of Vulkan) here,
- * so no GPU is needed, in CI or locally.
+ * By default Chromium's WebGPU runs on SwiftShader (a CPU implementation of
+ * Vulkan), so no GPU is needed, in CI or locally. With MP_GPU=hardware it runs
+ * on the machine's own GPU instead, through the installed Google Chrome (Metal
+ * on a Mac, D3D12 on Windows, Vulkan on Linux).
  */
 import { chromium } from 'playwright';
 import type { Browser, Page } from 'playwright';
@@ -14,6 +16,12 @@ export const CHROMIUM_ARGS = [
   '--use-webgpu-adapter=swiftshader',
 ];
 
+/** True when MP_GPU=hardware asks for the machine's own GPU. */
+export const HARDWARE = process.env.MP_GPU === 'hardware';
+
+const launch = (): Promise<Browser> =>
+  HARDWARE ? chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-webgpu'] }) : chromium.launch({ args: CHROMIUM_ARGS });
+
 export interface Gpu {
   /** Human-readable adapter description. */
   adapter: string;
@@ -23,11 +31,17 @@ export interface Gpu {
    * holds 4 u32 per element. Returns the output buffer, same length.
    */
   run(code: string, input: Uint32Array): Promise<Uint32Array>;
+  /**
+   * Times `code` (same bindings as run) over `input`: one warm-up dispatch,
+   * then `repeats` dispatches in one submission. Returns milliseconds per
+   * dispatch, wall clock from submission to completion.
+   */
+  time(code: string, input: Uint32Array, repeats: number): Promise<number>;
   close(): Promise<void>;
 }
 
 export async function openGpu(): Promise<Gpu> {
-  const browser: Browser = await chromium.launch({ args: CHROMIUM_ARGS });
+  const browser: Browser = await launch();
   const page: Page = await browser.newPage();
   // WebGPU needs a secure context; serve an empty page on an https origin.
   await page.route('https://meta-procedural.test/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>conformance</title>' }));
@@ -90,6 +104,49 @@ export async function openGpu(): Promise<Gpu> {
       );
       if (result.errors.length > 0) throw new Error(`WGSL error:\n${result.errors.join('\n')}`);
       return Uint32Array.from(result.data);
+    },
+    async time(code, input, repeats) {
+      const result = await page.evaluate(
+        async ({ code, input, repeats }) => {
+          const device = (globalThis as unknown as { mpDevice: GPUDevice }).mpDevice;
+          const module = device.createShaderModule({ code });
+          const data = new Uint32Array(input);
+          const size = data.byteLength;
+          const inBuf = device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+          device.queue.writeBuffer(inBuf, 0, data);
+          const outBuf = device.createBuffer({ size, usage: GPUBufferUsage.STORAGE });
+          const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'main' } });
+          const bind = device.createBindGroup({
+            layout: pipeline.getBindGroupLayout(0),
+            entries: [
+              { binding: 0, resource: { buffer: inBuf } },
+              { binding: 1, resource: { buffer: outBuf } },
+            ],
+          });
+          const groups = Math.ceil(data.length / 4 / 64);
+          const submit = async (n: number) => {
+            const encoder = device.createCommandEncoder();
+            for (let k = 0; k < n; k++) {
+              const pass = encoder.beginComputePass();
+              pass.setPipeline(pipeline);
+              pass.setBindGroup(0, bind);
+              pass.dispatchWorkgroups(groups);
+              pass.end();
+            }
+            device.queue.submit([encoder.finish()]);
+            await device.queue.onSubmittedWorkDone();
+          };
+          await submit(1);
+          const t0 = performance.now();
+          await submit(repeats);
+          const ms = (performance.now() - t0) / repeats;
+          inBuf.destroy();
+          outBuf.destroy();
+          return ms;
+        },
+        { code, input: Array.from(input), repeats },
+      );
+      return result;
     },
     close: () => browser.close(),
   };
