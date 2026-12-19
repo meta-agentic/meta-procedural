@@ -37,7 +37,7 @@ export const TILES: { name: string; fn: string }[] = [
   { name: 'cellular F2 − F1, warped', fn: 'mp_warp_simplex2d' },
   { name: 'warped stripes, filtered through the Jacobian', fn: 'mp_filtered_pulse_train' },
   { name: 'fBm compressed with distance, point-sampled', fn: 'mp_fbm_gradient2d' },
-  { name: 'the same, octaves clamped', fn: 'mp_lod_octaves' },
+  { name: 'the same, octaves clamped and rescaled', fn: 'mp_lod_octaves_band' },
   { name: 'the same, averaged over each pixel', fn: 'mp_filtered_fbm_gradient2d' },
   { name: 'the same, averaged over twice the pixel', fn: 'mp_filtered_fbm_gradient2d' },
 ];
@@ -129,7 +129,11 @@ fn tile_value(t: u32, p: vec2f, pix: f32) -> f32 {
       let fp = length(p) * pix;
       switch t {
         case 28u: { return 0.5 + 0.9 * mp_fbm_gradient2d(q, 16u + s, 5.0, 2.0, 0.5).x; }
-        case 29u: { return 0.5 + 0.9 * mp_fbm_gradient2d(q, 16u + s, mp_lod_octaves(fp, 2.0, 5.0), 2.0, 0.5).x; }
+        case 29u: {
+          // The calibrated clamp, rescaled so that dropping octaves lowers the contrast.
+          let n = mp_lod_octaves_band(fp, 2.0, 5.0, MP_BAND_EDGE_GRADIENT);
+          return 0.5 + 0.9 * mp_fractal_amplitude(n, 0.5) / mp_fractal_amplitude(5.0, 0.5) * mp_fbm_gradient2d(q, 16u + s, n, 2.0, 0.5).x;
+        }
         case 30u: { return 0.5 + 0.9 * mp_filtered_fbm_gradient2d(q, fp, 16u + s, 5.0, 2.0, 0.5).x; }
         default: { return 0.5 + 0.9 * mp_filtered_fbm_gradient2d(q, 2.0 * fp, 16u + s, 5.0, 2.0, 0.5).x; }
       }

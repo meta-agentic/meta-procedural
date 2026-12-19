@@ -68,7 +68,7 @@ A 3D noise on a plane has the spectrum of its slice, which is what the "on a pla
    Gabor noise has its own analytic filter, with a Gaussian in place of the box; it gets its own record when it is built.
 4. **No discontinuity in the footprint.** Each filtered form holds up to a stated footprint (1 for the exact forms). Beyond it the value fades continuously to the mean of the noise, zero, and reaches it at twice that footprint. The error this fade makes is measured and stated.
 5. **Fractals take the footprint.** A filtered fractal (`filteredFbm2d`, `filteredFbm3d`) takes a filtered basis and a footprint. Octave *i* is evaluated with the filtered form of the basis at `footprint` · lacunarity^*i*; past the point where that form is zero the octave costs nothing. The sum is divided by the unfiltered total amplitude, so a filtered fractal loses contrast as a mean does.
-6. **The clamp stays, calibrated.** `lodOctaves` remains the cheap tier. Each basis exports its measured band edge (the 99% frequency above), and `lodOctaves` takes it as an optional argument whose default leaves today's results unchanged.
+6. **The clamp stays, calibrated.** `lodOctaves` remains the cheap tier. Each basis kind exports its measured band edge (the 99% frequency above, the larger of the 2D and 3D figures: `BAND_EDGE_VALUE` 0.89, `BAND_EDGE_GRADIENT` 1.15, `BAND_EDGE_SIMPLEX` 1.84), and `lodOctaves` takes it as an optional argument whose default, 1, leaves earlier results unchanged; in WGSL it is `mp_lod_octaves_band`. Because fBm divides by the amplitude of the octaves it keeps, a clamped fBm gains contrast as octaves drop; `fractalAmplitude` gives that amplitude, and clamped fBm times fractalAmplitude(clamped) / fractalAmplitude(max) keeps the contrast of the full fractal instead.
 7. **What is tested.** Each filtered function has a conformance case (shader against reference), a unit test against a supersampled mean with the stated tolerance, a test of the limit as the footprint goes to zero, and a test of continuity in the footprint. `npm run spectrum` regenerates the tables of this record.
 8. **Small footprints.** The closed form divides a difference of antiderivatives by the footprint, which loses precision in 32-bit arithmetic as the footprint shrinks. A footprint below 1/64 is treated as 1/64. The mean over that box is within 5 × 10⁻⁴ of the unfiltered value, so the step this leaves at a footprint of exactly 0 is below one grey level of an 8-bit image.
 
@@ -89,7 +89,9 @@ The fade of rule 4 is linear: beyond a footprint of 1 the functions return the m
 
 For gradient noise the linear fade is within a few percent of the best constant at every width. Value noise has energy down to zero frequency, so its mean over a wide footprint does not vanish: it still carries half its rms at a footprint of 2, and no scaling of the mean at 1 recovers that. A fractal of gradient noise is the better choice where footprints grow large.
 
-Not built: the approximate tier (simplex noise), the calibrated `lodOctaves` of rule 6, periodic filtered forms, and a width per axis.
+The calibrated clamp of rule 6 and `fractalAmplitude`, in both implementations, with a conformance case and unit tests; gallery row 8 draws it.
+
+Not built: the approximate tier (simplex noise), periodic filtered forms, and a width per axis.
 
 ## Consequences
 
