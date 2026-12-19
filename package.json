@@ -25,6 +25,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
     "conformance": "node conformance/run.ts",
+    "bench": "node conformance/bench.ts",
     "build": "node scripts/build-wgsl.mjs --emit dist/wgsl && tsc -p tsconfig.build.json",
     "gallery": "node scripts/render-gallery.ts",
     "spectrum": "node scripts/measure-spectrum.ts",
