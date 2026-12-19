@@ -88,15 +88,15 @@ Every function takes a `u32` seed and exists as a WGSL module and a TypeScript r
 
 | Year | Work | Contribution | V |
 |---|---|---|---|
-| 2001, 2002 | Perlin. Noise hardware (SIGGRAPH course notes); Improving Noise (SIGGRAPH 2002) | Simplex noise; the improved gradient noise the book describes | ○ |
-| 2005 | Gustavson. Simplex noise demystified. Linköping University, technical note | The readable derivation everyone implements from | ○ |
+| 2001, 2002 | Perlin. Noise hardware (SIGGRAPH course notes); Improving Noise (SIGGRAPH 2002) | Simplex noise; the improved gradient noise the book describes (Improving Noise read in full) | ✓ |
+| 2005 | Gustavson. Simplex noise demystified. Linköping University, a note dated 22 March 2005 | The readable derivation everyone implements from (read in full) | ✓ |
 | 2005 | Cook, DeRose. Wavelet Noise. SIGGRAPH | Band-limited noise; the aliasing analysis of Perlin noise on surfaces | ✓ |
 | 2005 | Olano. Modified Noise for Evaluation on Graphics Hardware. Graphics Hardware | Noise without texture lookups | ○ |
 | 2007 | Bridson, Houriham, Nordenstam. Curl-Noise for Procedural Fluid Flow. SIGGRAPH | Divergence-free procedural velocity fields | ○ |
 | 2008 | Goldberg, Zwicker, Durand. Anisotropic Noise. SIGGRAPH | Oriented band-pass noise tiles with good filtering | ✓ |
 | 2008 | Kensler, Knoll, Shirley. Better Gradient Noise. University of Utah technical report | Fixes to hashing and reconstruction in Perlin noise | ○ |
 | 2009 | Lagae, Lefebvre, Drettakis, Dutré. Procedural Noise using Sparse Gabor Convolution. ACM TOG (SIGGRAPH) | Gabor noise; spectral control; setup-free surface noise | ✓ |
-| 2010 | Lagae et al. A Survey of Procedural Noise Functions. CGF 29(8) | The survey ([books and surveys](books-and-surveys.md)) | ✓ |
+| 2010 | Lagae et al. A Survey of Procedural Noise Functions. CGF 29(8) | The survey ([books and surveys](books-and-surveys.md); read in full) | ✓ |
 | 2010 | Lagae, Vangorp, Lenaerts, Dutré. Procedural isotropic stochastic textures by example. Computers & Graphics | Multiresolution noise weights from an exemplar | ✓ |
 | 2011 | Lagae, Drettakis. Filtering Solid Gabor Noise. SIGGRAPH | Anisotropic filtering of solid noise sliced by a surface | ○ |
 | 2012 | Galerne, Lagae, Lefebvre, Drettakis. Gabor Noise by Example. ACM TOG | Noise parameters estimated from a Gaussian texture | ✓ |
