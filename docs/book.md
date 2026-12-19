@@ -10,7 +10,7 @@ A pilot: one chapter, written to test the form before the others.
 
 | Chapter | Layer | State |
 |---|---|---|
-| 1. Lattice noise: hashing, value, gradient and simplex noise, and how they are verified | Signal | Draft |
+| 1. Lattice noise: hashing, value, gradient and simplex noise, and how they are verified | Signal | Draft; its references checked against their sources |
 
 The other chapters follow the [roadmap](/roadmap), one per layer, written as each layer is built. References marked *recalled* in the bibliography are checked against their source before a chapter leaves draft.
 
