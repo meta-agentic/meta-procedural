@@ -49,6 +49,7 @@ export default withMermaid(
       nav: [
         { text: 'Gallery', link: '/gallery' },
         { text: 'Functions', link: '/functions' },
+        { text: 'Benchmarks', link: '/benchmarks' },
         { text: 'Changelog', link: '/changelog' },
         { text: 'Architecture', link: '/architecture' },
         { text: 'Roadmap', link: '/roadmap' },
@@ -65,6 +66,7 @@ export default withMermaid(
             items: [
               { text: 'Live gallery', link: '/gallery' },
               { text: 'Function reference', link: '/functions' },
+              { text: 'Benchmarks', link: '/benchmarks' },
               { text: 'Changelog', link: '/changelog' },
               { text: 'Architecture', link: '/architecture' },
               { text: 'Roadmap', link: '/roadmap' },
