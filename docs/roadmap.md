@@ -41,7 +41,7 @@ M3 and M4 both follow M2 and are largely independent of each other: a planet can
 **Open before M0 closes:**
 
 - **Filtering as part of the contract:** each basis returns its band-limited value for a given footprint, and the residual energy above the footprint frequency is measured (measured: `npm run spectrum`; value and gradient noise and their fBm have an exact filtered form; the octave clamp is calibrated to each basis's measured band edge; simplex noise has an approximate one with a stated error; the non-linear functions fade only, as [ADR 0005](adr/0005-filtering.md) records) ([signal](kb/01-signal.md)).
-- Conformance on a native WebGPU implementation and on at least one hardware GPU; benchmarks per function.
+- Conformance on a native WebGPU implementation and on at least one hardware GPU; benchmarks per function (done on one hardware GPU, with timings: [benchmarks](benchmarks.md); open: a native implementation and a second vendor).
 - A first published release, with the decision records 0001 to 0004 ratified.
 
 **Exit:** the gallery runs live in a browser on WebGPU, and every function in it has a conformance case, a stated range and a measured filtered form.
