@@ -113,6 +113,25 @@ A warp moves the sample before a function is evaluated: q = p + amplitude · n(f
 - **Filtering:** a pixel of width w covers `w · |row i of J|` in coordinate i of q, which is the footprint to pass to a filtered function there.
 - **Distance bounds:** if g is a distance (slope at most 1), g(warp(p)) / stretch is a conservative step near p. The bound is local, where J was evaluated; a bound over a region needs a bound on the basis's gradient, which the library does not state yet.
 
+## Distance fields
+
+Every function returns a pair: the signed distance (negative inside) and a Lipschitz bound of the field, `[d, lip]` in TypeScript and `vec2f(d, lip)` in WGSL ([ADR 0006](./adr/0006-distance-fields)). A tracer may step by |d| / lip through any composition. Primitives are centred on the origin and take the point as `x, y, z` (TypeScript) or `p: vec3f` (WGSL).
+
+| TypeScript | WGSL | Module | Returns |
+|---|---|---|---|
+| `sdfSphere(x, y, z, r)` | `mp_sdf_sphere(p, r)` | `sdf/primitives` | A sphere of radius r. Exact distance, bound 1 |
+| `sdfBox(x, y, z, hx, hy, hz)` | `mp_sdf_box(p, h)` | `sdf/primitives` | An axis-aligned box of half-extents h. Exact, bound 1 |
+| `sdfTorus(x, y, z, R, r)` | `mp_sdf_torus(p, ring, tube)` | `sdf/primitives` | A torus in the xz plane. Exact, bound 1 |
+| `sdfCapsule(x, y, z, ax, ay, az, bx, by, bz, r)` | `mp_sdf_capsule(p, a, b, r)` | `sdf/primitives` | The points within r of the segment from a to b. Exact, bound 1 |
+| `sdfCylinder(x, y, z, r, h)` | `mp_sdf_cylinder(p, r, h)` | `sdf/primitives` | A capped cylinder along y of radius r and half-height h. Exact, bound 1 |
+| `sdfPlane(x, y, z, nx, ny, nz, h)` | `mp_sdf_plane(p, n, h)` | `sdf/primitives` | The half-space below the plane n · p = h, n a unit vector. Exact, bound 1 |
+| `sdfUnion(a, b)` · `sdfIntersect(a, b)` · `sdfSubtract(a, b)` | `mp_sdf_union(a, b)` · `mp_sdf_intersect(…)` · `mp_sdf_subtract(…)` | `sdf/operators` | min(a, b), max(a, b), max(a, −b). Bound: the larger of the two |
+| `sdfSmoothUnion(a, b, k)` · `sdfSmoothIntersect(a, b, k)` · `sdfSmoothSubtract(a, b, k)` | `mp_sdf_smooth_union(a, b, k)` · `mp_sdf_smooth_intersect(…)` · `mp_sdf_smooth_subtract(…)` · `mp_sdf_smin(a, b, k)` | `sdf/operators` | The same with a quadratic blend of width k: equal to the sharp operator where the two distances differ by k or more, within k/4 of it in between. Bound: the larger of the two |
+| `sdfRound(a, r)` · `sdfShell(a, t)` | `mp_sdf_round(a, r)` · `mp_sdf_shell(a, t)` | `sdf/operators` | The surface moved outwards by r; a shell of half-thickness t around it. Bound unchanged |
+| `sdfScale(a, s)` | `mp_sdf_scale(a, s)` | `sdf/operators` | For a field evaluated at p/s: the distance multiplied back by s. Bound unchanged |
+| `sdfDisplace(a, value, amplitude, gradientBound)` | `mp_sdf_displace(a, value, amplitude, gradient_bound)` | `sdf/operators` | The surface displaced by amplitude · value, where value's gradient is no longer than gradientBound. Bound: lip + \|amplitude\| · gradientBound |
+| `sdfSafeStep(a)` | `mp_sdf_safe_step(a)` | `sdf/operators` | \|d\| / lip: the largest step that cannot cross the surface |
+
 ## Sparse convolution
 
 | TypeScript | WGSL | Module | Returns |

@@ -32,6 +32,7 @@ const adr = [
   ['0003 · Function contract', '/adr/0003-function-contract'],
   ['0004 · WGSL modules', '/adr/0004-wgsl-modules'],
   ['0005 · Filtering', '/adr/0005-filtering'],
+  ['0006 · Distance fields', '/adr/0006-distance-fields'],
 ].map(([text, link]) => ({ text, link }));
 
 export default withMermaid(
