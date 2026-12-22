@@ -8,12 +8,12 @@ This is a working bibliography with the equations a library needs, not a survey.
 
 | | Chapter | Scope | State of the literature pass |
 |---|---|---|---|
-| 0 | [Substrate](00-substrate.md) | Hashing, seed trees, coordinates and precision | Partial: the hashing paper read in full, the rest recalled |
+| 0 | [Substrate](00-substrate.md) | Hashing, seed trees, coordinates and precision | Verified: 34 of 36 records confirmed; the counter-based generator, splittable generator and WGSL arithmetic sources read in full |
 | 1 | [Signal](01-signal.md) | Lattice noise, fractals, spectral control, by-example noise, filtering | Verified: most records confirmed |
-| 2 | [Shape](02-shape.md) | Signed distance fields, sphere tracing, implicit modelling, volumes | Partial: mostly recalled |
-| 3 | [Material](03-material.md) | By-example synthesis, the physically based target, material graphs and their inversion | Partial |
+| 2 | [Shape](02-shape.md) | Signed distance fields, sphere tracing, implicit modelling, volumes | Verified: 33 of 34 records confirmed; the sphere-tracing accelerations read in full; segment tracing not yet read |
+| 3 | [Material](03-material.md) | By-example synthesis, the physically based target, material graphs and their inversion | Verified: 43 of 47 records confirmed; tiling and blending and the roughness filtering sources read |
 | 4 | [Terrain and water](04-terrain-and-water.md) | Erosion, landscape evolution, authoring, learned terrain, rivers and oceans | Verified for terrain; water partial |
-| 5 | [Sky](05-sky.md) | Atmosphere, clouds, weather, light | Recalled: needs a verified pass |
+| 5 | [Sky](05-sky.md) | Atmosphere, clouds, weather, light | Verified: 50 of 51 records confirmed; the table-based atmosphere model read in full |
 | 6 | [Life and placement](06-life-and-placement.md) | Point processes, plants, ecosystems | Partial |
 | 7 | [Structures](07-structures.md) | Grammars, roads and cities, constraint-based synthesis | Recalled: needs a verified pass |
 | 8 | [Planet](08-planet.md) | Spherical level of detail and precision, tectonics, climate and biomes | **First pass**: records confirmed, papers not yet read |
