@@ -480,6 +480,64 @@ export const cases: Case[] = [
     },
   ]),
   {
+    name: 'sdf sphere, box, torus, plane',
+    modules: ['sdf/primitives'],
+    kind: 'float',
+    input: 'point',
+    body: 'let q = p.xyz / 4.0; o = vec4f(mp_sdf_sphere(q, 1.2).x, mp_sdf_box(q, vec3f(1.0, 0.6, 1.4)).x, mp_sdf_torus(q, 1.3, 0.4).x, mp_sdf_plane(q, vec3f(0.6, 0.8, 0.0), 0.3).x);',
+    ref: (p) => {
+      const [x, y, z] = [p[0]! / 4, p[1]! / 4, p[2]! / 4];
+      return [mp.sdfSphere(x, y, z, 1.2)[0], mp.sdfBox(x, y, z, 1, 0.6, 1.4)[0], mp.sdfTorus(x, y, z, 1.3, 0.4)[0], mp.sdfPlane(x, y, z, 0.6, 0.8, 0, 0.3)[0]];
+    },
+  },
+  {
+    name: 'sdf capsule, cylinder, and their bounds',
+    modules: ['sdf/primitives'],
+    kind: 'float',
+    input: 'point',
+    body: 'let q = p.xyz / 4.0; let c = mp_sdf_capsule(q, vec3f(-1.0, -0.5, 0.2), vec3f(0.8, 1.0, -0.3), 0.5); let y = mp_sdf_cylinder(q, 0.9, 1.1); o = vec4f(c.x, y.x, c.y, y.y);',
+    ref: (p) => {
+      const [x, y, z] = [p[0]! / 4, p[1]! / 4, p[2]! / 4];
+      return [mp.sdfCapsule(x, y, z, -1, -0.5, 0.2, 0.8, 1, -0.3, 0.5)[0], mp.sdfCylinder(x, y, z, 0.9, 1.1)[0], 1, 1];
+    },
+  },
+  {
+    name: 'sdf operators: sharp and smooth',
+    modules: ['sdf/primitives', 'sdf/operators'],
+    kind: 'float',
+    input: 'point',
+    body: `let q = p.xyz / 4.0;
+  let a = mp_sdf_box(q, vec3f(1.0, 0.5, 0.8));
+  let b = mp_sdf_sphere(q - vec3f(0.9, 0.0, 0.0), 0.7);
+  let k = abs(p.w) / 32.0;
+  o = vec4f(mp_sdf_subtract(mp_sdf_union(a, b), mp_sdf_intersect(a, b)).x, mp_sdf_smooth_union(a, b, k).x, mp_sdf_smooth_intersect(a, b, k).x, mp_sdf_smooth_subtract(a, b, k).x);`,
+    ref: (p) => {
+      const [x, y, z] = [p[0]! / 4, p[1]! / 4, p[2]! / 4];
+      const a = mp.sdfBox(x, y, z, 1, 0.5, 0.8);
+      const b = mp.sdfSphere(x - 0.9, y, z, 0.7);
+      const k = Math.abs(p[3]!) / 32;
+      return [mp.sdfSubtract(mp.sdfUnion(a, b), mp.sdfIntersect(a, b))[0], mp.sdfSmoothUnion(a, b, k)[0], mp.sdfSmoothIntersect(a, b, k)[0], mp.sdfSmoothSubtract(a, b, k)[0]];
+    },
+  },
+  {
+    name: 'sdf round, shell, scale, displace, safe step',
+    modules: ['sdf/primitives', 'sdf/operators'],
+    kind: 'float',
+    input: 'point',
+    body: `let q = p.xyz / 4.0;
+  let s = 0.5 + abs(p.w) / 8.0;
+  let a = mp_sdf_shell(mp_sdf_round(mp_sdf_scale(mp_sdf_torus(q / s, 1.3, 0.4), s), 0.1), 0.05);
+  let d = mp_sdf_displace(a, q.x * q.y, 0.25, 3.5);
+  o = vec4f(a.x, d.x, d.y, mp_sdf_safe_step(d));`,
+    ref: (p) => {
+      const [x, y, z] = [p[0]! / 4, p[1]! / 4, p[2]! / 4];
+      const s = 0.5 + Math.abs(p[3]!) / 8;
+      const a = mp.sdfShell(mp.sdfRound(mp.sdfScale(mp.sdfTorus(x / s, y / s, z / s, 1.3, 0.4), s), 0.1), 0.05);
+      const d = mp.sdfDisplace(a, x * y, 0.25, 3.5);
+      return [a[0], d[0], d[1], mp.sdfSafeStep(d)];
+    },
+  },
+  {
     name: 'lod_octaves',
     modules: ['fractal/lod'],
     kind: 'float',

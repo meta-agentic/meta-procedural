@@ -57,3 +57,23 @@ export {
 } from './math/shape.ts';
 export type { WarpOptions, Warp2, Warp3, Jacobian2, Jacobian3 } from './vector/warp.ts';
 export { warp2d, warp3d, warpGradient2d, warpGradient3d, warpStretch2d, warpStretch3d } from './vector/warp.ts';
+export {
+  sdfSphere,
+  sdfBox,
+  sdfTorus,
+  sdfCapsule,
+  sdfCylinder,
+  sdfPlane,
+  sdfUnion,
+  sdfIntersect,
+  sdfSubtract,
+  sdfSmoothUnion,
+  sdfSmoothIntersect,
+  sdfSmoothSubtract,
+  sdfRound,
+  sdfShell,
+  sdfScale,
+  sdfDisplace,
+  sdfSafeStep,
+} from './sdf/sdf.ts';
+export type { Sdf } from './sdf/sdf.ts';
