@@ -41,7 +41,7 @@ Pre-2003 companions the later work assumes: Prusinkiewicz and Lindenmayer, *The 
 
 ## Sources with no ISBN that the field treats as canonical (all ○)
 
-- **Inigo Quilez's articles** (2002 on): distance functions, smooth minimum, domain warping, fBm, analytic noise derivatives, Voronoi variants. The de facto textbook for signed-distance modelling ([shape](02-shape.md)).
+- **Inigo Quilez's articles** (the distance-field material from 2008 on): distance functions, smooth minimum, domain warping, fBm, analytic noise derivatives, Voronoi variants. The de facto textbook for signed-distance modelling ([shape](02-shape.md)).
 - **Shadertoy** (Quilez and Jeremias, 2013 on): the public corpus of fragment-shader procedural work.
 - **SIGGRAPH course series**: *Advances in Real-Time Rendering in Games* (2006 on) and *Physically Based Shading in Theory and Practice* (2010 on). Most engine techniques in the [material](03-material.md), [terrain and water](04-terrain-and-water.md) and [sky](05-sky.md) chapters were published there, not in journals.
 - **GDC talks**: the record of what shipped (terrain, placement, world generation).

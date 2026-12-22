@@ -106,7 +106,7 @@ Every function takes a `u32` seed and exists as a WGSL module and a TypeScript r
 | 2015 | Dorn, Barnes, Lawrence, Weimer. Towards Automatic Band-Limited Procedural Shaders. CGF | A band-limited version of a shader as a continuous function of the sampling rate, by analytic convolution where an exact form exists and approximations where it does not | ✓ |
 | 2017 | Galerne, Leclaire, Moisan. Texton Noise. CGF | Any Gaussian texture as a sparse sum of a small bilinear "texton"; about 30 fetches | ✓ |
 | 2018 | Heitz, Neyret. High-Performance By-Example Noise using a Histogram-Preserving Blending Operator. PACMCGIT (HPG) | Tiling and blending; twenty times faster than procedural by-example noise | ✓ |
-| 2019 | Burley. On Histogram-Preserving Blending for Randomized Texture Tiling. JCGT 8(4) | The production refinement (clipping, exponentiated weights) | ○ |
+| 2019 | Burley. On Histogram-Preserving Blending for Randomized Texture Tiling. JCGT 8(4), pp. 31–53 | The production refinement (clipping, exponentiated weights); read in full for the [material](03-material.md) chapter | ✓ |
 | 2019 | Tricard, Efremov, Zanni, Neyret, Martínez, Lefebvre. Procedural Phasor Noise. ACM TOG (SIGGRAPH) | Phase field with controllable profile and full contrast | ✓ |
 | 2019 | Tavernier, Neyret, Vergne, Thollot. Making Gabor Noise Fast and Normalized. Eurographics short | 17 to 24 times faster Gabor noise from implementation changes | ✓ |
 | 2020 | Jarzynski, Olano. Hash Functions for GPU Rendering. JCGT 9(3) | Measured quality and speed of shader hashes; the `pcg` family. Read in full; see [substrate](00-substrate.md) | ✓ |
