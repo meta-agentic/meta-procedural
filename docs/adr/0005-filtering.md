@@ -62,7 +62,7 @@ A 3D noise on a plane has the spectrum of its slice, which is what the "on a pla
    | Tier | Functions | How | Cost |
    |---|---|---|---|
    | Exact | value and gradient noise, 2D and 3D | closed form over 3 lattice points per axis, for a footprint up to 1; returns the mean and its gradient | 9 hashes in place of 4 in 2D, 27 in place of 8 in 3D |
-   | Approximate | simplex noise | chosen by measurement when it is built; the candidates are the second-order form (value plus *w*²/24 times the analytic Laplacian, almost free, good to about *w* = ¼) and four taps (about four times the cost, 5.6% at *w* = ½); the function states its error against the supersampled mean and the footprint up to which it holds | one to four evaluations |
+   | Approximate | simplex noise, 2D and 3D | two-point Gauss-Legendre quadrature on each axis: the average of the noise and of its gradient at *p* ± *w*/(2√3) per axis. Chosen by measurement over the second-order form (value plus *w*²/24 times the Laplacian), which is cheaper but already 15% off at *w* = ½. The stated error, against the supersampled mean as a share of the unfiltered rms, is 0.3% at *w* = ¼, 4% at ½ and 12% at ¾, the footprint up to which it holds | 4 evaluations in 2D, 8 in 3D |
    | Fade only | functions that are not linear in the noise: ridged, damped, cellular, phasor | octave weights; stated as a fade, never as a mean | unchanged |
 
    Gabor noise has its own analytic filter, with a Gaussian in place of the box; it gets its own record when it is built.
@@ -91,7 +91,18 @@ For gradient noise the linear fade is within a few percent of the best constant 
 
 The calibrated clamp of rule 6 and `fractalAmplitude`, in both implementations, with a conformance case and unit tests; gallery row 8 draws it.
 
-Not built: the approximate tier (simplex noise), periodic filtered forms, and a width per axis.
+The approximate tier: `filteredSimplex2d`, `filteredSimplex3d`, and their fBm through `filteredFbm*`, in both implementations, with the tests of rule 7. Measured in 2D against a 24 × 24 supersampled mean, as a share of the unfiltered rms (3D is within a point of these):
+
+| w | rms of the true mean | Unfiltered | Laplacian form | 4 taps (built) | 9 taps |
+|---|---|---|---|---|---|
+| ¼ | 89% | 13% | 1.2% | 0.3% | 0.0% |
+| ½ | 65% | 43% | 15% | 3.7% | 0.3% |
+| ¾ | 44% | 71% | 61% | 12% | 1.7% |
+| 1 | 30% | 89% | 146% | 24% | 5.6% |
+
+Beyond ¾ the taps stay at ¾ and the result fades linearly to zero at 1½; of the fades tried this has the lowest worst error, 17% of the unfiltered rms (at *w* = 1 to 1½, where the true mean still carries 30% to 17%).
+
+Not built: periodic filtered forms, and a width per axis.
 
 ## Consequences
 

@@ -13,6 +13,7 @@ export {
   FILTER_FOOTPRINT_MAX,
 } from './noise/filtered.ts';
 export type { FilteredNoise2, FilteredNoise3 } from './noise/filtered.ts';
+export { filteredSimplex2d, filteredSimplex3d, FILTER_SIMPLEX_FOOTPRINT_MAX } from './noise/filtered-simplex.ts';
 export {
   simplex2d,
   simplex3d,
