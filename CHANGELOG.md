@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- Filtered simplex noise (`filteredSimplex2d`, `filteredSimplex3d`; WGSL `mp_filtered_simplex2d`, `mp_filtered_simplex3d`, module `noise/filtered-simplex`) and its fBm (`fractal-filtered/simplex2d`, `fractal-filtered/simplex3d`): an approximation of the mean over the footprint, with its gradient, by two-point Gauss-Legendre quadrature on each axis. Its error against the true mean is stated and tested: 0.3% of the unfiltered rms at a footprint of ¼, 4% at ½, 12% at ¾; beyond ¾ it fades to zero at 1½.
 - The octave clamp, calibrated: `lodOctaves` takes an optional band edge (WGSL `mp_lod_octaves_band`), and `BAND_EDGE_VALUE`, `BAND_EDGE_GRADIENT`, `BAND_EDGE_SIMPLEX` give each basis's measured one (0.89, 1.15, 1.84 cycles per unit). The default, 1, leaves every earlier result unchanged.
 - `fractalAmplitude(octaves, gain)` (WGSL `mp_fractal_amplitude`): the amplitude fBm divides by. Multiplying clamped fBm by fractalAmplitude(clamped) / fractalAmplitude(max) keeps the contrast of the full fractal, where before it rose as octaves were dropped.
 - `npm run bench`: per-function GPU timings, every conformance case over 2^20 samples, in nanoseconds per sample (`--markdown` prints a table). `MP_GPU=hardware` runs it, and `npm run conformance`, on the machine's own GPU through the installed Google Chrome instead of SwiftShader.
