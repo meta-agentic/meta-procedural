@@ -130,6 +130,7 @@ Every function returns a pair: the signed distance (negative inside) and a Lipsc
 | `sdfRound(a, r)` · `sdfShell(a, t)` | `mp_sdf_round(a, r)` · `mp_sdf_shell(a, t)` | `sdf/operators` | The surface moved outwards by r; a shell of half-thickness t around it. Bound unchanged |
 | `sdfScale(a, s)` | `mp_sdf_scale(a, s)` | `sdf/operators` | For a field evaluated at p/s: the distance multiplied back by s. Bound unchanged |
 | `sdfDisplace(a, value, amplitude, gradientBound)` | `mp_sdf_displace(a, value, amplitude, gradient_bound)` | `sdf/operators` | The surface displaced by amplitude · value, where value's gradient is no longer than gradientBound. Bound: lip + \|amplitude\| · gradientBound |
+| `sdfUnit(a)` | `mp_sdf_unit(a)` | `sdf/operators` | The same surface as a field of bound 1: d / lip. Applied to a steep member before a union, it keeps the exact members' full step and their shadows and occlusion |
 | `sdfSafeStep(a)` | `mp_sdf_safe_step(a)` | `sdf/operators` | \|d\| / lip: the largest step that cannot cross the surface |
 
 ### Light from the field

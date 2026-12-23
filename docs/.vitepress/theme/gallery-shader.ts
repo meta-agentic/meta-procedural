@@ -40,6 +40,10 @@ export const TILES: { name: string; fn: string }[] = [
   { name: 'the same, octaves clamped and rescaled', fn: 'mp_lod_octaves_band' },
   { name: 'the same, averaged over each pixel', fn: 'mp_filtered_fbm_gradient2d' },
   { name: 'the same, averaged over twice the pixel', fn: 'mp_filtered_fbm_gradient2d' },
+  { name: 'a blended shape, sphere-traced and lit', fn: 'mp_trace_step' },
+  { name: 'field evaluations per ray (white: 96)', fn: 'mp_trace_step' },
+  { name: 'the shape displaced by fBm, traced with its bound', fn: 'mp_sdf_displace' },
+  { name: 'evaluations per ray, displaced', fn: 'mp_fbm_gradient_bound' },
 ];
 
 export const TILE_NAMES = TILES.map((t) => t.name);
@@ -75,12 +79,72 @@ fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
 // The knots of the spline tile: two plateaus joined by steep ramps.
 const SPLINE_KNOTS = array<f32, 8>(0.0, 0.0, 0.08, 0.42, 0.5, 0.92, 1.0, 1.0);
 
+// Row 9: a distance field. A box blended with a sphere, on a ground plane;
+// rough displaces the shape by three octaves of fBm and declares the bound
+// that keeps it safe to trace.
+fn shape_scene(q: vec3f, rough: bool) -> vec2f {
+  var shape = mp_sdf_smooth_union(mp_sdf_box(q, vec3f(0.9, 0.45, 0.7)), mp_sdf_sphere(q - vec3f(0.7, 0.25, 0.0), 0.6), 0.3);
+  if (rough) {
+    let bound = 3.0 * mp_fbm_gradient_bound(MP_GRADIENT_BOUND_SIMPLEX3D, 3.0, 2.0, 0.5);
+    // Divided by its bound, so the exact ground plane keeps its full step.
+    shape = mp_sdf_unit(mp_sdf_displace(shape, mp_fbm_simplex3d(3.0 * q, 20u + P.seed, 3.0, 2.0, 0.5).x, 0.08, bound));
+  }
+  return mp_sdf_union(shape, mp_sdf_plane(q, vec3f(0.0, 1.0, 0.0), -0.6));
+}
+
+// The tile seen from a camera above and in front of the shape: traced, then
+// either lit (normal, soft shadow, ambient occlusion) or shown as the number
+// of field evaluations the ray spent.
+fn shape_tile(p: vec2f, rough: bool, count: bool) -> f32 {
+  let uv = (p - 4.0) / 4.0;
+  let origin = vec3f(0.0, 1.2, -4.5);
+  let forward = normalize(vec3f(0.0, -1.0, 4.5));
+  let up = vec3f(0.0, forward.z, -forward.y);
+  let ray = normalize(1.8 * forward + uv.x * vec3f(1.0, 0.0, 0.0) - uv.y * up);
+  var tr = mp_trace_begin(0.0);
+  var evaluations = 0.0;
+  for (var i = 0; i < 96 && tr.status == MP_TRACE_MARCHING; i++) {
+    tr = mp_trace_step(tr, shape_scene(origin + tr.t * ray, rough), 20.0, 0.002, 0.001, MP_TRACE_BETA);
+    evaluations += 1.0;
+  }
+  if (count) {
+    return evaluations / 96.0;
+  }
+  if (tr.status == MP_TRACE_MISS) {
+    return 0.8;
+  }
+  let hit = origin + tr.t * ray;
+  var d = vec4f(0.0);
+  for (var i = 0u; i < 4u; i++) {
+    d[i] = shape_scene(hit + 0.002 * mp_sdf_normal_offset(i), rough).x;
+  }
+  let normal = mp_sdf_normal(d);
+  // The light turns about the vertical axis with time.
+  let a = 0.5 * P.time;
+  let l0 = vec3f(0.48795003647426655, 0.7807200583588265, -0.39036002917941326);
+  let light = vec3f(l0.x * cos(a) - l0.z * sin(a), l0.y, l0.x * sin(a) + l0.z * cos(a));
+  let start = hit + 0.02 * normal;
+  var sh = mp_shadow_begin(0.02);
+  for (var i = 0; i < 32 && sh.status == MP_TRACE_MARCHING; i++) {
+    sh = mp_shadow_step(sh, shape_scene(start + sh.t * light, rough), 8.0, 10.0, 0.001);
+  }
+  var occlusion = 0.0;
+  for (var i = 0u; i < MP_SDF_AO_SAMPLES; i++) {
+    occlusion = mp_sdf_ao_add(occlusion, i, shape_scene(hit + mp_sdf_ao_distance(i, 0.4) * normal, rough), 0.4);
+  }
+  return 0.08 + 0.92 * (1.0 - occlusion) * (0.25 + 0.75 * max(dot(normal, light), 0.0) * min(sh.light, 1.0));
+}
+
 // p is the sample in noise units and pix the width of a pixel in the same units.
 fn tile_value(t: u32, p: vec2f, pix: f32) -> f32 {
   let s = P.seed;
   let d = vec2f(0.70710678, 0.70710678);
   switch t {
     case 0u: { return 0.5 + 0.5 * mp_value2d(p, 1u + s).x; }
+    case 32u: { return shape_tile(p, false, false); }
+    case 33u: { return shape_tile(p, false, true); }
+    case 34u: { return shape_tile(p, true, false); }
+    case 35u: { return shape_tile(p, true, true); }
     case 1u: { return 0.5 + 0.5 * mp_gradient2d(p, 1u + s).x; }
     case 2u: { return 0.5 + 0.5 * mp_simplex2d(p, 1u + s).x; }
     case 3u: { return 0.5 + 0.9 * mp_fbm_simplex2d(p / 2.0, 1u + s, 6.0, 2.0, 0.5).x; }
@@ -179,5 +243,6 @@ export function galleryShader(): string {
     'fractal/simplex2d', 'fractal/simplex3d', 'fractal/gradient2d',
     'curl/simplex2d', 'sparse/gabor', 'noise/simplex-periodic', 'noise/simplex4d', 'math/shape', 'warp/simplex2d',
     'noise/filtered', 'fractal-filtered/gradient2d', 'fractal/lod',
+    'sdf/primitives', 'sdf/operators', 'sdf/trace', 'sdf/light', 'noise/bounds',
   ) + layout;
 }

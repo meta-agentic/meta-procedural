@@ -21,6 +21,7 @@ The [layer contract](../architecture.md#4-the-layer-contract) asks every functio
    | round, shell | unchanged |
    | uniform scale by *s* (the field evaluated at *p*/*s*, times *s*) | unchanged |
    | displacement by *a* · *v*(*p*), with \|∇*v*\| ≤ *G* | *L* + \|*a*\| *G* |
+   | unit (the field divided by its bound) | 1 |
 
 4. **The safe step is |*d*| / *L*.** A tracer divides by the bound it was handed; it does not carry a factor of its own.
 5. **The bound is tested, not trusted.** A unit test samples the slope of random compositions over close and distant pairs of points and fails when one exceeds its declared bound. A companion test declares a bound that is too small on purpose and fails if the check does not catch it.
@@ -54,6 +55,8 @@ Gradient bounds of the lattice noises, so that noise can displace a traced shape
 `fbmGradientBound` gives the bound of fBm over a basis. It grows with the octave count (4 times the basis bound at 8 octaves, lacunarity 2, gain ½, before the frequency of the first octave), so a tracer through a fractal surface takes short steps: the bound is global, and a local bound is the known remedy (segment tracing), not built.
 
 Light from the field (`sdf/light`): the normal from four samples on a tetrahedron (first order in the sample distance), a soft shadow as a stepper with the closest approach between samples estimated from two radii, and ambient occlusion from five samples along the normal. The shadow and the occlusion read the field as a distance: a test checks that a field that is only a bound darkens them and never lightens them.
+
+The unit operator divides a field by its bound: the same surface with bound 1. Applied to a steep member before a union, it keeps the full step of the exact members, and their light; the gallery's displaced shape on a ground plane uses it.
 
 Not built: operators on the domain (warp, repetition, non-uniform scale, twist); 2D primitives; gradient bounds for the periodic simplex, cellular and sparse-convolution noises; local bounds; analytic normals through the operators.
 

@@ -1,5 +1,5 @@
 /**
- * The thirty-two gallery tiles, evaluated with the TypeScript reference. The static
+ * The thirty-six gallery tiles, evaluated with the TypeScript reference. The static
  * gallery (scripts/render-gallery.ts) draws them; the live gallery's shader
  * (docs/.vitepress/theme/gallery-shader.ts) draws the same functions with the
  * same seeds and parameters, and conformance/gallery.ts checks that it does.
@@ -33,11 +33,72 @@ import {
   value2dPeriodic,
   warp2d,
   warpStretch2d,
+  sdfBox,
+  sdfSphere,
+  sdfPlane,
+  sdfUnion,
+  sdfSmoothUnion,
+  sdfDisplace,
+  sdfUnit,
+  sdfNormal,
+  sdfAmbientOcclusion,
+  shadowBegin,
+  shadowStep,
+  traceBegin,
+  traceStep,
+  fbmGradientBound,
+  GRADIENT_BOUND_SIMPLEX3D,
+  TRACE_MARCHING,
+  TRACE_MISS,
 } from '../src/index.ts';
+import type { Sdf } from '../src/index.ts';
 
 const SPLINE_KNOTS = [0, 0, 0.08, 0.42, 0.5, 0.92, 1, 1];
 const WARP = { amplitude: 1.5, frequency: 0.35, octaves: 2 };
 const FBM5 = { octaves: 5 };
+
+/** Row 9's distance field: a box blended with a sphere on a ground plane, optionally displaced by fBm. */
+function shapeScene(x: number, y: number, z: number, rough: boolean): Sdf {
+  let shape = sdfSmoothUnion(sdfBox(x, y, z, 0.9, 0.45, 0.7), sdfSphere(x - 0.7, y - 0.25, z, 0.6), 0.3);
+  if (rough) {
+    const bound = 3 * fbmGradientBound(GRADIENT_BOUND_SIMPLEX3D, 3, 2, 0.5);
+    shape = sdfUnit(sdfDisplace(shape, fbm3d(simplex3d, 3 * x, 3 * y, 3 * z, 20, { octaves: 3 })[0], 0.08, bound));
+  }
+  return sdfUnion(shape, sdfPlane(x, y, z, 0, 1, 0, -0.6));
+}
+
+/** Row 9's tile: the scene traced from a fixed camera, lit, or shown as field evaluations per ray. */
+function shapeTile(px: number, py: number, rough: boolean, count: boolean): number {
+  const u = (px - 4) / 4;
+  const v = (py - 4) / 4;
+  const fl = Math.hypot(1, 4.5);
+  const forward = [0, -1 / fl, 4.5 / fl];
+  const up = [0, forward[2]!, -forward[1]!];
+  const r = [1.8 * forward[0]! + u, 1.8 * forward[1]! - v * up[1]!, 1.8 * forward[2]! - v * up[2]!];
+  const rl = Math.hypot(r[0]!, r[1]!, r[2]!);
+  const ray = r.map((c) => c / rl);
+  const origin = [0, 1.2, -4.5];
+  const scene = (x: number, y: number, z: number): Sdf => shapeScene(x, y, z, rough);
+  let tr = traceBegin(0);
+  let evaluations = 0;
+  for (let i = 0; i < 96 && tr.status === TRACE_MARCHING; i++) {
+    tr = traceStep(tr, scene(origin[0]! + tr.t * ray[0]!, origin[1]! + tr.t * ray[1]!, origin[2]! + tr.t * ray[2]!), 20, 0.002, 0.001);
+    evaluations++;
+  }
+  if (count) return evaluations / 96;
+  if (tr.status === TRACE_MISS) return 0.8;
+  const hit = origin.map((c, k) => c + tr.t * ray[k]!);
+  const normal = sdfNormal(scene, hit[0]!, hit[1]!, hit[2]!, 0.002);
+  const light = [0.48795003647426655, 0.7807200583588265, -0.39036002917941326];
+  const from = hit.map((c, k) => c + 0.02 * normal[k]!);
+  let sh = shadowBegin(0.02);
+  for (let i = 0; i < 32 && sh.status === TRACE_MARCHING; i++) {
+    sh = shadowStep(sh, scene(from[0]! + sh.t * light[0]!, from[1]! + sh.t * light[1]!, from[2]! + sh.t * light[2]!), 8, 10, 0.001);
+  }
+  const ambient = sdfAmbientOcclusion(scene, hit[0]!, hit[1]!, hit[2]!, normal[0], normal[1], normal[2], 0.4);
+  const diffuse = Math.max(normal[0] * light[0]! + normal[1] * light[1]! + normal[2] * light[2]!, 0);
+  return 0.08 + 0.92 * ambient * (0.25 + 0.75 * diffuse * Math.min(sh.light, 1));
+}
 
 /** A tile maps a point of [0, 8)^2, and the width of a pixel in the same units, to a grey level in [0, 1]. */
 export const GALLERY_TILES: ((x: number, y: number, pix: number) => number)[] = [
@@ -135,4 +196,10 @@ export const GALLERY_TILES: ((x: number, y: number, pix: number) => number)[] = 
     const r = Math.hypot(x, y);
     return 0.5 + 0.9 * filteredFbm2d(filteredGradient2d, 0.5 * x * r, 0.5 * y * r, 2 * r * pix, 16, FBM5)[0];
   },
+  // Row 9: a distance field, sphere-traced: lit, and as the number of field
+  // evaluations each ray spent; then the same shape displaced by fBm.
+  (x, y) => shapeTile(x, y, false, false),
+  (x, y) => shapeTile(x, y, false, true),
+  (x, y) => shapeTile(x, y, true, false),
+  (x, y) => shapeTile(x, y, true, true),
 ];
