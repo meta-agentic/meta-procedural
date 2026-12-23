@@ -53,7 +53,9 @@ Gradient bounds of the lattice noises, so that noise can displace a traced shape
 
 `fbmGradientBound` gives the bound of fBm over a basis. It grows with the octave count (4 times the basis bound at 8 octaves, lacunarity 2, gain ½, before the frequency of the first octave), so a tracer through a fractal surface takes short steps: the bound is global, and a local bound is the known remedy (segment tracing), not built.
 
-Not built: normals, soft shadows and ambient occlusion from the march; operators on the domain (warp, repetition, non-uniform scale, twist); 2D primitives; gradient bounds for the periodic simplex, cellular and sparse-convolution noises; local bounds.
+Light from the field (`sdf/light`): the normal from four samples on a tetrahedron (first order in the sample distance), a soft shadow as a stepper with the closest approach between samples estimated from two radii, and ambient occlusion from five samples along the normal. The shadow and the occlusion read the field as a distance: a test checks that a field that is only a bound darkens them and never lightens them.
+
+Not built: operators on the domain (warp, repetition, non-uniform scale, twist); 2D primitives; gradient bounds for the periodic simplex, cellular and sparse-convolution noises; local bounds; analytic normals through the operators.
 
 ## Consequences
 

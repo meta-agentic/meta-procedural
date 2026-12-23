@@ -624,6 +624,57 @@ export const cases: Case[] = [
     ],
   },
   {
+    name: 'sdf normal and ambient occlusion of a blended scene',
+    modules: ['sdf/primitives', 'sdf/operators', 'sdf/light'],
+    kind: 'float',
+    input: 'point',
+    body: `let q = p.xyz / 6.0;
+  var d = vec4f(0.0);
+  for (var i = 0u; i < 4u; i++) {
+    let s = q + 0.01 * mp_sdf_normal_offset(i);
+    d[i] = mp_sdf_smooth_union(mp_sdf_box(s, vec3f(1.0, 0.5, 0.8)), mp_sdf_sphere(s - vec3f(0.9, 0.0, 0.0), 0.7), 0.3).x;
+  }
+  let n = mp_sdf_normal(d);
+  var occlusion = 0.0;
+  for (var i = 0u; i < MP_SDF_AO_SAMPLES; i++) {
+    let s = q + mp_sdf_ao_distance(i, 0.6) * n;
+    occlusion = mp_sdf_ao_add(occlusion, i, mp_sdf_smooth_union(mp_sdf_box(s, vec3f(1.0, 0.5, 0.8)), mp_sdf_sphere(s - vec3f(0.9, 0.0, 0.0), 0.7), 0.3), 0.6);
+  }
+  o = vec4f(n, 1.0 - occlusion);`,
+    ref: (p) => {
+      const scene = (x: number, y: number, z: number) => mp.sdfSmoothUnion(mp.sdfBox(x, y, z, 1, 0.5, 0.8), mp.sdfSphere(x - 0.9, y, z, 0.7), 0.3);
+      const [x, y, z] = [p[0]! / 6, p[1]! / 6, p[2]! / 6];
+      const n = mp.sdfNormal(scene, x, y, z, 0.01);
+      return [n[0], n[1], n[2], mp.sdfAmbientOcclusion(scene, x, y, z, n[0], n[1], n[2], 0.6)];
+    },
+  },
+  {
+    name: 'soft shadow of a ball, 48 steps',
+    modules: ['sdf/primitives', 'sdf/light'],
+    kind: 'float',
+    input: 'point',
+    body: `let origin = vec3f(p.x / 4.0, 0.0, p.z / 4.0);
+  let direction = normalize(vec3f(p.y / 64.0, 1.0, p.w / 64.0));
+  var s = mp_shadow_begin(0.01);
+  var n = 0.0;
+  for (var i = 0; i < 48 && s.status == MP_TRACE_MARCHING; i++) {
+    s = mp_shadow_step(s, mp_sdf_sphere(origin + s.t * direction - vec3f(0.0, 2.0, 0.0), 1.0), 10.0, 8.0, 0.0001);
+    n += 1.0;
+  }
+  o = vec4f(min(s.light, 1.0), f32(s.status), n, s.t);`,
+    ref: (p) => {
+      const d = [p[1]! / 64, 1, p[3]! / 64];
+      const l = Math.hypot(d[0]!, d[1]!, d[2]!);
+      let s = mp.shadowBegin(0.01);
+      let n = 0;
+      for (let i = 0; i < 48 && s.status === mp.TRACE_MARCHING; i++) {
+        s = mp.shadowStep(s, mp.sdfSphere(p[0]! / 4 + (s.t * d[0]!) / l, (s.t * d[1]!) / l - 2, p[2]! / 4 + (s.t * d[2]!) / l, 1), 10, 8, 0.0001);
+        n++;
+      }
+      return [Math.min(s.light, 1), s.status, n, s.t];
+    },
+  },
+  {
     name: 'gradient bounds, fbm_gradient_bound',
     modules: ['noise/bounds', 'fractal/lod'],
     kind: 'float',

@@ -81,3 +81,5 @@ export { TRACE_MARCHING, TRACE_HIT, TRACE_MISS, TRACE_BETA, traceBegin, traceSte
 export type { Trace, SphereTraceOptions } from './sdf/trace.ts';
 export { GRADIENT_BOUND_VALUE, GRADIENT_BOUND_GRADIENT2D, GRADIENT_BOUND_GRADIENT3D, GRADIENT_BOUND_SIMPLEX2D, GRADIENT_BOUND_SIMPLEX3D } from './noise/bounds.ts';
 export { fbmGradientBound } from './fractal/fractal.ts';
+export { SDF_NORMAL_OFFSETS, sdfNormalFrom, sdfNormal, shadowBegin, shadowStep, softShadow, SDF_AO_SAMPLES, sdfAoDistance, sdfAoAdd, sdfAmbientOcclusion } from './sdf/light.ts';
+export type { Shadow } from './sdf/light.ts';
