@@ -36,3 +36,23 @@ fn mp_fractal_amplitude(octaves: f32, gain: f32) -> f32 {
   }
   return sum;
 }
+
+// The gradient bound of fBm over a basis whose gradient bound is basis_bound
+// (noise/bounds): basis_bound * sum(gain^i lacunarity^i w_i) / sum(gain^i w_i).
+fn mp_fbm_gradient_bound(basis_bound: f32, octaves: f32, lacunarity: f32, gain: f32) -> f32 {
+  var slope = 0.0;
+  var norm = 0.0;
+  var amp = 1.0;
+  var freq = 1.0;
+  for (var i = 0; i < i32(ceil(octaves)); i++) {
+    let a = amp * clamp(octaves - f32(i), 0.0, 1.0);
+    slope += a * freq;
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  if (norm == 0.0) {
+    return 0.0;
+  }
+  return basis_bound * slope / norm;
+}

@@ -29,6 +29,7 @@
     "build": "node scripts/build-wgsl.mjs --emit dist/wgsl && tsc -p tsconfig.build.json",
     "gallery": "node scripts/render-gallery.ts",
     "spectrum": "node scripts/measure-spectrum.ts",
+    "bounds": "node scripts/gradient-bounds.ts",
     "check": "npm run wgsl:check && npm run typecheck && npm test",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",

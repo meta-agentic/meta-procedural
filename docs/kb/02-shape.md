@@ -144,7 +144,7 @@ When the field is stored instead of evaluated, the container is a sparse hierarc
 
 ## In the library
 
-Built ([ADR 0006](../adr/0006-distance-fields.md)): six primitives, the sharp and smooth Booleans, round, shell, uniform scale and displacement, each carrying its Lipschitz bound, and a sphere tracer with automatic relaxation and the overlap test, which spent 21 to 28% fewer field evaluations than plain tracing on three measured scenes. Not built: the declaration of exactness per operator, repetition, warp, gradients, shadows. The plan ([roadmap, M1](../roadmap.md#m1--surface)), with what the reading of December 2026 fixes for each piece:
+Built ([ADR 0006](../adr/0006-distance-fields.md)): six primitives, the sharp and smooth Booleans, round, shell, uniform scale and displacement, each carrying its Lipschitz bound, and a sphere tracer with automatic relaxation and the overlap test, which spent 21 to 28% fewer field evaluations than plain tracing on three measured scenes. The lattice noises state their gradient bound, so a shape displaced by noise or fBm is traced safely. Not built: the declaration of exactness per operator, repetition, warp, gradients, shadows, local bounds. The plan ([roadmap, M1](../roadmap.md#m1--surface)), with what the reading of December 2026 fixes for each piece:
 
 | Piece | Contract clause it exercises | From the reading |
 |---|---|---|

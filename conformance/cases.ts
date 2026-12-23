@@ -624,6 +624,19 @@ export const cases: Case[] = [
     ],
   },
   {
+    name: 'gradient bounds, fbm_gradient_bound',
+    modules: ['noise/bounds', 'fractal/lod'],
+    kind: 'float',
+    input: 'point',
+    body: 'o = vec4f(mp_fbm_gradient_bound(MP_GRADIENT_BOUND_SIMPLEX3D, abs(p.x) * 0.5, 2.0, 0.5), mp_fbm_gradient_bound(MP_GRADIENT_BOUND_VALUE, abs(p.y) * 0.5, 1.9, 0.65), MP_GRADIENT_BOUND_GRADIENT2D + MP_GRADIENT_BOUND_GRADIENT3D, MP_GRADIENT_BOUND_SIMPLEX2D);',
+    ref: (p) => [
+      mp.fbmGradientBound(mp.GRADIENT_BOUND_SIMPLEX3D, Math.abs(p[0]!) * 0.5, 2, 0.5),
+      mp.fbmGradientBound(mp.GRADIENT_BOUND_VALUE, Math.abs(p[1]!) * 0.5, 1.9, 0.65),
+      mp.GRADIENT_BOUND_GRADIENT2D + mp.GRADIENT_BOUND_GRADIENT3D,
+      mp.GRADIENT_BOUND_SIMPLEX2D,
+    ],
+  },
+  {
     name: 'gabor2d, gabor2d_iso',
     modules: ['sparse/gabor'],
     kind: 'float',

@@ -132,6 +132,17 @@ Every function returns a pair: the signed distance (negative inside) and a Lipsc
 | `sdfDisplace(a, value, amplitude, gradientBound)` | `mp_sdf_displace(a, value, amplitude, gradient_bound)` | `sdf/operators` | The surface displaced by amplitude · value, where value's gradient is no longer than gradientBound. Bound: lip + \|amplitude\| · gradientBound |
 | `sdfSafeStep(a)` | `mp_sdf_safe_step(a)` | `sdf/operators` | \|d\| / lip: the largest step that cannot cross the surface |
 
+### Gradient bounds, for displacement by noise
+
+`sdfDisplace` needs a bound of the gradient of the field it adds. For the lattice noises that bound is a constant of the basis: the largest gradient it can have at any point and for any seed, derived by `npm run bounds`. A noise sampled at k · p has k times the bound.
+
+| TypeScript | WGSL | Module | Value |
+|---|---|---|---|
+| `GRADIENT_BOUND_VALUE` | `MP_GRADIENT_BOUND_VALUE` | `noise/bounds` | 3.75, for `value2d` and `value3d` and their periodic forms |
+| `GRADIENT_BOUND_GRADIENT2D` · `GRADIENT_BOUND_GRADIENT3D` | `MP_GRADIENT_BOUND_GRADIENT2D` · `MP_GRADIENT_BOUND_GRADIENT3D` | `noise/bounds` | 2.9262 · 3.2243, and their periodic forms |
+| `GRADIENT_BOUND_SIMPLEX2D` · `GRADIENT_BOUND_SIMPLEX3D` | `MP_GRADIENT_BOUND_SIMPLEX2D` · `MP_GRADIENT_BOUND_SIMPLEX3D` | `noise/bounds` | 7.3485 · 7.8027 |
+| `fbmGradientBound(basisBound, octaves, lacunarity, gain)` | `mp_fbm_gradient_bound(basis_bound, octaves, lacunarity, gain)` | `fractal/lod` | The bound of fBm over that basis: basisBound · Σ gainⁱ lacunarityⁱ / Σ gainⁱ |
+
 ### Sphere tracing
 
 The tracer is a stepper: it never calls the field. Evaluate the field at the tracer's point, hand the result to the step function, and repeat while it is marching. Steps are relaxed automatically (Bán and Valasek 2023) and checked, so the trace is correct for any field that declares a true bound.

@@ -79,3 +79,5 @@ export {
 export type { Sdf } from './sdf/sdf.ts';
 export { TRACE_MARCHING, TRACE_HIT, TRACE_MISS, TRACE_BETA, traceBegin, traceStep, sphereTrace } from './sdf/trace.ts';
 export type { Trace, SphereTraceOptions } from './sdf/trace.ts';
+export { GRADIENT_BOUND_VALUE, GRADIENT_BOUND_GRADIENT2D, GRADIENT_BOUND_GRADIENT3D, GRADIENT_BOUND_SIMPLEX2D, GRADIENT_BOUND_SIMPLEX3D } from './noise/bounds.ts';
+export { fbmGradientBound } from './fractal/fractal.ts';

@@ -283,3 +283,26 @@ export function fractalAmplitude(octaves: number, gain: number): number {
   }
   return sum;
 }
+
+/**
+ * The gradient bound of fBm over a basis whose gradient bound is `basisBound`
+ * (see noise/bounds): octave i has amplitude gain^i and frequency
+ * lacunarity^i, and fBm divides by the sum of the amplitudes, so the bound is
+ * basisBound * sum(gain^i lacunarity^i w_i) / sum(gain^i w_i). It grows with
+ * the octave count whenever gain * lacunarity >= 1: the fine octaves are what
+ * make a fractal steep.
+ */
+export function fbmGradientBound(basisBound: number, octaves: number, lacunarity: number, gain: number): number {
+  let slope = 0;
+  let norm = 0;
+  let amp = 1;
+  let freq = 1;
+  for (let i = 0; i < Math.ceil(octaves); i++) {
+    const a = amp * octaveWeight(octaves, i);
+    slope += a * freq;
+    norm += a;
+    amp *= gain;
+    freq *= lacunarity;
+  }
+  return norm === 0 ? 0 : (basisBound * slope) / norm;
+}
