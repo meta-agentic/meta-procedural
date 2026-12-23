@@ -134,6 +134,16 @@ export function sdfDisplace(a: Sdf, value: number, amplitude: number, gradientBo
   return [a[0] + amplitude * value, a[1] + Math.abs(amplitude) * gradientBound];
 }
 
+/**
+ * The same surface as a field of Lipschitz bound 1: d / lip. Apply it to a
+ * steep member before a union, so the union's bound is not raised for the
+ * members that are exact: min(a / lip, b) keeps b's full step where
+ * union(a, b) would divide it by lip too.
+ */
+export function sdfUnit(a: Sdf): Sdf {
+  return [a[0] / a[1], 1];
+}
+
 /** The largest step a tracer may take from a point where the field reads `a`: |d| / lip. */
 export function sdfSafeStep(a: Sdf): number {
   return Math.abs(a[0]) / a[1];

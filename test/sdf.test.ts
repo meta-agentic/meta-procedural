@@ -103,6 +103,18 @@ test('the bound check catches a composition that understates its bound', () => {
   assert.ok(steepest(g, 3) <= at(g, [0, 0, 0])[1]);
 });
 
+test('sdfUnit keeps the surface and the safe step, with bound 1, and tightens a union', () => {
+  const steep: Sdf = [0.8, 4];
+  assert.deepEqual(mp.sdfUnit(steep), [0.2, 1]);
+  assert.equal(mp.sdfSafeStep(mp.sdfUnit(steep)), mp.sdfSafeStep(steep));
+  assert.equal(Math.sign(mp.sdfUnit([-0.8, 4])[0]), -1);
+  // Far from the steep member, an exact member keeps its whole step.
+  const ground: Sdf = [0.5, 1];
+  assert.equal(mp.sdfSafeStep(mp.sdfUnion(steep, ground)), 0.125);
+  assert.equal(mp.sdfSafeStep(mp.sdfUnion(mp.sdfUnit(steep), ground)), 0.2);
+  assert.equal(mp.sdfSafeStep(mp.sdfUnion(mp.sdfUnit([8, 4]), ground)), 0.5);
+});
+
 test('smooth operators: equal to the sharp ones away from the blend, within k / 4 of them inside it', () => {
   const r = rng(9);
   for (let i = 0; i < 2000; i++) {

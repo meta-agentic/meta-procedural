@@ -66,6 +66,13 @@ fn mp_sdf_displace(a: vec2f, value: f32, amplitude: f32, gradient_bound: f32) ->
   return vec2f(a.x + amplitude * value, a.y + abs(amplitude) * gradient_bound);
 }
 
+// The same surface as a field of Lipschitz bound 1: d / lip. Apply it to a
+// steep member before a union, so the union's bound is not raised for the
+// members that are exact.
+fn mp_sdf_unit(a: vec2f) -> vec2f {
+  return vec2f(a.x / a.y, 1.0);
+}
+
 // The largest step a tracer may take from a point where the field reads a.
 fn mp_sdf_safe_step(a: vec2f) -> f32 {
   return abs(a.x) / a.y;
