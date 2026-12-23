@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- Operators on the domain of a distance field (WGSL module `sdf/domain`): repetition that stays exact (`sdfRepeat`, `repeatCandidate`, `mp_repeat_local`, `mp_repeat_cell`), non-uniform scale (`sdfStretch`) and warp (`sdfWarp`, `warpStretchBound`), each with the bound it leaves.
 - `sdfUnit` (`mp_sdf_unit`): a field divided by its Lipschitz bound, the same surface with bound 1, so a steep member does not shorten the steps of the exact members it is united with.
 - Gallery row 9: a distance field sphere-traced in the fragment shader, lit with a normal, a soft shadow and ambient occlusion; the same shape displaced by fBm and traced with its declared bound; and the field evaluations per ray of each. The shader agrees with the reference pixel for pixel.
 - Light from a distance field (WGSL module `sdf/light`): the normal from four samples (`sdfNormal`, `mp_sdf_normal`), a soft shadow as a stepper (`shadowBegin`, `shadowStep`, `softShadow`) and ambient occlusion from five samples along the normal (`sdfAoAdd`, `sdfAmbientOcclusion`). On a field that is only a bound the shadow and the occlusion come out darker, never lighter.
