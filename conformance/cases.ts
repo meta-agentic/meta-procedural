@@ -42,6 +42,20 @@ const bases3: [string, Noise3][] = [
 ];
 const basisModule = (name: string): WgslModuleName => `noise/${name.slice(0, -2)}` as WgslModuleName;
 
+/** The single tracer step both trace-step cases evaluate, from one input point. */
+function traceCase(p: ArrayLike<number>): mp.Trace {
+  const s: mp.Trace = {
+    t: Math.abs(p[0]!),
+    radius: Math.abs(p[1]!) / 4,
+    step: Math.abs(p[2]!) / 4,
+    slope: Math.min(Math.max((p[0]! * p[1]!) / 64, -1), 0.9),
+    bestT: Math.abs(p[0]!) * 0.5,
+    bestRatio: 0.05,
+    status: mp.TRACE_MARCHING,
+  };
+  return mp.traceStep(s, [p[3]! / 8, 1.5], 12, 0.01, 0.001);
+}
+
 export const cases: Case[] = [
   {
     name: 'pcg3d',
@@ -535,6 +549,57 @@ export const cases: Case[] = [
       const a = mp.sdfShell(mp.sdfRound(mp.sdfScale(mp.sdfTorus(x / s, y / s, z / s, 1.3, 0.4), s), 0.1), 0.05);
       const d = mp.sdfDisplace(a, x * y, 0.25, 3.5);
       return [a[0], d[0], d[1], mp.sdfSafeStep(d)];
+    },
+  },
+  {
+    name: 'trace step: t, radius, step, slope',
+    modules: ['sdf/trace'],
+    kind: 'float',
+    input: 'point',
+    body: `let s = MpTrace(abs(p.x), abs(p.y) / 4.0, abs(p.z) / 4.0, clamp(p.x * p.y / 64.0, -1.0, 0.9), abs(p.x) * 0.5, 0.05, MP_TRACE_MARCHING);
+  let r = mp_trace_step(s, vec2f(p.w / 8.0, 1.5), 12.0, 0.01, 0.001, MP_TRACE_BETA);
+  o = vec4f(r.t, r.radius, r.step, r.slope);`,
+    ref: (p) => {
+      const r = traceCase(p);
+      return [r.t, r.radius, r.step, r.slope];
+    },
+  },
+  {
+    name: 'trace step: best sample and status',
+    modules: ['sdf/trace'],
+    kind: 'float',
+    input: 'point',
+    body: `let s = MpTrace(abs(p.x), abs(p.y) / 4.0, abs(p.z) / 4.0, clamp(p.x * p.y / 64.0, -1.0, 0.9), abs(p.x) * 0.5, 0.05, MP_TRACE_MARCHING);
+  let r = mp_trace_step(s, vec2f(p.w / 8.0, 1.5), 12.0, 0.01, 0.001, MP_TRACE_BETA);
+  let b = mp_trace_begin(p.x);
+  o = vec4f(r.best_t, r.best_ratio, f32(r.status), b.t + b.slope + f32(b.status));`,
+    ref: (p) => {
+      const r = traceCase(p);
+      return [r.bestT, r.bestRatio, r.status, Math.fround(p[0]!) - 1];
+    },
+  },
+  {
+    name: 'sphere trace of a blended scene, 48 steps',
+    modules: ['sdf/primitives', 'sdf/operators', 'sdf/trace'],
+    kind: 'float',
+    input: 'point',
+    body: `let origin = 5.0 * normalize(p.xyz + vec3f(0.013, 0.021, 0.017));
+  let direction = normalize(vec3f(p.w, p.x, p.y) / 64.0 - origin);
+  var s = mp_trace_begin(0.0);
+  var n = 0.0;
+  for (var i = 0; i < 48 && s.status == MP_TRACE_MARCHING; i++) {
+    let q = origin + s.t * direction;
+    s = mp_trace_step(s, mp_sdf_smooth_union(mp_sdf_box(q, vec3f(1.0, 0.5, 0.8)), mp_sdf_sphere(q - vec3f(0.9, 0.0, 0.0), 0.7), 0.3), 12.0, 0.0, 0.001, MP_TRACE_BETA);
+    n += 1.0;
+  }
+  o = vec4f(s.t, f32(s.status), n, s.radius);`,
+    ref: (p) => {
+      const n = Math.hypot(p[0]! + 0.013, p[1]! + 0.021, p[2]! + 0.017);
+      const o = [(5 * (p[0]! + 0.013)) / n, (5 * (p[1]! + 0.021)) / n, (5 * (p[2]! + 0.017)) / n];
+      const d = [p[3]! / 64 - o[0]!, p[0]! / 64 - o[1]!, p[1]! / 64 - o[2]!];
+      const dn = Math.hypot(d[0]!, d[1]!, d[2]!);
+      const s = mp.sphereTrace((x, y, z) => mp.sdfSmoothUnion(mp.sdfBox(x, y, z, 1, 0.5, 0.8), mp.sdfSphere(x - 0.9, y, z, 0.7), 0.3), o[0]!, o[1]!, o[2]!, d[0]! / dn, d[1]! / dn, d[2]! / dn, { tMax: 12, epsilon: 0.001, maxSteps: 48 });
+      return [s.t, s.status, s.steps, s.radius];
     },
   },
   {

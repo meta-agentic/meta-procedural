@@ -132,6 +132,24 @@ Every function returns a pair: the signed distance (negative inside) and a Lipsc
 | `sdfDisplace(a, value, amplitude, gradientBound)` | `mp_sdf_displace(a, value, amplitude, gradient_bound)` | `sdf/operators` | The surface displaced by amplitude · value, where value's gradient is no longer than gradientBound. Bound: lip + \|amplitude\| · gradientBound |
 | `sdfSafeStep(a)` | `mp_sdf_safe_step(a)` | `sdf/operators` | \|d\| / lip: the largest step that cannot cross the surface |
 
+### Sphere tracing
+
+The tracer is a stepper: it never calls the field. Evaluate the field at the tracer's point, hand the result to the step function, and repeat while it is marching. Steps are relaxed automatically (Bán and Valasek 2023) and checked, so the trace is correct for any field that declares a true bound.
+
+```wgsl
+var s = mp_trace_begin(t_min);
+for (var i = 0; i < budget && s.status == MP_TRACE_MARCHING; i++) {
+  s = mp_trace_step(s, scene(origin + s.t * direction), t_max, cone, epsilon, MP_TRACE_BETA);
+}
+```
+
+| TypeScript | WGSL | Module | Returns |
+|---|---|---|---|
+| `traceBegin(tMin)` | `mp_trace_begin(t_min)` | `sdf/trace` | A tracer (`Trace` · `MpTrace`) about to take its first sample at tMin |
+| `traceStep(s, d, tMax, cone, epsilon, beta?)` | `mp_trace_step(s, d, t_max, cone, epsilon, beta)` | `sdf/trace` | The tracer advanced with the field's value d at `s.t`. A sample is a hit when its safe radius is below max(epsilon, cone · t), a miss once t passes tMax. `beta` is the relaxation weight: `TRACE_BETA` (0.3) by default, 0 for plain sphere tracing |
+| `sphereTrace(field, ox, oy, oz, dx, dy, dz, options)` | (the loop above) | | The loop around `traceStep`, with the number of field evaluations spent. TypeScript only: WGSL has no function parameters |
+| `TRACE_MARCHING` · `TRACE_HIT` · `TRACE_MISS` | `MP_TRACE_MARCHING` · `MP_TRACE_HIT` · `MP_TRACE_MISS` | `sdf/trace` | The values of `status`. A tracer still marching when the budget ends carries its closest approach in `bestT` · `best_t`, with `bestRatio` · `best_ratio` the radius / t there |
+
 ## Sparse convolution
 
 | TypeScript | WGSL | Module | Returns |
