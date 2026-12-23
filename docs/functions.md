@@ -132,6 +132,36 @@ Every function returns a pair: the signed distance (negative inside) and a Lipsc
 | `sdfDisplace(a, value, amplitude, gradientBound)` | `mp_sdf_displace(a, value, amplitude, gradient_bound)` | `sdf/operators` | The surface displaced by amplitude · value, where value's gradient is no longer than gradientBound. Bound: lip + \|amplitude\| · gradientBound |
 | `sdfSafeStep(a)` | `mp_sdf_safe_step(a)` | `sdf/operators` | \|d\| / lip: the largest step that cannot cross the surface |
 
+### Light from the field
+
+The normal, a soft shadow and ambient occlusion, each written so the caller evaluates the field. The shadow and the occlusion are right on an exact distance; on a field that is only a bound they come out darker, never lighter.
+
+```wgsl
+var d = vec4f(0.0);
+for (var i = 0u; i < 4u; i++) { d[i] = scene(p + h * mp_sdf_normal_offset(i)).x; }
+let n = mp_sdf_normal(d);
+
+var s = mp_shadow_begin(t_min);
+for (var i = 0; i < budget && s.status == MP_TRACE_MARCHING; i++) {
+  s = mp_shadow_step(s, scene(p + s.t * to_light), t_max, sharpness, epsilon);
+}
+let light = min(s.light, 1.0);
+
+var occlusion = 0.0;
+for (var i = 0u; i < MP_SDF_AO_SAMPLES; i++) {
+  occlusion = mp_sdf_ao_add(occlusion, i, scene(p + mp_sdf_ao_distance(i, radius) * n), radius);
+}
+let ambient = 1.0 - occlusion;
+```
+
+| TypeScript | WGSL | Module | Returns |
+|---|---|---|---|
+| `sdfNormal(field, x, y, z, h)` · `sdfNormalFrom(d0, d1, d2, d3)` · `SDF_NORMAL_OFFSETS` | `mp_sdf_normal(d)` · `mp_sdf_normal_offset(i)` | `sdf/light` | The unit normal from four samples at distance h along a tetrahedron's vertices. Four evaluations against six for central differences; the error is first order in h, about h times the curvature |
+| `shadowBegin(tMin)` · `shadowStep(s, d, tMax, sharpness, epsilon)` | `mp_shadow_begin(t_min)` · `mp_shadow_step(s, d, t_max, sharpness, epsilon)` | `sdf/light` | A shadow ray as a stepper (`Shadow` · `MpShadow`); `light` is the light reaching the point so far. `sharpness` is k, a light of angular radius about 1/k. The closest approach between samples is estimated from two radii, which removes banding |
+| `softShadow(field, ox, oy, oz, dx, dy, dz, options)` | (the loop above) | | The loop around `shadowStep`: the light in [0, 1]. TypeScript only |
+| `sdfAoDistance(i, radius)` · `sdfAoAdd(occlusion, i, d, radius)` · `SDF_AO_SAMPLES` | `mp_sdf_ao_distance(i, radius)` · `mp_sdf_ao_add(occlusion, i, d, radius)` · `MP_SDF_AO_SAMPLES` | `sdf/light` | Ambient occlusion from five samples along the normal, out to `radius`: each sample's shortfall from open ground, weighted 2⁻ⁱ. The ambient light is 1 minus the total |
+| `sdfAmbientOcclusion(field, x, y, z, nx, ny, nz, radius)` | (the loop above) | | The ambient light in [0, 1]: 1 on open ground. TypeScript only |
+
 ### Gradient bounds, for displacement by noise
 
 `sdfDisplace` needs a bound of the gradient of the field it adds. For the lattice noises that bound is a constant of the basis: the largest gradient it can have at any point and for any seed, derived by `npm run bounds`. A noise sampled at k · p has k times the bound.
