@@ -43,7 +43,17 @@ Measured on three scenes (a blend, thin shells, a displaced torus), 4000 rays ea
 
 A weight of 0.5 saves two to four points more and 0.8 no more than that; 0.3 is kept, as published. A test compares every hit with the first sign change found by brute force: no ray steps through a surface, and a field that understates its bound is caught doing so.
 
-Not built: normals, soft shadows and ambient occlusion from the march; operators on the domain (warp, repetition, non-uniform scale, twist), 2D primitives, and a stated gradient bound for each noise basis, which a displacement by noise needs for *G*.
+Gradient bounds of the lattice noises, so that noise can displace a traced shape. A noise is linear in the data at its lattice points, and so is its derivative along a direction; the supremum over all data is then a sum of coefficient lengths, and the bound is the maximum of that sum over the position in a cell and the direction (`npm run bounds`). A seed's hashed data are one choice among all data, so no seed exceeds it.
+
+| Basis | Gradient bound | Largest gradient found in 3 million samples |
+|---|---|---|
+| `value2d` · `value3d` | 3.75 | 3.738 · 3.710 |
+| `gradient2d` · `gradient3d` | 2.9262 · 3.2243 | 2.893 · 2.592 |
+| `simplex2d` · `simplex3d` | 7.3485 · 7.8027 | 7.343 · 7.672 |
+
+`fbmGradientBound` gives the bound of fBm over a basis. It grows with the octave count (4 times the basis bound at 8 octaves, lacunarity 2, gain ½, before the frequency of the first octave), so a tracer through a fractal surface takes short steps: the bound is global, and a local bound is the known remedy (segment tracing), not built.
+
+Not built: normals, soft shadows and ambient occlusion from the march; operators on the domain (warp, repetition, non-uniform scale, twist); 2D primitives; gradient bounds for the periodic simplex, cellular and sparse-convolution noises; local bounds.
 
 ## Consequences
 
