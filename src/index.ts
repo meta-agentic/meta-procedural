@@ -77,3 +77,5 @@ export {
   sdfSafeStep,
 } from './sdf/sdf.ts';
 export type { Sdf } from './sdf/sdf.ts';
+export { TRACE_MARCHING, TRACE_HIT, TRACE_MISS, TRACE_BETA, traceBegin, traceStep, sphereTrace } from './sdf/trace.ts';
+export type { Trace, SphereTraceOptions } from './sdf/trace.ts';

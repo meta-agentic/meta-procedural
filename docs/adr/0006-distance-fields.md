@@ -31,7 +31,19 @@ The [layer contract](../architecture.md#4-the-layer-contract) asks every functio
 
 Primitives (sphere, box, torus, capsule, capped cylinder, plane) and the operators of the table, in both implementations, with conformance cases and the tests of rule 5.
 
-Not built: the sphere tracer and its over-relaxation, operators on the domain (warp, repetition, non-uniform scale, twist), 2D primitives, and a stated gradient bound for each noise basis, which a displacement by noise needs for *G*.
+The sphere tracer, as a stepper (`traceBegin`, `traceStep`): the caller evaluates the field and the tracer decides the next sample, because WGSL has no function parameters and the reference keeps the same form. It relaxes its step automatically (Bán and Valasek 2023: step 2*r*/(1 − *m*), *m* a running average of the slope of the distance along the ray, weight 0.3) and accepts a step only when the safe spheres at its two ends overlap, falling back to the plain step otherwise. A hit is a safe radius below max(*ε*, cone · *t*); a spent budget reports the closest approach.
+
+Measured on three scenes (a blend, thin shells, a displaced torus), 4000 rays each, field evaluations per ray against plain sphere tracing:
+
+| Scene | Plain | Relaxed, weight 0.3 | Saved |
+|---|---|---|---|
+| Smooth union of a box and a sphere | 11.5 | 8.8 | 23% |
+| A shell 0.02 thick and a plate 0.01 thick | 13.1 | 10.4 | 21% |
+| A torus displaced by a wave, bound above 1 | 18.6 | 13.4 | 28% |
+
+A weight of 0.5 saves two to four points more and 0.8 no more than that; 0.3 is kept, as published. A test compares every hit with the first sign change found by brute force: no ray steps through a surface, and a field that understates its bound is caught doing so.
+
+Not built: normals, soft shadows and ambient occlusion from the march; operators on the domain (warp, repetition, non-uniform scale, twist), 2D primitives, and a stated gradient bound for each noise basis, which a displacement by noise needs for *G*.
 
 ## Consequences
 
