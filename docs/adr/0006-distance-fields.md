@@ -22,6 +22,9 @@ The [layer contract](../architecture.md#4-the-layer-contract) asks every functio
    | uniform scale by *s* (the field evaluated at *p*/*s*, times *s*) | unchanged |
    | displacement by *a* · *v*(*p*), with \|∇*v*\| ≤ *G* | *L* + \|*a*\| *G* |
    | unit (the field divided by its bound) | 1 |
+   | repetition (the union over the own cell and the neighbours the point leans towards) | unchanged |
+   | stretch by (*s*ₓ, *s*ᵧ, *s*_z) (the field at *p*/*s*, times the smallest factor) | unchanged |
+   | warp (the field at *q*(*p*)) | *L* times a bound of the largest singular value of ∂*q*/∂*p* |
 
 4. **The safe step is |*d*| / *L*.** A tracer divides by the bound it was handed; it does not carry a factor of its own.
 5. **The bound is tested, not trusted.** A unit test samples the slope of random compositions over close and distant pairs of points and fails when one exceeds its declared bound. A companion test declares a bound that is too small on purpose and fails if the check does not catch it.
@@ -58,7 +61,9 @@ Light from the field (`sdf/light`): the normal from four samples on a tetrahedro
 
 The unit operator divides a field by its bound: the same surface with bound 1. Applied to a steep member before a union, it keeps the full step of the exact members, and their light; the gallery's displaced shape on a ground plane uses it.
 
-Not built: operators on the domain (warp, repetition, non-uniform scale, twist); 2D primitives; gradient bounds for the periodic simplex, cellular and sparse-convolution noises; local bounds; analytic normals through the operators.
+Operators on the domain (`sdf/domain`). Repetition takes the union over the point's own cell and the neighbours it leans towards, one choice per repeated axis: for identical copies of a shape that fits in its cell this is the exact distance, because the nearest copy of every point of the shape then lies in one of those cells. Folding into the own cell alone is refused: a test shows it overestimating at more than a tenth of the sampled points for a lopsided shape. Stretch multiplies by the smallest factor. Warp multiplies the bound by a bound of the map's stretch, 1 + √*n* · amplitude · frequency · *G* for a warp by *n* noises of gradient bound *G*.
+
+Not built: a shape that varies from cell to cell (it needs the neighbours on every side), twist and bend, 2D primitives, gradient bounds for the periodic simplex, cellular and sparse-convolution noises, local bounds, analytic normals through the operators, and a declaration per operator of whether its result is still an exact distance.
 
 ## Consequences
 

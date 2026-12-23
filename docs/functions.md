@@ -133,6 +133,17 @@ Every function returns a pair: the signed distance (negative inside) and a Lipsc
 | `sdfUnit(a)` | `mp_sdf_unit(a)` | `sdf/operators` | The same surface as a field of bound 1: d / lip. Applied to a steep member before a union, it keeps the exact members' full step and their shadows and occlusion |
 | `sdfSafeStep(a)` | `mp_sdf_safe_step(a)` | `sdf/operators` | \|d\| / lip: the largest step that cannot cross the surface |
 
+### Operators on the domain
+
+They change where the field is evaluated, and state what that does to its bound.
+
+| TypeScript | WGSL | Module | Returns |
+|---|---|---|---|
+| `sdfRepeat(field, x, y, z, px, py, pz)` · `repeatCandidate(x, y, z, px, py, pz, k)` | `mp_repeat_local(p, period, k)` · `mp_repeat_cell(p, period, k)` | `sdf/domain` | Repetition with a period per axis (0 leaves an axis alone). Candidate k is the point in the frame of its own cell or of the neighbour it leans towards, one bit of k per axis; the union of the shape over k = 0..7 is the exact distance to the repeated shape, if the copies are identical and the shape fits in its cell. Folding into the own cell alone is not a bound for a shape that is not symmetric about the cell walls. The cell index is for varying colour or material |
+| `sdfStretch(a, sx, sy, sz)` | `mp_sdf_stretch(a, s)` | `sdf/domain` | For a field evaluated at p / s: the distance times the smallest factor. Bound unchanged; a bound, not an exact distance, unless the factors are equal |
+| `sdfWarp(a, stretchBound)` | `mp_sdf_warp(a, stretch_bound)` | `sdf/domain` | For a field evaluated at a warped point q(p): bound lip · stretchBound, with stretchBound a bound of the largest singular value of dq/dp |
+| `warpStretchBound(dimensions, amplitude, frequency, gradientBound)` | `mp_warp_stretch_bound(dimensions, amplitude, frequency, gradient_bound)` | `sdf/domain` | That bound for q = p + amplitude · n(frequency · p): 1 + √dimensions · amplitude · frequency · gradientBound. For `warp2d` and `warp3d`, pass `fbmGradientBound` of the basis |
+
 ### Light from the field
 
 The normal, a soft shadow and ambient occlusion, each written so the caller evaluates the field. The shadow and the occlusion are right on an exact distance; on a field that is only a bound they come out darker, never lighter.

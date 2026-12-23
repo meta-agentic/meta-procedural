@@ -57,7 +57,7 @@ M3 and M4 both follow M2 and are largely independent of each other: a planet can
 
 **Shape** ([chapter](kb/02-shape.md)):
 
-- Distance primitives and operators (union, intersection, smooth minimum, repetition, warp), each declaring its Lipschitz constant (built: six primitives and the sharp, smooth, round, shell, scale and displacement operators, [ADR 0006](adr/0006-distance-fields.md); and the sphere tracer with automatic relaxation; and the gradient bound of each lattice noise for displacement; normals, soft shadows and ambient occlusion; open: repetition and warp).
+- Distance primitives and operators (union, intersection, smooth minimum, repetition, warp), each declaring its Lipschitz constant (built: six primitives and the sharp, smooth, round, shell, scale and displacement operators, [ADR 0006](adr/0006-distance-fields.md); and the sphere tracer with automatic relaxation; and the gradient bound of each lattice noise for displacement; normals, soft shadows and ambient occlusion, repetition, stretch and warp; open: the exactness declaration and local bounds).
 - A reference sphere tracer in TypeScript and its WGSL counterpart, with over-relaxation; normals from analytic gradients where they exist.
 - A test that samples the declared bound and fails when a composition exceeds it.
 

@@ -675,6 +675,28 @@ export const cases: Case[] = [
     },
   },
   {
+    name: 'repeat, stretch, warp bound',
+    modules: ['sdf/primitives', 'sdf/operators', 'sdf/domain'],
+    kind: 'float',
+    input: 'point',
+    body: `let q = p.xyz / 3.0;
+  let period = vec3f(2.0, 0.0, 2.5);
+  var d = vec2f(1e20, 1.0);
+  for (var k = 0u; k < 8u; k++) {
+    d = mp_sdf_union(d, mp_sdf_capsule(mp_repeat_local(q, period, k), vec3f(0.2, 0.1, 0.3), vec3f(0.7, 0.6, -0.1), 0.25));
+  }
+  let c = mp_repeat_cell(q, period, 5u);
+  let e = mp_sdf_stretch(mp_sdf_sphere(q / vec3f(2.0, 0.5, 1.25), 1.0), vec3f(2.0, 0.5, 1.25));
+  o = vec4f(d.x, c.x + 10.0 * c.z, e.x, mp_sdf_warp(e, mp_warp_stretch_bound(3.0, 0.25, abs(p.w), 7.8027)).y);`,
+    ref: (p) => {
+      const [x, y, z] = [p[0]! / 3, p[1]! / 3, p[2]! / 3];
+      const d = mp.sdfRepeat((a, b, c) => mp.sdfCapsule(a, b, c, 0.2, 0.1, 0.3, 0.7, 0.6, -0.1, 0.25), x, y, z, 2, 0, 2.5);
+      const c = mp.repeatCandidate(x, y, z, 2, 0, 2.5, 5);
+      const e = mp.sdfStretch(mp.sdfSphere(x / 2, y / 0.5, z / 1.25, 1), 2, 0.5, 1.25);
+      return [d[0], c.ix + 10 * c.iz, e[0], mp.sdfWarp(e, mp.warpStretchBound(3, 0.25, Math.abs(p[3]!), 7.8027))[1]];
+    },
+  },
+  {
     name: 'gradient bounds, fbm_gradient_bound',
     modules: ['noise/bounds', 'fractal/lod'],
     kind: 'float',
