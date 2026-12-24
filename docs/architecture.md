@@ -89,7 +89,7 @@ A generator that cannot state a clause says so; a missing clause is a known limi
 
 ## 5. What the substrate must add
 
-The core as built evaluates `f32` coordinates with a `u32` seed. That is enough for a texture and a terrain tile. It is not enough above layer 3, for reasons that are arithmetic, not taste. Each item below is a candidate decision record; the reasoning and the references are in the [substrate chapter](kb/00-substrate.md).
+The core as built evaluates `f32` coordinates with a `u32` seed. That is enough for a texture and a terrain tile. It is not enough above layer 3, for reasons that are arithmetic, not taste. Each item below now has a proposed decision record ([0007](adr/0007-split-coordinates.md) for coordinates, [0008](adr/0008-seed-tree.md) for the seed tree, [0009](adr/0009-frames-units-time.md) for frames, units and time); the reasoning and the references are in the [substrate chapter](kb/00-substrate.md).
 
 ### 5.1 Split coordinates
 

@@ -10,3 +10,6 @@ One file per decision, numbered in order. A record's status is *Proposed* until 
 | [0004](0004-wgsl-modules.md) | WGSL modules, templates and the linker | Proposed |
 | [0005](0005-filtering.md) | Filtering: the footprint parameter and the filtered form of each basis | Proposed |
 | [0006](0006-distance-fields.md) | Distance fields carry their Lipschitz bound | Proposed |
+| [0007](0007-split-coordinates.md) | Split coordinates: an integer cell and a fraction | Proposed |
+| [0008](0008-seed-tree.md) | The seed tree: 128-bit node seeds derived by a keyed bijection | Proposed |
+| [0009](0009-frames-units-time.md) | Frames, units and time | Proposed |

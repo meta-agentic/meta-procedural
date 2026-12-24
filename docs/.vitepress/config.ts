@@ -33,6 +33,9 @@ const adr = [
   ['0004 · WGSL modules', '/adr/0004-wgsl-modules'],
   ['0005 · Filtering', '/adr/0005-filtering'],
   ['0006 · Distance fields', '/adr/0006-distance-fields'],
+  ['0007 · Split coordinates', '/adr/0007-split-coordinates'],
+  ['0008 · Seed tree', '/adr/0008-seed-tree'],
+  ['0009 · Frames, units, time', '/adr/0009-frames-units-time'],
 ].map(([text, link]) => ({ text, link }));
 
 export default withMermaid(

@@ -25,6 +25,12 @@ Every public function of the library, in its two implementations: the TypeScript
 | `cossinTurn(t)` | `mp_cossin_turn(t)` | `hash/unit` | (cos 2πt, sin 2πt) by polynomial, without trigonometric built-ins |
 | `unit2(h)` · `unit3(h0, h1)` · `unit4(h0, h1, h2)` | `mp_unit2(h)` · `mp_unit3(h0, h1)` · `mp_unit4(h0, h1, h2)` | `hash/unit` | A uniformly distributed unit vector from hash bits, on the circle, the sphere and the 3-sphere |
 
+### A keyed bijection, for seeds
+
+| TypeScript | WGSL | Module | Returns |
+|---|---|---|---|
+| `threefry4x32(key, counter, rounds?)` | `mp_threefry4x32(key, counter)` | `hash/threefry` | Threefry 4×32, 20 rounds: four `u32` words (`Word4` · `vec4u`) from a key and a counter of four words each. For a fixed key it is a bijection of the counter. Bit-exact on every device; reproduces the published known-answer vectors. The derivation function of the seed tree ([ADR 0008](./adr/0008-seed-tree)); about 190 operations, so for a node, not a pixel |
+
 ## Lattice noise
 
 | TypeScript | WGSL | Module | Range |
