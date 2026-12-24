@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ## [Unreleased]
 
+### Changed
+
+- Soft shadows and ambient occlusion are computed from a field's value, its estimate of the distance, and no longer from its safe radius; the march still steps by the safe radius. A shape whose bound is above 1, such as one displaced by noise, was darkened by that factor and is now lit as it should be. `Shadow` (`MpShadow`) gains a `step` field.
+
 ### Documentation
 
 - A benchmarks page: the conformance run on a hardware GPU (Apple, Metal, in Chrome: all 81 cases pass) and the time per sample of every case on it, with how to repeat both.
@@ -21,7 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 ### Added
 
 - Operators on the domain of a distance field (WGSL module `sdf/domain`): repetition that stays exact (`sdfRepeat`, `repeatCandidate`, `mp_repeat_local`, `mp_repeat_cell`), non-uniform scale (`sdfStretch`) and warp (`sdfWarp`, `warpStretchBound`), each with the bound it leaves.
-- `sdfUnit` (`mp_sdf_unit`): a field divided by its Lipschitz bound, the same surface with bound 1, so a steep member does not shorten the steps of the exact members it is united with.
+- `sdfUnionTight` (`mp_sdf_union_tight`): the union for a finished scene, with the smaller of its members' own safe radii, so a steep member does not shorten the steps near an exact one. It replaces `sdfUnit`, which was never released.
 - Gallery row 9: a distance field sphere-traced in the fragment shader, lit with a normal, a soft shadow and ambient occlusion; the same shape displaced by fBm and traced with its declared bound; and the field evaluations per ray of each. The shader agrees with the reference pixel for pixel.
 - Light from a distance field (WGSL module `sdf/light`): the normal from four samples (`sdfNormal`, `mp_sdf_normal`), a soft shadow as a stepper (`shadowBegin`, `shadowStep`, `softShadow`) and ambient occlusion from five samples along the normal (`sdfAoAdd`, `sdfAmbientOcclusion`). On a field that is only a bound the shadow and the occlusion come out darker, never lighter.
 - Gradient bounds of the lattice noises, `GRADIENT_BOUND_VALUE`, `GRADIENT_BOUND_GRADIENT2D/3D`, `GRADIENT_BOUND_SIMPLEX2D/3D` (WGSL module `noise/bounds`), and `fbmGradientBound` (`mp_fbm_gradient_bound`): what `sdfDisplace` needs to displace a shape by noise and keep it safe to trace. Each is derived, not fitted (`npm run bounds`), and the largest gradient found by sampling reaches 80 to 99.9% of it.

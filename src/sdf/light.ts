@@ -3,10 +3,13 @@
  * (ADR 0006). Like the tracer, each is written so the caller evaluates the
  * field: a shader function cannot take the field as a parameter.
  *
- * The shadow and the occlusion read the field as a distance. They are right on
- * an exact distance; on a field that is only a bound (lip above 1, or inside a
- * smooth blend) the surface reads closer than it is, so both come out darker,
- * never lighter.
+ * A field carries two things: its value d, an estimate of the distance, and its
+ * Lipschitz bound, which makes d / lip a radius that is safe to step by. The
+ * march steps by the safe radius, so it never passes through an occluder; the
+ * shadow and the occlusion are computed from d itself. They are therefore
+ * exact on an exact distance, and on any other field as good as d is as an
+ * estimate: off by at most the displacement's amplitude, or a blend's k / 4,
+ * not by the factor lip.
  */
 import type { Sdf } from './sdf.ts';
 import { TRACE_HIT, TRACE_MARCHING, TRACE_MISS } from './trace.ts';
@@ -46,8 +49,10 @@ export function sdfNormal(field: Field, x: number, y: number, z: number, h: numb
 export interface Shadow {
   /** Distance along the shadow ray of the next sample. */
   t: number;
-  /** Safe radius at the previous sample. */
+  /** The field's value at the previous sample. */
   previous: number;
+  /** The length of the step that led to t; 0 before the first sample. */
+  step: number;
   /** The light that reaches the point so far, in [0, 1]. */
   light: number;
   /** TRACE_MARCHING, TRACE_HIT (occluded) or TRACE_MISS (the ray reached tMax). */
@@ -56,25 +61,36 @@ export interface Shadow {
 
 /** A shadow ray about to take its first sample at tMin, which should clear the surface it starts on. */
 export function shadowBegin(tMin: number): Shadow {
-  return { t: tMin, previous: 1e20, light: 1, status: TRACE_MARCHING };
+  return { t: tMin, previous: 0, step: 0, light: 1, status: TRACE_MARCHING };
 }
 
 /**
  * Advances a shadow ray with the field's value d at its current point.
  * `sharpness` is k: a light of angular radius about 1 / k. The penumbra is
  * min over the samples of k * (closest approach) / (distance to it), with the
- * closest approach between two samples estimated from their radii (Quilez,
- * after Aaltonen), which removes the banding of the plain form.
+ * closest approach between two samples estimated from their two distances and
+ * the step between them (Quilez, after Aaltonen, here for any step length),
+ * which removes the banding of the plain form. The ray steps by d / lip.
  */
 export function shadowStep(s: Shadow, d: Sdf, tMax: number, sharpness: number, epsilon: number): Shadow {
   if (s.status !== TRACE_MARCHING) return s;
-  const h = d[0] / d[1];
-  if (h < epsilon) return { t: s.t, previous: h, light: 0, status: TRACE_HIT };
-  const y = (h * h) / (2 * s.previous);
-  const closest = Math.sqrt(Math.max(h * h - y * y, 0));
+  const h = d[0];
+  const step = h / d[1];
+  if (step < epsilon) return { t: s.t, previous: h, step: s.step, light: 0, status: TRACE_HIT };
+  // The spheres of radius `previous` and h, a step apart, meet on a circle: y
+  // is how far behind the current sample its plane lies, `closest` its radius.
+  // They meet only if the two values differ by less than the step, which a
+  // distance always satisfies; where a field that is not a distance breaks it,
+  // the sample's own value is used.
+  let y = 0;
+  let closest = h;
+  if (s.step > 0 && Math.abs(h - s.previous) < s.step) {
+    y = Math.max((h * h - s.previous * s.previous + s.step * s.step) / (2 * s.step), 0);
+    closest = Math.sqrt(Math.max(h * h - y * y, 0));
+  }
   const light = Math.min(s.light, (sharpness * closest) / Math.max(s.t - y, 1e-20));
-  const t = s.t + h;
-  return { t, previous: h, light, status: t > tMax ? TRACE_MISS : TRACE_MARCHING };
+  const t = s.t + step;
+  return { t, previous: h, step, light, status: t > tMax ? TRACE_MISS : TRACE_MARCHING };
 }
 
 /**
@@ -109,14 +125,14 @@ export function sdfAoDistance(i: number, radius: number): number {
 }
 
 /**
- * Adds sample i to an occlusion that starts at 0. On open ground the field at
- * distance h along the normal reads h; anything nearer is an occluder, and the
+ * Adds sample i to an occlusion that starts at 0. On open ground the field's
+ * value at distance h along the normal is h; anything nearer is an occluder, and the
  * shortfall (h - d) / h is its share, weighted 2^-i so near samples count most.
  * The ambient light is 1 minus the total, which stays in [0, 1].
  */
 export function sdfAoAdd(occlusion: number, i: number, d: Sdf, radius: number): number {
   const h = sdfAoDistance(i, radius);
-  const shortfall = Math.min(Math.max((h - d[0] / d[1]) / h, 0), 1);
+  const shortfall = Math.min(Math.max((h - d[0]) / h, 0), 1);
   return occlusion + (shortfall * 0.5 ** i) / 1.9375;
 }
 

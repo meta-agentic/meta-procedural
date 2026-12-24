@@ -542,13 +542,15 @@ export const cases: Case[] = [
   let s = 0.5 + abs(p.w) / 8.0;
   let a = mp_sdf_shell(mp_sdf_round(mp_sdf_scale(mp_sdf_torus(q / s, 1.3, 0.4), s), 0.1), 0.05);
   let d = mp_sdf_displace(a, q.x * q.y, 0.25, 3.5);
-  o = vec4f(a.x, d.x, d.y, mp_sdf_safe_step(d) + mp_sdf_unit(d).x + mp_sdf_unit(d).y);`,
+  let u = mp_sdf_union_tight(d, vec2f(p.w / 4.0, 1.0));
+  o = vec4f(a.x, d.x + u.x, d.y, mp_sdf_safe_step(d) + mp_sdf_safe_step(u));`,
     ref: (p) => {
       const [x, y, z] = [p[0]! / 4, p[1]! / 4, p[2]! / 4];
       const s = 0.5 + Math.abs(p[3]!) / 8;
       const a = mp.sdfShell(mp.sdfRound(mp.sdfScale(mp.sdfTorus(x / s, y / s, z / s, 1.3, 0.4), s), 0.1), 0.05);
       const d = mp.sdfDisplace(a, x * y, 0.25, 3.5);
-      return [a[0], d[0], d[1], mp.sdfSafeStep(d) + mp.sdfUnit(d)[0] + mp.sdfUnit(d)[1]];
+      const u = mp.sdfUnionTight(d, [p[3]! / 4, 1]);
+      return [a[0], d[0] + u[0], d[1], mp.sdfSafeStep(d) + mp.sdfSafeStep(u)];
     },
   },
   {

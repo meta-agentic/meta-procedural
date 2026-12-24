@@ -21,7 +21,6 @@ The [layer contract](../architecture.md#4-the-layer-contract) asks every functio
    | round, shell | unchanged |
    | uniform scale by *s* (the field evaluated at *p*/*s*, times *s*) | unchanged |
    | displacement by *a* · *v*(*p*), with \|∇*v*\| ≤ *G* | *L* + \|*a*\| *G* |
-   | unit (the field divided by its bound) | 1 |
    | repetition (the union over the own cell and the neighbours the point leans towards) | unchanged |
    | stretch by (*s*ₓ, *s*ᵧ, *s*_z) (the field at *p*/*s*, times the smallest factor) | unchanged |
    | warp (the field at *q*(*p*)) | *L* times a bound of the largest singular value of ∂*q*/∂*p* |
@@ -57,9 +56,9 @@ Gradient bounds of the lattice noises, so that noise can displace a traced shape
 
 `fbmGradientBound` gives the bound of fBm over a basis. It grows with the octave count (4 times the basis bound at 8 octaves, lacunarity 2, gain ½, before the frequency of the first octave), so a tracer through a fractal surface takes short steps: the bound is global, and a local bound is the known remedy (segment tracing), not built.
 
-Light from the field (`sdf/light`): the normal from four samples on a tetrahedron (first order in the sample distance), a soft shadow as a stepper with the closest approach between samples estimated from two radii, and ambient occlusion from five samples along the normal. The shadow and the occlusion read the field as a distance: a test checks that a field that is only a bound darkens them and never lightens them.
+Light from the field (`sdf/light`): the normal from four samples on a tetrahedron (first order in the sample distance), a soft shadow as a stepper, and ambient occlusion from five samples along the normal. A field's pair holds two different things, and light uses each for what it is: the march steps by the safe radius *d*/*L*, and the shadow and the occlusion are computed from the value *d*, the estimate of the distance. Computing them from the safe radius, as the first version did, darkened every shape by its bound: a shape displaced by fBm, with a bound near 4, came out almost black. Now a looser bound costs samples and no light. Measured on a ball's penumbra against the minimum the march samples: off by at most 0.09 on the exact field and 0.01 with a bound of 2.5, the extra samples doing the work. The shadow's two-sample estimate of the closest approach is used only where the two values are consistent with a distance (they differ by less than the step).
 
-The unit operator divides a field by its bound: the same surface with bound 1. Applied to a steep member before a union, it keeps the full step of the exact members, and their light; the gallery's displaced shape on a ground plane uses it.
+The tight union, for a finished scene: the value min(*a*, *b*) with the smaller of the two members' own safe radii, so a steep member does not shorten the steps near an exact one. Its second component is not a Lipschitz bound, so its result is not displaced or warped. The gallery's displaced shape on a ground plane uses it.
 
 Operators on the domain (`sdf/domain`). Repetition takes the union over the point's own cell and the neighbours it leans towards, one choice per repeated axis: for identical copies of a shape that fits in its cell this is the exact distance, because the nearest copy of every point of the shape then lies in one of those cells. Folding into the own cell alone is refused: a test shows it overestimating at more than a tenth of the sampled points for a lopsided shape. Stretch multiplies by the smallest factor. Warp multiplies the bound by a bound of the map's stretch, 1 + √*n* · amplitude · frequency · *G* for a warp by *n* noises of gradient bound *G*.
 

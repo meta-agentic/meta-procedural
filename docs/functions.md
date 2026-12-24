@@ -130,7 +130,7 @@ Every function returns a pair: the signed distance (negative inside) and a Lipsc
 | `sdfRound(a, r)` · `sdfShell(a, t)` | `mp_sdf_round(a, r)` · `mp_sdf_shell(a, t)` | `sdf/operators` | The surface moved outwards by r; a shell of half-thickness t around it. Bound unchanged |
 | `sdfScale(a, s)` | `mp_sdf_scale(a, s)` | `sdf/operators` | For a field evaluated at p/s: the distance multiplied back by s. Bound unchanged |
 | `sdfDisplace(a, value, amplitude, gradientBound)` | `mp_sdf_displace(a, value, amplitude, gradient_bound)` | `sdf/operators` | The surface displaced by amplitude · value, where value's gradient is no longer than gradientBound. Bound: lip + \|amplitude\| · gradientBound |
-| `sdfUnit(a)` | `mp_sdf_unit(a)` | `sdf/operators` | The same surface as a field of bound 1: d / lip. Applied to a steep member before a union, it keeps the exact members' full step and their shadows and occlusion |
+| `sdfUnionTight(a, b)` | `mp_sdf_union_tight(a, b)` | `sdf/operators` | The union for a finished scene: the value min(a, b), with the smaller of the two members' own safe radii, so a steep member does not shorten the steps near an exact one. Its second component is right for tracing and light but is not a Lipschitz bound: do not displace or warp the result |
 | `sdfSafeStep(a)` | `mp_sdf_safe_step(a)` | `sdf/operators` | \|d\| / lip: the largest step that cannot cross the surface |
 
 ### Operators on the domain
@@ -146,7 +146,7 @@ They change where the field is evaluated, and state what that does to its bound.
 
 ### Light from the field
 
-The normal, a soft shadow and ambient occlusion, each written so the caller evaluates the field. The shadow and the occlusion are right on an exact distance; on a field that is only a bound they come out darker, never lighter.
+The normal, a soft shadow and ambient occlusion, each written so the caller evaluates the field. The march steps by the safe radius d / lip, so it never passes through an occluder; the shadow and the occlusion are computed from the value d itself. They are exact on an exact distance, and on any other field as good as d is as an estimate of the distance: a looser bound costs samples, not light.
 
 ```wgsl
 var d = vec4f(0.0);
@@ -169,7 +169,7 @@ let ambient = 1.0 - occlusion;
 | TypeScript | WGSL | Module | Returns |
 |---|---|---|---|
 | `sdfNormal(field, x, y, z, h)` · `sdfNormalFrom(d0, d1, d2, d3)` · `SDF_NORMAL_OFFSETS` | `mp_sdf_normal(d)` · `mp_sdf_normal_offset(i)` | `sdf/light` | The unit normal from four samples at distance h along a tetrahedron's vertices. Four evaluations against six for central differences; the error is first order in h, about h times the curvature |
-| `shadowBegin(tMin)` · `shadowStep(s, d, tMax, sharpness, epsilon)` | `mp_shadow_begin(t_min)` · `mp_shadow_step(s, d, t_max, sharpness, epsilon)` | `sdf/light` | A shadow ray as a stepper (`Shadow` · `MpShadow`); `light` is the light reaching the point so far. `sharpness` is k, a light of angular radius about 1/k. The closest approach between samples is estimated from two radii, which removes banding |
+| `shadowBegin(tMin)` · `shadowStep(s, d, tMax, sharpness, epsilon)` | `mp_shadow_begin(t_min)` · `mp_shadow_step(s, d, t_max, sharpness, epsilon)` | `sdf/light` | A shadow ray as a stepper (`Shadow` · `MpShadow`); `light` is the light reaching the point so far. `sharpness` is k, a light of angular radius about 1/k. The closest approach between two samples is estimated from their values and the step between them, which removes banding; where the two values are not consistent with a distance the sample's own value is used |
 | `softShadow(field, ox, oy, oz, dx, dy, dz, options)` | (the loop above) | | The loop around `shadowStep`: the light in [0, 1]. TypeScript only |
 | `sdfAoDistance(i, radius)` · `sdfAoAdd(occlusion, i, d, radius)` · `SDF_AO_SAMPLES` | `mp_sdf_ao_distance(i, radius)` · `mp_sdf_ao_add(occlusion, i, d, radius)` · `MP_SDF_AO_SAMPLES` | `sdf/light` | Ambient occlusion from five samples along the normal, out to `radius`: each sample's shortfall from open ground, weighted 2⁻ⁱ. The ambient light is 1 minus the total |
 | `sdfAmbientOcclusion(field, x, y, z, nx, ny, nz, radius)` | (the loop above) | | The ambient light in [0, 1]: 1 on open ground. TypeScript only |

@@ -66,11 +66,18 @@ fn mp_sdf_displace(a: vec2f, value: f32, amplitude: f32, gradient_bound: f32) ->
   return vec2f(a.x + amplitude * value, a.y + abs(amplitude) * gradient_bound);
 }
 
-// The same surface as a field of Lipschitz bound 1: d / lip. Apply it to a
-// steep member before a union, so the union's bound is not raised for the
-// members that are exact.
-fn mp_sdf_unit(a: vec2f) -> vec2f {
-  return vec2f(a.x / a.y, 1.0);
+// The union for a finished scene: the value is min(a, b) and the safe radius
+// the smaller of the two members' own, so a steep member does not shorten the
+// steps taken near an exact one. The second component is their ratio: right
+// for a tracer and for light, but not a Lipschitz bound of the union. Do not
+// displace or warp its result.
+fn mp_sdf_union_tight(a: vec2f, b: vec2f) -> vec2f {
+  let d = min(a.x, b.x);
+  let radius = min(a.x / a.y, b.x / b.y);
+  if (radius > 0.0) {
+    return vec2f(d, d / radius);
+  }
+  return vec2f(d, max(a.y, b.y));
 }
 
 // The largest step a tracer may take from a point where the field reads a.

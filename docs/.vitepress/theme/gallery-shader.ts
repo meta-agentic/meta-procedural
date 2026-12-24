@@ -86,10 +86,10 @@ fn shape_scene(q: vec3f, rough: bool) -> vec2f {
   var shape = mp_sdf_smooth_union(mp_sdf_box(q, vec3f(0.9, 0.45, 0.7)), mp_sdf_sphere(q - vec3f(0.7, 0.25, 0.0), 0.6), 0.3);
   if (rough) {
     let bound = 3.0 * mp_fbm_gradient_bound(MP_GRADIENT_BOUND_SIMPLEX3D, 3.0, 2.0, 0.5);
-    // Divided by its bound, so the exact ground plane keeps its full step.
-    shape = mp_sdf_unit(mp_sdf_displace(shape, mp_fbm_simplex3d(3.0 * q, 20u + P.seed, 3.0, 2.0, 0.5).x, 0.08, bound));
+    shape = mp_sdf_displace(shape, mp_fbm_simplex3d(3.0 * q, 20u + P.seed, 3.0, 2.0, 0.5).x, 0.08, bound);
   }
-  return mp_sdf_union(shape, mp_sdf_plane(q, vec3f(0.0, 1.0, 0.0), -0.6));
+  // The tight union: the exact ground keeps its full step beside the rough shape.
+  return mp_sdf_union_tight(shape, mp_sdf_plane(q, vec3f(0.0, 1.0, 0.0), -0.6));
 }
 
 // The tile seen from a camera above and in front of the shape: traced, then
@@ -125,7 +125,7 @@ fn shape_tile(p: vec2f, rough: bool, count: bool) -> f32 {
   let light = vec3f(l0.x * cos(a) - l0.z * sin(a), l0.y, l0.x * sin(a) + l0.z * cos(a));
   let start = hit + 0.02 * normal;
   var sh = mp_shadow_begin(0.02);
-  for (var i = 0; i < 32 && sh.status == MP_TRACE_MARCHING; i++) {
+  for (var i = 0; i < 64 && sh.status == MP_TRACE_MARCHING; i++) {
     sh = mp_shadow_step(sh, shape_scene(start + sh.t * light, rough), 8.0, 10.0, 0.001);
   }
   var occlusion = 0.0;
