@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Documentation
 
+- Decision records 0007 to 0009 (proposed): split coordinates as an integer cell and a fraction; the seed tree, with 128-bit node seeds derived by Threefry 4×32 keyed by the parent, so siblings never collide; and frames with power-of-two scales, SI units and split time.
 - A benchmarks page: the conformance run on a hardware GPU (Apple, Metal, in Chrome: all 81 cases pass) and the time per sample of every case on it, with how to repeat both.
 - Knowledge base: a verified pass on four chapters, substrate, shape, material and sky. 160 of 168 reference rows are now confirmed against a bibliographic source, the papers a design depends on were read, and each chapter gained the equations and constants a library needs (counter-based generators and WGSL's arithmetic rules; relaxed sphere tracing and the bounds of each operator; tiling and blending and roughness filtering; the table-based atmosphere model and cloud budgets). Three wrong details were corrected.
 - The book's chapter 1 references are checked against their sources: Perlin 2002, Gustavson 2005 and the Lagae survey were read, and every statement citing them holds; Perlin 1985 and *Texturing and Modeling* were checked against their bibliographic records, the claims resting on them against opened sources. The entries gain DOIs and an ISBN, Gustavson's note is no longer listed as a technical report, and the bibliography gains a `record` mark for a source checked by its record alone.
@@ -24,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- `threefry4x32` (WGSL module `hash/threefry`): the Threefry 4×32 keyed bijection with 20 rounds, bit-exact between shader and reference and checked against the published known-answer vectors. The primitive under the seed tree.
 - Operators on the domain of a distance field (WGSL module `sdf/domain`): repetition that stays exact (`sdfRepeat`, `repeatCandidate`, `mp_repeat_local`, `mp_repeat_cell`), non-uniform scale (`sdfStretch`) and warp (`sdfWarp`, `warpStretchBound`), each with the bound it leaves.
 - `sdfUnionTight` (`mp_sdf_union_tight`): the union for a finished scene, with the smaller of its members' own safe radii, so a steep member does not shorten the steps near an exact one. It replaces `sdfUnit`, which was never released.
 - Gallery row 9: a distance field sphere-traced in the fragment shader, lit with a normal, a soft shadow and ambient occlusion; the same shape displaced by fBm and traced with its declared bound; and the field evaluations per ray of each. The shader agrees with the reference pixel for pixel.

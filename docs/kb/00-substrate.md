@@ -136,9 +136,10 @@ Consequences, *derived here*:
 | `pcg3d`, `pcg4d`; `hash2`, `hash3` taking a `u32` seed | `src/hash/pcg.ts`, `wgsl/hash/pcg.wgsl` | Built; bit-exact between shader and reference, with golden vectors |
 | Conversion to $[0,1)$ and $[-1,1)$ from the top 24 bits | same | Built |
 | Unit vectors without trigonometric built-ins (octant folding and a polynomial) | `src/hash/unit.ts`, `wgsl/hash/unit.wgsl` | Built; exact on the axes |
-| Split-coordinate forms of the lattice functions | | Proposed ([architecture §5.1](../architecture.md#51-split-coordinates)) |
-| Seed derivation with tags; node identity wider than 32 bits | | Proposed ([architecture §5.3](../architecture.md#53-the-seed-tree)) |
-| Frames and units | | Proposed ([architecture §5.2](../architecture.md#52-nested-frames)) |
+| Split-coordinate forms of the lattice functions | | Decided, proposed record ([ADR 0007](../adr/0007-split-coordinates.md)); not built |
+| `threefry4x32`, the keyed bijection under the seed tree | `src/hash/threefry.ts`, `wgsl/hash/threefry.wgsl` | Built; reproduces the published vectors, bit-exact between shader and reference |
+| Seed derivation with tags; 128-bit node seeds | | Decided, proposed record ([ADR 0008](../adr/0008-seed-tree.md)); the derivation on top of `threefry4x32` not built |
+| Frames, units and time | | Decided, proposed record ([ADR 0009](../adr/0009-frames-units-time.md)); not built |
 
 The decisions in force are in [ADR 0002](../adr/0002-determinism.md).
 
