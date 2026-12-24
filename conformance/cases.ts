@@ -66,6 +66,14 @@ export const cases: Case[] = [
     ref: (p) => [...mp.pcg3d(p[0]!, p[1]!, p[2]!), 0],
   },
   {
+    name: 'threefry4x32 (20 rounds)',
+    modules: ['hash/threefry'],
+    kind: 'uint',
+    input: 'int',
+    body: 'ou = mp_threefry4x32(pu.yzwx ^ vec4u(0x243f6a88u, 0u, 0xffffffffu, 0x9e3779b9u), pu);',
+    ref: (p) => mp.threefry4x32([(p[1]! ^ 0x243f6a88) >>> 0, p[2]! >>> 0, (p[3]! ^ 0xffffffff) >>> 0, (p[0]! ^ 0x9e3779b9) >>> 0], [p[0]!, p[1]!, p[2]!, p[3]!]),
+  },
+  {
     name: 'pcg4d',
     modules: ['hash/pcg'],
     kind: 'uint',
