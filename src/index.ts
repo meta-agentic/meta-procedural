@@ -75,7 +75,7 @@ export {
   sdfScale,
   sdfDisplace,
   sdfSafeStep,
-  sdfUnit,
+  sdfUnionTight,
 } from './sdf/sdf.ts';
 export type { Sdf } from './sdf/sdf.ts';
 export { TRACE_MARCHING, TRACE_HIT, TRACE_MISS, TRACE_BETA, traceBegin, traceStep, sphereTrace } from './sdf/trace.ts';

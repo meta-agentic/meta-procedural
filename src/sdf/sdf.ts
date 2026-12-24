@@ -135,13 +135,19 @@ export function sdfDisplace(a: Sdf, value: number, amplitude: number, gradientBo
 }
 
 /**
- * The same surface as a field of Lipschitz bound 1: d / lip. Apply it to a
- * steep member before a union, so the union's bound is not raised for the
- * members that are exact: min(a / lip, b) keeps b's full step where
- * union(a, b) would divide it by lip too.
+ * The union for a finished scene: the value is min(a, b), as in sdfUnion, and
+ * the safe radius is the smaller of the two members' own, min(a / lip_a,
+ * b / lip_b). A steep member then no longer shortens the steps taken near an
+ * exact one, where sdfUnion would divide every step by the larger bound.
+ *
+ * The second component it returns is the ratio of the two, which is right for
+ * a tracer and for light at this point but is not a Lipschitz bound of the
+ * union. Use it to assemble what is traced; do not displace or warp its result.
  */
-export function sdfUnit(a: Sdf): Sdf {
-  return [a[0] / a[1], 1];
+export function sdfUnionTight(a: Sdf, b: Sdf): Sdf {
+  const d = Math.min(a[0], b[0]);
+  const radius = Math.min(a[0] / a[1], b[0] / b[1]);
+  return [d, radius > 0 ? d / radius : Math.max(a[1], b[1])];
 }
 
 /** The largest step a tracer may take from a point where the field reads `a`: |d| / lip. */

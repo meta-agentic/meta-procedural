@@ -36,10 +36,9 @@ import {
   sdfBox,
   sdfSphere,
   sdfPlane,
-  sdfUnion,
   sdfSmoothUnion,
   sdfDisplace,
-  sdfUnit,
+  sdfUnionTight,
   sdfNormal,
   sdfAmbientOcclusion,
   shadowBegin,
@@ -62,9 +61,9 @@ function shapeScene(x: number, y: number, z: number, rough: boolean): Sdf {
   let shape = sdfSmoothUnion(sdfBox(x, y, z, 0.9, 0.45, 0.7), sdfSphere(x - 0.7, y - 0.25, z, 0.6), 0.3);
   if (rough) {
     const bound = 3 * fbmGradientBound(GRADIENT_BOUND_SIMPLEX3D, 3, 2, 0.5);
-    shape = sdfUnit(sdfDisplace(shape, fbm3d(simplex3d, 3 * x, 3 * y, 3 * z, 20, { octaves: 3 })[0], 0.08, bound));
+    shape = sdfDisplace(shape, fbm3d(simplex3d, 3 * x, 3 * y, 3 * z, 20, { octaves: 3 })[0], 0.08, bound);
   }
-  return sdfUnion(shape, sdfPlane(x, y, z, 0, 1, 0, -0.6));
+  return sdfUnionTight(shape, sdfPlane(x, y, z, 0, 1, 0, -0.6));
 }
 
 /** Row 9's tile: the scene traced from a fixed camera, lit, or shown as field evaluations per ray. */
@@ -92,7 +91,7 @@ function shapeTile(px: number, py: number, rough: boolean, count: boolean): numb
   const light = [0.48795003647426655, 0.7807200583588265, -0.39036002917941326];
   const from = hit.map((c, k) => c + 0.02 * normal[k]!);
   let sh = shadowBegin(0.02);
-  for (let i = 0; i < 32 && sh.status === TRACE_MARCHING; i++) {
+  for (let i = 0; i < 64 && sh.status === TRACE_MARCHING; i++) {
     sh = shadowStep(sh, scene(from[0]! + sh.t * light[0]!, from[1]! + sh.t * light[1]!, from[2]! + sh.t * light[2]!), 8, 10, 0.001);
   }
   const ambient = sdfAmbientOcclusion(scene, hit[0]!, hit[1]!, hit[2]!, normal[0], normal[1], normal[2], 0.4);

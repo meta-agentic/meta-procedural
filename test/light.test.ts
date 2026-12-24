@@ -71,16 +71,28 @@ test('the penumbra narrows as the light sharpens, and its width follows 1 / k', 
   assert.ok(Math.abs((4 * w4) / 2 - 0.5) < 0.1, `${w4}`);
 });
 
-test('a shadow never brightens on a field that is only a bound', () => {
-  const loose: Field = (x, y, z) => {
-    const d = ball(x, y, z);
-    return [d[0], 2.5];
+test('a shadow is computed from the field value: a looser bound adds samples and brings it closer to the true penumbra', () => {
+  // The penumbra the march samples: the minimum over the ray of k * distance / t.
+  const truth = (x: number): number => {
+    let m = 1;
+    for (let t = 0.01; t < 10; t += 1e-3) m = Math.min(m, (8 * (Math.hypot(x, t - 2) - 1)) / t);
+    return Math.max(m, 0);
   };
-  for (let x = 0; x < 5; x += 0.05) {
-    const exact = Math.min(lightAt(x, 8), 1);
-    const bound = Math.min(mp.softShadow(loose, x, 0, 0, 0, 1, 0, { tMin: 0.01, tMax: 10, sharpness: 8, maxSteps: 400 }), 1);
-    assert.ok(bound <= exact + 1e-9, `x = ${x}: ${bound} against ${exact}`);
+  // The same distances with a bound of 2.5: the ray takes shorter steps.
+  const loose: Field = (x, y, z) => [ball(x, y, z)[0], 2.5];
+  let exactError = 0;
+  let looseError = 0;
+  for (let x = 1; x < 1.3; x += 0.01) {
+    const want = truth(x);
+    exactError = Math.max(exactError, Math.abs(Math.min(lightAt(x, 8), 1) - want));
+    looseError = Math.max(looseError, Math.abs(Math.min(mp.softShadow(loose, x, 0, 0, 0, 1, 0, { tMin: 0.01, tMax: 10, sharpness: 8, maxSteps: 400 }), 1) - want));
   }
+  assert.ok(exactError < 0.1, `exact field: off by ${exactError}`);
+  assert.ok(looseError < 0.02, `bound of 2.5: off by ${looseError}`);
+  // Occlusion reads the field's value too: the bound does not enter.
+  const wall: Field = (x, y, z) => mp.sdfUnion(mp.sdfPlane(x, y, z, 0, 1, 0, 0), mp.sdfPlane(x, y, z, 1, 0, 0, 0));
+  const looseWall: Field = (x, y, z) => [wall(x, y, z)[0], 3];
+  assert.equal(mp.sdfAmbientOcclusion(looseWall, 0.2, 0, 0, 0, 1, 0, 0.5), mp.sdfAmbientOcclusion(wall, 0.2, 0, 0, 0, 1, 0, 0.5));
 });
 
 test('ambient occlusion is 1 on open ground and falls in a corner and further in a slot', () => {
