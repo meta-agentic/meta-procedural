@@ -138,7 +138,7 @@ Consequences, *derived here*:
 | Unit vectors without trigonometric built-ins (octant folding and a polynomial) | `src/hash/unit.ts`, `wgsl/hash/unit.wgsl` | Built; exact on the axes |
 | Split-coordinate forms of the lattice functions | | Decided, proposed record ([ADR 0007](../adr/0007-split-coordinates.md)); not built |
 | `threefry4x32`, the keyed bijection under the seed tree | `src/hash/threefry.ts`, `wgsl/hash/threefry.wgsl` | Built; reproduces the published vectors, bit-exact between shader and reference |
-| Seed derivation with tags; 128-bit node seeds | | Decided, proposed record ([ADR 0008](../adr/0008-seed-tree.md)); the derivation on top of `threefry4x32` not built |
+| Seed derivation with tags; 128-bit node seeds | `src/seed/tree.ts`, `wgsl/seed/tree.wgsl` | Built ([ADR 0008](../adr/0008-seed-tree.md), proposed); golden vectors, bit-exact between shader and reference |
 | Frames, units and time | | Decided, proposed record ([ADR 0009](../adr/0009-frames-units-time.md)); not built |
 
 The decisions in force are in [ADR 0002](../adr/0002-determinism.md).

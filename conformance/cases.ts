@@ -74,6 +74,18 @@ export const cases: Case[] = [
     ref: (p) => mp.threefry4x32([(p[1]! ^ 0x243f6a88) >>> 0, p[2]! >>> 0, (p[3]! ^ 0xffffffff) >>> 0, (p[0]! ^ 0x9e3779b9) >>> 0], [p[0]!, p[1]!, p[2]!, p[3]!]),
   },
   {
+    name: 'seed tree: root, child, draw',
+    modules: ['seed/tree'],
+    kind: 'uint',
+    input: 'int',
+    body: 'let node = mp_seed_child(mp_seed_root(pu.xyz), MP_SEED_TAG_USER + (pu.w & 3u), pu.yz); ou = mp_seed_draw(node, pu.x, pu.zw) ^ vec4u(mp_seed_u32(node, MP_SEED_TAG_CORE, pu.y), 0u, 0u, 0u);',
+    ref: (p) => {
+      const node = mp.seedChild(mp.seedRoot(p[0]!, p[1]!, p[2]!), mp.SEED_TAG_USER + (p[3]! & 3), p[1]!, p[2]!);
+      const d = mp.seedDraw(node, p[0]!, p[2]!, p[3]!);
+      return [(d[0] ^ mp.seedU32(node, mp.SEED_TAG_CORE, p[1]!)) >>> 0, d[1], d[2], d[3]];
+    },
+  },
+  {
     name: 'pcg4d',
     modules: ['hash/pcg'],
     kind: 'uint',
