@@ -49,13 +49,25 @@ export function pcg4d(x: number, y: number, z: number, w: number): U32x4 {
 }
 
 /** Hash of a 2D integer lattice point and a seed: three independent u32. */
+/**
+ * Folds the high half of a word into its low half. pcg3d and pcg4d carry a
+ * low input bit into every output bit, but a high input bit only into the
+ * output bits above it: flipping bit 25 of an input leaves some of the 24 bits
+ * the library reads unchanged every time. That is invisible near the origin,
+ * where the high bits of a lattice index are constant, and wrong for an index
+ * or a seed that uses all 32 bits. The lattice hashes therefore pass each
+ * index and the seed through this bijection first; it leaves a value below
+ * 65,536 as it is.
+ */
+const mix = (v: number): number => (v ^ (v >>> 16)) >>> 0;
+
 export function hash2(ix: number, iy: number, seed: number): U32x3 {
-  return pcg3d(ix >>> 0, iy >>> 0, seed >>> 0);
+  return pcg3d(mix(ix), mix(iy), mix(seed));
 }
 
 /** Hash of a 3D integer lattice point and a seed: four independent u32. */
 export function hash3(ix: number, iy: number, iz: number, seed: number): U32x4 {
-  return pcg4d(ix >>> 0, iy >>> 0, iz >>> 0, seed >>> 0);
+  return pcg4d(mix(ix), mix(iy), mix(iz), mix(seed));
 }
 
 /**
@@ -65,8 +77,8 @@ export function hash3(ix: number, iy: number, iz: number, seed: number): U32x4 {
  * and (w + 1, seed - 1) collide.
  */
 export function hash4(ix: number, iy: number, iz: number, iw: number, seed: number): U32x4 {
-  const a = pcg4d(ix >>> 0, iy >>> 0, iz >>> 0, iw >>> 0);
-  return pcg4d(a[0], a[1], a[2], (a[3] ^ seed) >>> 0);
+  const a = pcg4d(mix(ix), mix(iy), mix(iz), mix(iw));
+  return pcg4d(a[0], a[1], a[2], (a[3] ^ mix(seed)) >>> 0);
 }
 
 /**

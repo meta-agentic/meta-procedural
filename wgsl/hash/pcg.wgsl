@@ -30,20 +30,27 @@ fn mp_pcg4d(v_in: vec4u) -> vec4u {
 }
 
 // Hash of a 2D integer lattice point and a seed: three independent u32.
+// The lattice hashes fold the high half of each index and of the seed into its
+// low half first (v ^ (v >> 16), a bijection that leaves values below 65536
+// alone). mp_pcg3d and mp_pcg4d carry a high input bit only into the output
+// bits above it, which is wrong for an index or a seed that uses all 32 bits.
 fn mp_hash2(p: vec2i, seed: u32) -> vec3u {
-  return mp_pcg3d(vec3u(bitcast<vec2u>(p), seed));
+  let v = vec3u(bitcast<vec2u>(p), seed);
+  return mp_pcg3d(v ^ (v >> vec3u(16u)));
 }
 
 // Hash of a 3D integer lattice point and a seed: four independent u32.
 fn mp_hash3(p: vec3i, seed: u32) -> vec4u {
-  return mp_pcg4d(vec4u(bitcast<vec3u>(p), seed));
+  let v = vec4u(bitcast<vec3u>(p), seed);
+  return mp_pcg4d(v ^ (v >> vec4u(16u)));
 }
 
 // Hash of a 4D integer lattice point and a seed: four independent u32. The
 // point is hashed first and the seed mixed into a second round.
 fn mp_hash4(p: vec4i, seed: u32) -> vec4u {
-  let a = mp_pcg4d(bitcast<vec4u>(p));
-  return mp_pcg4d(vec4u(a.xyz, a.w ^ seed));
+  let v = bitcast<vec4u>(p);
+  let a = mp_pcg4d(v ^ (v >> vec4u(16u)));
+  return mp_pcg4d(vec4u(a.xyz, a.w ^ seed ^ (seed >> 16u)));
 }
 
 // The lattice index of a periodic noise: i modulo period, in [0, period).

@@ -49,6 +49,13 @@ enter \texttt{pcg3d} as three unsigned integers; a 3D point and its seed enter
 \texttt{pcg4d}. Each output word is an independent 32-bit random number for
 that point (\coderef{src/hash/pcg.ts}).
 
+One step precedes them. Both hashes carry a low input bit into every output
+bit, but a high input bit only into the output bits above it; that is harmless
+near the origin, where the high bits of a lattice index never change, and wrong
+far from it. So each index and the seed is first replaced by
+$v \oplus (v \gg 16)$, which folds its high half into its low half and leaves
+a value below $2^{16}$ as it is.
+
 \paragraph{From bits to numbers.} A hash word $h$ becomes a number with its top
 24 bits:
 \begin{equation}\label{eq:snorm}
