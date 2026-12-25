@@ -48,7 +48,7 @@ These are necessary and not sufficient. They show the implementation is the publ
 
 ## What is built
 
-`threefry4x32` in both implementations, with the checks above. Not built: the derivation and draw functions on top of it, the tag registry, and the expansion of a user's seed into a root.
+`threefry4x32` in both implementations, with the checks above, and the tree on top of it (`seed/tree`): `seedRoot`, `seedChild`, `seedDraw` and `seedU32`, pinned by golden vectors. The root is Threefry of a user seed of up to 96 bits under a fixed key, the bytes of the library's name and a version, with kind 2. The tag registry is the constant table `SEED_TAGS`; a test keeps the library's tags distinct and below the first user tag. Tested: 200,000 children and draws under one parent, in two families, with no two equal; consecutive siblings differ in 64 of 128 bits on average; a parent changed in one bit changes half the bits of a child.
 
 ## Consequences
 

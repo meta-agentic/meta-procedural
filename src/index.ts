@@ -87,3 +87,4 @@ export type { Shadow } from './sdf/light.ts';
 export { repeatCandidate, sdfRepeat, sdfStretch, sdfWarp, warpStretchBound } from './sdf/domain.ts';
 export { threefry4x32 } from './hash/threefry.ts';
 export type { Word4 } from './hash/threefry.ts';
+export { seedRoot, seedChild, seedDraw, seedU32, SEED_TAG_USER, SEED_TAG_CORE, SEED_TAGS } from './seed/tree.ts';

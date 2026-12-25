@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- The seed tree (WGSL module `seed/tree`): `seedRoot`, `seedChild`, `seedDraw` and `seedU32`, 128-bit node seeds derived by `threefry4x32` keyed by the parent. Under one parent, children with a different tag or index never share a seed, and a child's seed never equals a value drawn at the parent. Pinned by golden vectors; bit-exact between shader and reference.
 - `threefry4x32` (WGSL module `hash/threefry`): the Threefry 4×32 keyed bijection with 20 rounds, bit-exact between shader and reference and checked against the published known-answer vectors. The primitive under the seed tree.
 - Operators on the domain of a distance field (WGSL module `sdf/domain`): repetition that stays exact (`sdfRepeat`, `repeatCandidate`, `mp_repeat_local`, `mp_repeat_cell`), non-uniform scale (`sdfStretch`) and warp (`sdfWarp`, `warpStretchBound`), each with the bound it leaves.
 - `sdfUnionTight` (`mp_sdf_union_tight`): the union for a finished scene, with the smaller of its members' own safe radii, so a steep member does not shorten the steps near an exact one. It replaces `sdfUnit`, which was never released.

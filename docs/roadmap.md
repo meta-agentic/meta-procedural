@@ -53,7 +53,7 @@ M3 and M4 both follow M2 and are largely independent of each other: a planet can
 **Substrate first** ([architecture §5](architecture.md#5-what-the-substrate-must-add)):
 
 - Decision records for split coordinates, the seed tree and the width of identity, and frames and units (written, proposed: [0007](adr/0007-split-coordinates.md), [0008](adr/0008-seed-tree.md), [0009](adr/0009-frames-units-time.md); to be ratified).
-- Split-coordinate forms of the lattice functions; a seed-derivation function with golden vectors and a sibling-correlation test (built: the keyed bijection under it, `threefry4x32`; open: the derivation and draw functions, the tag registry, a hash that mixes all 32 bits of a cell index, and the split forms).
+- Split-coordinate forms of the lattice functions; a seed-derivation function with golden vectors and a sibling-correlation test (built: `threefry4x32` and the seed tree on it, `seedRoot`, `seedChild`, `seedDraw`, `seedU32`, with golden vectors and sibling tests; open: a hash that mixes all 32 bits of a cell index, and the split forms).
 
 **Shape** ([chapter](kb/02-shape.md)):
 

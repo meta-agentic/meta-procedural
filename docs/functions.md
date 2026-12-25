@@ -31,6 +31,25 @@ Every public function of the library, in its two implementations: the TypeScript
 |---|---|---|---|
 | `threefry4x32(key, counter, rounds?)` | `mp_threefry4x32(key, counter)` | `hash/threefry` | Threefry 4×32, 20 rounds: four `u32` words (`Word4` · `vec4u`) from a key and a counter of four words each. For a fixed key it is a bijection of the counter. Bit-exact on every device; reproduces the published known-answer vectors. The derivation function of the seed tree ([ADR 0008](./adr/0008-seed-tree)); about 190 operations, so for a node, not a pixel |
 
+### The seed tree
+
+Every node of a world (a galaxy cell, a star, a planet, a tile) has a 128-bit seed, four `u32` words, derived from its parent's seed, its index among its siblings and a tag ([ADR 0008](./adr/0008-seed-tree)). Under one parent, two children with a different tag or index never share a seed, and a child's seed never equals a value drawn at the parent. A node's seed is never used as a random value itself: draw from it.
+
+```wgsl
+let world = mp_seed_root(vec3u(2026u, 0u, 0u));
+let star = mp_seed_child(world, TAG_STARS, vec2u(star_index, 0u));
+let mass = mp_seed_draw(star, TAG_MASS, vec2u(0u)).x;          // a random u32
+let surface = mp_fbm_simplex3d(p, mp_seed_u32(star, MP_SEED_TAG_CORE, 0u), 6.0, 2.0, 0.5);
+```
+
+| TypeScript | WGSL | Module | Returns |
+|---|---|---|---|
+| `seedRoot(a, b?, c?)` | `mp_seed_root(user)` | `seed/tree` | The root seed of a world from up to 96 bits of user seed |
+| `seedChild(parent, tag, indexLow, indexHigh?)` | `mp_seed_child(parent, tag, index)` | `seed/tree` | The seed of the child with a 64-bit index in the family named by `tag` |
+| `seedDraw(seed, tag, counterLow?, counterHigh?)` | `mp_seed_draw(seed, tag, counter)` | `seed/tree` | Four random `u32` words at a node, from the stream named by `tag`, at a 64-bit position in it |
+| `seedU32(seed, tag?, counter?)` | `mp_seed_u32(seed, tag, counter)` | `seed/tree` | A 32-bit seed for a core function: the first word of a draw, `SEED_TAG_CORE` by default |
+| `SEED_TAG_CORE` · `SEED_TAG_USER` · `SEED_TAGS` | `MP_SEED_TAG_CORE` · `MP_SEED_TAG_USER` | `seed/tree` | Tags name a stream at a node; two generators at one node use different tags. The library's are below `SEED_TAG_USER` (65,536) and listed in `SEED_TAGS`; an application numbers its own from there up |
+
 ## Lattice noise
 
 | TypeScript | WGSL | Module | Range |
