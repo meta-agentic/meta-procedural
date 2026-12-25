@@ -44,8 +44,11 @@ function bound(p: V): number {
 }
 
 test('hash4 mixes the seed in a second round and accepts negative coordinates', () => {
-  const a = pcg4d(0xffffffff, 5, 0xfffffffd, 9);
+  // Each index and the seed are folded first (v ^ (v >>> 16)).
+  const a = pcg4d(0xffff0000, 5, 0xffff0002, 9);
   assert.deepEqual(hash4(-1, 5, -3, 9, 7), pcg4d(a[0], a[1], a[2], (a[3] ^ 7) >>> 0));
+  const b = pcg4d(1, 2, 3, 4);
+  assert.deepEqual(hash4(1, 2, 3, 4, 0xabcdef01), pcg4d(b[0], b[1], b[2], (b[3] ^ 0xabcd44cc) >>> 0));
   // The collision a single round with w + seed would have.
   assert.notDeepEqual(hash4(1, 2, 3, 4, 5), hash4(1, 2, 3, 5, 4));
 });

@@ -60,9 +60,42 @@ test('pcg3d and pcg4d agree with a BigInt implementation on random inputs', () =
   }
 });
 
-test('hash2 and hash3 accept negative lattice coordinates as two\'s complement', () => {
-  assert.deepEqual(hash2(-1, -2, 7), pcg3d(0xffffffff, 0xfffffffe, 7));
-  assert.deepEqual(hash3(-1, 5, -3, 7), pcg4d(0xffffffff, 5, 0xfffffffd, 7));
+test('hash2 and hash3 fold each index and the seed, and accept negative coordinates as two\'s complement', () => {
+  // v ^ (v >>> 16): 0xffffffff -> 0xffff0000, 0xfffffffe -> 0xffff0001, 0xfffffffd -> 0xffff0002; values below 65536 are unchanged.
+  assert.deepEqual(hash2(-1, -2, 7), pcg3d(0xffff0000, 0xffff0001, 7));
+  assert.deepEqual(hash3(-1, 5, -3, 7), pcg4d(0xffff0000, 5, 0xffff0002, 7));
+  assert.deepEqual(hash2(3, 65535, 9), pcg3d(3, 65535, 9));
+  assert.deepEqual(hash2(0x12345678, 2, 0xabcdef01), pcg3d(0x1234444c, 2, 0xabcd44cc));
+});
+
+test('the lattice hashes carry every bit of every index and of the seed into the 24 bits that are read', () => {
+  // pcg3d alone fails this: flipping bit 25 of an input leaves some read bit unchanged in every trial.
+  const r = rng(77);
+  const samples = 2500;
+  const deviation = (f: (v: number[]) => number[], arity: number, bit: number): number => {
+    const outs = f(new Array<number>(arity).fill(1)).length;
+    const flips = new Float64Array(32 * outs);
+    for (let n = 0; n < samples; n++) {
+      const v = Array.from({ length: arity }, () => u32(r));
+      const a = f(v);
+      v[bit >> 5] = (v[bit >> 5]! ^ (1 << (bit & 31))) >>> 0;
+      const b = f(v);
+      for (let i = 0; i < outs; i++) for (let j = 8; j < 32; j++) flips[i * 32 + j]! += ((a[i]! ^ b[i]!) >>> j) & 1;
+    }
+    let worst = 0;
+    for (let i = 0; i < flips.length; i++) if ((i & 31) >= 8) worst = Math.max(worst, Math.abs(flips[i]! / samples - 0.5));
+    return worst;
+  };
+  assert.ok(deviation((v) => pcg3d(v[0]!, v[1]!, v[2]!), 3, 25) > 0.45, 'the weakness of the bare hash is no longer there to guard against');
+  // 2500 samples: standard deviation 0.01; 72 or 96 cells per input bit.
+  for (const bit of [0, 7, 15, 16, 24, 25, 31, 32 + 25, 32 + 31, 64 + 25, 64 + 31]) {
+    const d = deviation((v) => hash2(v[0]!, v[1]!, v[2]!), 3, bit);
+    assert.ok(d < 0.05, `hash2, input bit ${bit}: ${d}`);
+  }
+  for (const bit of [0, 25, 31, 64 + 25, 96 + 25, 96 + 31]) {
+    const d = deviation((v) => hash3(v[0]!, v[1]!, v[2]!, v[3]!), 4, bit);
+    assert.ok(d < 0.05, `hash3, input bit ${bit}: ${d}`);
+  }
 });
 
 test('hash output is uniform over a lattice (chi-square on the top byte)', () => {
