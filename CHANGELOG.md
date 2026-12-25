@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Changed
 
+- The lattice hashes `hash2`, `hash3` and `hash4` fold the high half of each index and of the seed into its low half before hashing. The bare PCG hashes carried a high input bit only into the output bits above it, so a lattice index or a seed that used all 32 bits was mixed badly into the bits the library reads. **Every lattice noise changes its value at negative coordinates and for seeds of 65,536 or more**; at non-negative coordinates below 65,536 with smaller seeds it is unchanged. `pcg3d` and `pcg4d` themselves are untouched.
 - Soft shadows and ambient occlusion are computed from a field's value, its estimate of the distance, and no longer from its safe radius; the march still steps by the safe radius. A shape whose bound is above 1, such as one displaced by noise, was darkened by that factor and is now lit as it should be. `Shadow` (`MpShadow`) gains a `step` field.
 
 ### Documentation
