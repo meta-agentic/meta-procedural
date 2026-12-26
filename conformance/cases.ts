@@ -719,6 +719,66 @@ export const cases: Case[] = [
     },
   },
   {
+    name: 'value2d_split, gradient2d_split far from the origin',
+    modules: ['noise/value', 'noise/gradient'],
+    kind: 'float',
+    input: 'point',
+    body: 'let c = vec2i(p.xy * 1e8); let f = abs(p.yz) / 16.0; o = vec4f(mp_value2d_split(c, f, seed).xy, mp_gradient2d_split(c, f, seed).xz);',
+    ref: (p, seed) => {
+      const c = [0, 1, 2].map((k) => Math.trunc(Math.fround(p[k]! * 1e8)) | 0);
+      const f = [1, 2, 3].map((k) => Math.abs(p[k]!) / 16);
+      const v = mp.value2dSplit(c[0]!, c[1]!, f[0]!, f[1]!, seed);
+      const g = mp.gradient2dSplit(c[0]!, c[1]!, f[0]!, f[1]!, seed);
+      return [v[0], v[1], g[0], g[2]];
+    },
+  },
+  {
+    name: 'value3d_split, gradient3d_split far from the origin',
+    modules: ['noise/value', 'noise/gradient'],
+    kind: 'float',
+    input: 'point',
+    body: 'let c = vec3i(p.xyz * 1e8); let f = abs(p.yzw) / 16.0; o = vec4f(mp_value3d_split(c, f, seed).xw, mp_gradient3d_split(c, f, seed).xy);',
+    ref: (p, seed) => {
+      const c = [0, 1, 2].map((k) => Math.trunc(Math.fround(p[k]! * 1e8)) | 0);
+      const f = [1, 2, 3].map((k) => Math.abs(p[k]!) / 16);
+      const v = mp.value3dSplit(c[0]!, c[1]!, c[2]!, f[0]!, f[1]!, f[2]!, seed);
+      const g = mp.gradient3dSplit(c[0]!, c[1]!, c[2]!, f[0]!, f[1]!, f[2]!, seed);
+      return [v[0], v[3], g[0], g[1]];
+    },
+  },
+  {
+    name: 'split, split_normalize, split_scale',
+    modules: ['noise/split'],
+    kind: 'float',
+    input: 'point',
+    body: `let a = mp_split2(p.xy * 1000.0);
+  let b = mp_split_normalize2(vec2i(p.zw * 1e8), p.xy);
+  let c = mp_split_scale2(vec2i(p.xy * 1e8), abs(p.zw) / 16.0, 7u);
+  o = vec4f(f32(a.cell.x & 1023) + a.f.x, f32(b.cell.y & 1023) + b.f.y, f32(c.cell.x & 1023) + c.f.x, f32(c.cell.y & 1023) + c.f.y);`,
+    ref: (p) => {
+      const a = mp.split(Math.fround(p[0]! * 1000));
+      const b = mp.splitNormalize(Math.trunc(Math.fround(p[3]! * 1e8)) | 0, p[1]!);
+      const cx = mp.splitScale(Math.trunc(Math.fround(p[0]! * 1e8)) | 0, Math.abs(p[2]!) / 16, 7);
+      const cy = mp.splitScale(Math.trunc(Math.fround(p[1]! * 1e8)) | 0, Math.abs(p[3]!) / 16, 7);
+      return [(a[0] & 1023) + a[1], (b[0] & 1023) + b[1], (cx[0] & 1023) + cx[1], (cy[0] & 1023) + cy[1]];
+    },
+  },
+  {
+    name: 'fbm_gradient2d_split, fbm_value3d_split far from the origin',
+    modules: ['fractal-split/gradient2d', 'fractal-split/value3d'],
+    kind: 'float',
+    input: 'point',
+    tol: 1e-3,
+    body: 'let c = vec3i(p.xyz * 1e8); let f = abs(p.yzw) / 16.0; o = vec4f(mp_fbm_gradient2d_split(c.xy, f.xy, seed, 6.5, 0.5).xy, mp_fbm_value3d_split(c, f, seed, 5.0, 0.6).xw);',
+    ref: (p, seed) => {
+      const c = [0, 1, 2].map((k) => Math.trunc(Math.fround(p[k]! * 1e8)) | 0);
+      const f = [1, 2, 3].map((k) => Math.abs(p[k]!) / 16);
+      const a = mp.fbmSplit2d(mp.gradient2dSplit, c[0]!, c[1]!, f[0]!, f[1]!, seed, 6.5, 0.5);
+      const b = mp.fbmSplit3d(mp.value3dSplit, c[0]!, c[1]!, c[2]!, f[0]!, f[1]!, f[2]!, seed, 5, 0.6);
+      return [a[0], a[1], b[0], b[3]];
+    },
+  },
+  {
     name: 'gradient bounds, fbm_gradient_bound',
     modules: ['noise/bounds', 'fractal/lod'],
     kind: 'float',

@@ -1,6 +1,6 @@
 /** Value noise: random values at lattice points, quintic interpolation, analytic gradient. */
 import { hash2, hash3, snorm, wrap } from '../hash/pcg.ts';
-import type { Noise2, Noise3, PeriodicNoise2, PeriodicNoise3 } from '../types.ts';
+import type { Noise2, Noise3, PeriodicNoise2, PeriodicNoise3, SplitNoise2, SplitNoise3 } from '../types.ts';
 
 /** Quintic fade 6t^5 - 15t^4 + 10t^3 (Perlin 2002): C2 across cells. */
 export function fade(t: number): number {
@@ -122,3 +122,15 @@ export const value3dPeriodic: PeriodicNoise3 = (x, y, z, px, py, pz, seed) => {
     seed,
   );
 };
+
+/**
+ * value2d in split coordinates: the point is (ix + fx, iy + fy), the cell an
+ * i32 and the fraction in [0, 1]. Equal to value2d(ix + fx, iy + fy) wherever
+ * that sum is exact, and it keeps the fraction's full precision at any cell.
+ * Continuous at a fraction of 1: (ix, 1) and (ix + 1, 0) give the same value.
+ * The cell index wraps at 2^32.
+ */
+export const value2dSplit: SplitNoise2 = (ix, iy, fx, fy, seed) => value2dCell(fx, fy, ix, ix + 1, iy, iy + 1, seed);
+
+/** value3d in split coordinates. */
+export const value3dSplit: SplitNoise3 = (ix, iy, iz, fx, fy, fz, seed) => value3dCell(fx, fy, fz, ix, ix + 1, iy, iy + 1, iz, iz + 1, seed);
