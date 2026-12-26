@@ -31,3 +31,20 @@ export type PeriodicNoise3 = (
   pz: number,
   seed: number,
 ) => [number, number, number, number];
+
+/**
+ * A 2D noise in split coordinates (ADR 0007): the point is cell + fraction on
+ * each axis, the cell an i32 and the fraction in [0, 1]. Returns [value, d/dx, d/dy].
+ */
+export type SplitNoise2 = (ix: number, iy: number, fx: number, fy: number, seed: number) => [number, number, number];
+
+/** A 3D noise in split coordinates. Returns [value, d/dx, d/dy, d/dz]. */
+export type SplitNoise3 = (
+  ix: number,
+  iy: number,
+  iz: number,
+  fx: number,
+  fy: number,
+  fz: number,
+  seed: number,
+) => [number, number, number, number];

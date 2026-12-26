@@ -1,4 +1,4 @@
-export type { Noise2, Noise3, Noise4, PeriodicNoise2, PeriodicNoise3 } from './types.ts';
+export type { Noise2, Noise3, Noise4, PeriodicNoise2, PeriodicNoise3, SplitNoise2, SplitNoise3 } from './types.ts';
 export { pcg3d, pcg4d, hash2, hash3, hash4, wrap, unorm, snorm } from './hash/pcg.ts';
 export type { U32x3, U32x4 } from './hash/pcg.ts';
 export { cossinTurn, unit2, unit3, unit4 } from './hash/unit.ts';
@@ -88,3 +88,7 @@ export { repeatCandidate, sdfRepeat, sdfStretch, sdfWarp, warpStretchBound } fro
 export { threefry4x32 } from './hash/threefry.ts';
 export type { Word4 } from './hash/threefry.ts';
 export { seedRoot, seedChild, seedDraw, seedU32, SEED_TAG_USER, SEED_TAG_CORE, SEED_TAGS } from './seed/tree.ts';
+export { value2dSplit, value3dSplit } from './noise/value.ts';
+export { gradient2dSplit, gradient3dSplit } from './noise/gradient.ts';
+export { split, splitNormalize, splitScale, fbmSplit2d, fbmSplit3d, SPLIT_OCTAVES_MAX } from './noise/split.ts';
+export type { Split } from './noise/split.ts';

@@ -79,3 +79,14 @@ fn mp_value3d_periodic(p: vec3f, period: vec3i, seed: u32) -> vec4f {
   let i = vec3i(pf);
   return mp_value3d_cell(p - pf, mp_wrap3(i, period), mp_wrap3(i + vec3i(1), period), seed);
 }
+
+// mp_value2d in split coordinates: the point is cell + f, f in [0, 1]. It keeps
+// the fraction's full precision at any cell, and is continuous at f = 1. The
+// cell index wraps at 2^32.
+fn mp_value2d_split(cell: vec2i, f: vec2f, seed: u32) -> vec3f {
+  return mp_value2d_cell(f, cell, cell + vec2i(1), seed);
+}
+
+fn mp_value3d_split(cell: vec3i, f: vec3f, seed: u32) -> vec4f {
+  return mp_value3d_cell(f, cell, cell + vec3i(1), seed);
+}

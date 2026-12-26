@@ -68,6 +68,25 @@ let surface = mp_fbm_simplex3d(p, mp_seed_u32(star, MP_SEED_TAG_CORE, 0u), 6.0, 
 | `simplex4d(x, y, z, w, seed)` | `mp_simplex4d(p: vec4f, seed)` → `MpNoise4 { value, gradient }` | `noise/simplex4d` | [−1, 1], with d/dx, d/dy, d/dz, d/dw; scale `SIMPLEX4_SCALE`. Use `w` as time to animate a solid texture |
 | `fade(t)` · `fadeD(t)` | `mp_fade(t)` · `mp_fade_d(t)` | `noise/value` | The quintic 6t⁵ − 15t⁴ + 10t³ and its derivative |
 
+## Split coordinates
+
+A position as an integer cell and a fraction per axis, value = cell + fraction ([ADR 0007](./adr/0007-split-coordinates)). The cell is an `i32` and wraps at 2³²; the fraction is an `f32` in the closed interval [0, 1]. A split form keeps the fraction's full 24 bits at any cell, where a plain `f32` coordinate at a billion cells has no fraction left at all. Each equals its plain form wherever the plain coordinate is exact, and is continuous at a fraction of 1.
+
+```wgsl
+let s = mp_split2(p);                                   // or carry (cell, f) yourself, far from the origin
+let n = mp_gradient2d_split(s.cell, s.f, seed);         // (value, d/dx, d/dy)
+let h = mp_fbm_gradient2d_split(cell, f, seed, 8.0, 0.5);
+```
+
+| TypeScript | WGSL | Module | Returns |
+|---|---|---|---|
+| `value2dSplit(ix, iy, fx, fy, seed)` · `value3dSplit(ix, iy, iz, fx, fy, fz, seed)` | `mp_value2d_split(cell, f, seed)` · `mp_value3d_split(cell, f, seed)` | `noise/value` | Value noise at cell + f, with its gradient |
+| `gradient2dSplit(…)` · `gradient3dSplit(…)` | `mp_gradient2d_split(cell, f, seed)` · `mp_gradient3d_split(cell, f, seed)` | `noise/gradient` | Gradient noise at cell + f, with its gradient |
+| `fbmSplit2d(basis, ix, iy, fx, fy, seed, octaves?, gain?)` · `fbmSplit3d(…)` | `mp_fbm_<basis>_split(cell, f, seed, octaves, gain)` | `fractal-split/<basis>` | fBm over a split basis (`value2d`, `gradient2d`, `value3d`, `gradient3d`), with its gradient. Lacunarity is 2, the one factor that is exact in the cell index; at most 24 octaves (`SPLIT_OCTAVES_MAX`), the bits of the fraction. Equal to `fbm2d` with lacunarity 2 near the origin |
+| `split(x)` | `mp_split2(p)` · `mp_split3(p)` | `noise/split` | The cell floor(x) and the fraction x − floor(x) (`Split` · `MpSplit2`, `MpSplit3`) |
+| `splitNormalize(cell, fraction)` | `mp_split_normalize2(cell, f)` · `mp_split_normalize3(cell, f)` | `noise/split` | A fraction that has left [0, 1] brought back, carrying into the cell. A tiny negative fraction comes back as exactly 1 in the cell below: the same point |
+| `splitScale(cell, fraction, octave)` | `mp_split_scale2(cell, f, octave)` · `mp_split_scale3(cell, f, octave)` | `noise/split` | The coordinate times 2^octave, exactly |
+
 ## Utility math
 
 The shaping functions of chapter 2 of *Texturing and Modeling*. `clamp`, `step`, `smoothstep`, `mix` and `fract` are WGSL built-ins; the TypeScript functions of those names are their references. The rest are in module `math/shape`.

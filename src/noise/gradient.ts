@@ -4,7 +4,7 @@
  */
 import { hash2, hash3, wrap } from '../hash/pcg.ts';
 import { unit2, unit3 } from '../hash/unit.ts';
-import type { Noise2, Noise3, PeriodicNoise2, PeriodicNoise3 } from '../types.ts';
+import type { Noise2, Noise3, PeriodicNoise2, PeriodicNoise3, SplitNoise2, SplitNoise3 } from '../types.ts';
 import { fade, fadeD } from './value.ts';
 
 // With unit gradients the extreme value is sqrt(N)/2, at a cell centre.
@@ -135,3 +135,9 @@ export const gradient3dPeriodic: PeriodicNoise3 = (x, y, z, px, py, pz, seed) =>
     seed,
   );
 };
+
+/** gradient2d in split coordinates: the point is (ix + fx, iy + fy), the fraction in [0, 1]. See value2dSplit. */
+export const gradient2dSplit: SplitNoise2 = (ix, iy, fx, fy, seed) => gradient2dCell(fx, fy, ix, ix + 1, iy, iy + 1, seed);
+
+/** gradient3d in split coordinates. */
+export const gradient3dSplit: SplitNoise3 = (ix, iy, iz, fx, fy, fz, seed) => gradient3dCell(fx, fy, fz, [ix, ix + 1], [iy, iy + 1], [iz, iz + 1], seed);

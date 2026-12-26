@@ -20,7 +20,9 @@ The usual substitute, a number carried as two floats whose sum is the value, is 
 
 ## What is built
 
-The hash of rule 6. The split forms themselves are the next piece of work.
+The hash of rule 6, and the split forms of value and gradient noise in 2D and 3D with their fBm (`noise/split`, `fractal-split/<basis>`). Tested: equal to the plain forms for coordinates up to a million, bit for bit; continuous at a fraction of 1 at any cell, across the wrap of the index included; the same variance and a correct analytic gradient at cells around two billion; the scaling of rule 4 exact against integer arithmetic. The shader agrees with the reference at cells around a billion within 3 × 10⁻⁶.
+
+Not built: split simplex noise. The simplex lattice of `simplex2d` and `simplex3d` is skewed by an irrational factor, which no integer cell can carry exactly. The lattices of the periodic simplex forms are sheared by one half and by integers, which split coordinates do carry exactly; split simplex noise will therefore equal `simplex2dPeriodic` and `simplex3dPeriodic` with no period, not `simplex2d` and `simplex3d`. Also not built: split forms of cellular noise and of the filtered noises.
 
 ## Consequences
 

@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- Split coordinates (decision record 0007): `value2dSplit`, `value3dSplit`, `gradient2dSplit`, `gradient3dSplit` take an integer cell and a fraction and keep full precision at any distance from the origin; `fbmSplit2d` and `fbmSplit3d` (WGSL `mp_fbm_<basis>_split`, modules `fractal-split/<basis>`) sum octaves at lacunarity 2, exactly in the cell index; `split`, `splitNormalize` and `splitScale` (`noise/split`) are the arithmetic. Each split noise equals its plain form near the origin and is continuous at a fraction of 1.
 - The seed tree (WGSL module `seed/tree`): `seedRoot`, `seedChild`, `seedDraw` and `seedU32`, 128-bit node seeds derived by `threefry4x32` keyed by the parent. Under one parent, children with a different tag or index never share a seed, and a child's seed never equals a value drawn at the parent. Pinned by golden vectors; bit-exact between shader and reference.
 - `threefry4x32` (WGSL module `hash/threefry`): the Threefry 4×32 keyed bijection with 20 rounds, bit-exact between shader and reference and checked against the published known-answer vectors. The primitive under the seed tree.
 - Operators on the domain of a distance field (WGSL module `sdf/domain`): repetition that stays exact (`sdfRepeat`, `repeatCandidate`, `mp_repeat_local`, `mp_repeat_cell`), non-uniform scale (`sdfStretch`) and warp (`sdfWarp`, `warpStretchBound`), each with the bound it leaves.

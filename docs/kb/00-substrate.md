@@ -136,7 +136,7 @@ Consequences, *derived here*:
 | `pcg3d`, `pcg4d`; `hash2`, `hash3` taking a `u32` seed | `src/hash/pcg.ts`, `wgsl/hash/pcg.wgsl` | Built; bit-exact between shader and reference, with golden vectors |
 | Conversion to $[0,1)$ and $[-1,1)$ from the top 24 bits | same | Built |
 | Unit vectors without trigonometric built-ins (octant folding and a polynomial) | `src/hash/unit.ts`, `wgsl/hash/unit.wgsl` | Built; exact on the axes |
-| Split-coordinate forms of the lattice functions | | Decided, proposed record ([ADR 0007](../adr/0007-split-coordinates.md)); not built |
+| Split-coordinate forms of value and gradient noise, and their fBm | `src/noise/split.ts`, `wgsl/noise/split.wgsl`, `fractal-split/<basis>` | Built ([ADR 0007](../adr/0007-split-coordinates.md), proposed); split simplex noise not built |
 | `threefry4x32`, the keyed bijection under the seed tree | `src/hash/threefry.ts`, `wgsl/hash/threefry.wgsl` | Built; reproduces the published vectors, bit-exact between shader and reference |
 | Seed derivation with tags; 128-bit node seeds | `src/seed/tree.ts`, `wgsl/seed/tree.wgsl` | Built ([ADR 0008](../adr/0008-seed-tree.md), proposed); golden vectors, bit-exact between shader and reference |
 | Frames, units and time | | Decided, proposed record ([ADR 0009](../adr/0009-frames-units-time.md)); not built |
